@@ -1,4 +1,4 @@
-# GIT 컨벤션 — my Fund Manager (가칭, 저장소 이름은 ant-lab)
+# GIT 컨벤션 — antlab (저장소 이름은 ant-lab)
 
 > **1인 포트폴리오 저장소.** 팀 프로젝트 [3WHY_java-latecatcher](https://github.com/20260921-saltlux-llm-agent-service-2nd/3WHY_java-latecatcher)의 컨벤션을 1인용으로 옮겼다. 이슈 → 브랜치 → 커밋 → 풀 리퀘스트(PR, Pull Request) → 머지의 연결은 그대로 두고, 팀 리뷰(approve 2)는 셀프 리뷰로, 담당자 구분은 없앴다.
 > git 명령은 **소유자가 직접** 실행한다.

@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — DDL ② 검증 SQL (P0-06)
+-- antlab Phase 0 — DDL ② 검증 SQL (P0-06)
 -- 대상: db/02_schema_season.sql이 만든 9개 테이블 (member, season, season_path, turn, turn_price,
 --       lineup, formation_change, turn_feed, reconciliation_log). 01의 4개 테이블(asset_group, asset, month_block,
 --       month_event)은 FK 대상이자 픽스처의 부모로 쓰고, 이 파일은 그 구조를 검증하지 않는다 (01 검증의 몫).

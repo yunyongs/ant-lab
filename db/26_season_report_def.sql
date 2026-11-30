@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 시즌 성적표 정의 (P0-20): 결과·기준선·과정·비용·대사 상태를 저장 없이 조회로 계산하는 세션 임시 함수
+-- antlab Phase 0 — 시즌 성적표 정의 (P0-20): 결과·기준선·과정·비용·대사 상태를 저장 없이 조회로 계산하는 세션 임시 함수
 -- 근거: docs/erd.md 6.3(season·turn·turn_price·lineup·formation_change·turn_feed·reconciliation_log)·7.3(orders·execution·cash_ledger)·D9·D23·D24·D26·D31·D35·D36·D37·D38·9절 P0-20,
 --       docs/PLAN.md §4.6(비용)·§4.10(포지션)·§4.13(독려 반응)·§5.2(원 단위·반올림 한 번)·§6.1(기준선)·§6.2(과정 지표)·§6.3
 -- 단독 실행 대상이 아니다. db/26_season_report.sql(출력)과 db/26_season_report_check.sql(검증)이 읽는다.

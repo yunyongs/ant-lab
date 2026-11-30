@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 턴 진행 (P0-17): 연습 시즌을 한 턴 앞으로 보낸다
+-- antlab Phase 0 — 턴 진행 (P0-17): 연습 시즌을 한 턴 앞으로 보낸다
 -- 근거: docs/erd.md 6.3(turn·turn_price)·7.5(대사 규칙 1–19)·D36·D37·9절 P0-17, docs/PLAN.md §4.1-4·§5.2, docs/SPRING_JPA.md §5.3(턴 전환)·§6(롤백 뒤 기록)
 -- 대상: db/01·02·03 스키마, 10 적재, 11 사건 적재(month_event·events_reviewed — 피드 입력), 12 판정, 13 관심 지수(피드 입력), 20 시즌 시작, 21 팀 구성을 실행한 DB (PostgreSQL 17). antlab 에서 실행한다. 14 는 필요 없다.
 -- 실행: 저장소 루트에서  psql -X -v ON_ERROR_STOP=1 -d <DB이름> -f db/23_turn_advance.sql

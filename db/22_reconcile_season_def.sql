@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 대사 정의 (P0-16): 수동 검사 15개 규칙의 쿼리와 결과 → 로그 변환
+-- antlab Phase 0 — 대사 정의 (P0-16): 수동 검사 15개 규칙의 쿼리와 결과 → 로그 변환
 -- 근거: docs/erd.md 7.5(대사 규칙 1–19, check_code 17개)·6.3(reconciliation_log·turn·turn_price)·D4·D7·D23·D26·D28·D29·D36·9절 P0-16·P0-17,
 --       docs/PLAN.md §5.2(항등식 3개·일치해도 기록·불일치면 되돌림·분류는 전부 조사)·§5.3 질문 6·7·§4.10·§4.5, docs/SPRING_JPA.md §5.3(턴 전환 대사)·§6(대사, 롤백 뒤 기록)
 -- 단독 실행 대상이 아니다. db/22_reconcile_season.sql(수동 검사)과 db/22_reconcile_season_check.sql(검증)이 \ir 로 읽고,

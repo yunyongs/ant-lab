@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 통계 보드 출력 (P0-12): 달력 월·사건 유형·관심 정점 조건부 평균·상승 확률·표본 수
+-- antlab Phase 0 — 통계 보드 출력 (P0-12): 달력 월·사건 유형·관심 정점 조건부 평균·상승 확률·표본 수
 -- 근거: docs/erd.md 5.3·D34, docs/PLAN.md §4.11·§4.13·§5.2, 정의는 db/14_stats_calendar_def.sql 한 곳 (이 파일이 \ir 로 읽는다)
 -- 대상: db/01_schema_history.sql → db/10_load_sample.sql → db/11_load_events.sql → db/13_calc_attention.sql 을 실행한 DB (PostgreSQL 17)
 -- 실행: 저장소 루트에서  psql -X -v ON_ERROR_STOP=1 -d <DB이름> -f db/14_stats_calendar.sql

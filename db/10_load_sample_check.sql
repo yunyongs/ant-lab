@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 표본 적재 검증 SQL (P0-08)
+-- antlab Phase 0 — 표본 적재 검증 SQL (P0-08)
 -- 대상: db/10_load_sample.sql 이 채운 6개 테이블 (asset_group, asset, month_block, asset_position, asset_month_return, fx_month)
 -- Phase 0 sample only: the H7 listing-month rule below is not the full-history rule (lineage, erd H7); MVP-06 checks that.
 -- 근거: docs/erd.md 5.3(정의서), 5.5(검증 규칙 H1·H3·H4·H7), 9절 P0-08, db/01_schema_history_check.sql 의 판정 계약

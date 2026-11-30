@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 시즌 시작 검증 SQL (P0-14)
+-- antlab Phase 0 — 시즌 시작 검증 SQL (P0-14)
 -- 대상: db/20_season_start.sql 이 연 연습 시즌 (member · season · season_path · cash_account · cash_ledger · turn_price 0턴)
 -- 근거: docs/erd.md 6.3·6.5(S1–S4)·7.3·7.5(대사 규칙 1·2·3·9·12·15)·5.5(H1·H2)·D16·D30, docs/PLAN.md §4.1-1·§4.2·§4.6·§4.10·§5.2,
 --       db/14_stats_calendar_check.sql 의 판정 계약

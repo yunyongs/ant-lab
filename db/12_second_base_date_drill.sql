@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — second judged base date drill (P0-10 follow-up, #53)
+-- antlab Phase 0 — second judged base date drill (P0-10 follow-up, #53)
 -- Why: the sample has one base date and no real month after it, so the per-base-date H9 section of db/12_calc_position_check.sql and the base-date-aware
 --   parts of db/14_stats_calendar_check.sql cannot be seen working. This drill adds a second base date whose window is in the early sample months
 --   (default 2010-01-04, window 2007-01..2009-12), so that real months exist after its base-date month.

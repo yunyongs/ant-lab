@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 시즌 성적표 검증 SQL (P0-20)
+-- antlab Phase 0 — 시즌 성적표 검증 SQL (P0-20)
 -- 대상: db/26_season_report_def.sql 의 함수 (sr_report·sr_turns·sr_season_positions·sr_players·sr_change_costs)와 db/12_calc_position_def.sql 의 배열 입력 함수 3개.
 --       연습 시즌의 현재 상태(턴 전환 직후이든 매매 직후 턴 중간이든 끝난 시즌이든)를 같은 규칙으로 본다.
 -- 근거: docs/erd.md D38·9절 P0-20, docs/PLAN.md §4.6·§4.10·§4.13·§5.2·§6.1·§6.2, db/25_trade_formation_check.sql 의 판정 계약

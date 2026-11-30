@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — DDL ① 검증 SQL (P0-05)
+-- antlab Phase 0 — DDL ① 검증 SQL (P0-05)
 -- 대상: db/01_schema_history.sql이 만든 8개 테이블 (asset_group, asset, asset_position, month_block,
 --       asset_month_return, fx_month, month_event, asset_month_attention)
 -- 근거: docs/erd.md 5.3(엔티티 정의서), 5.4(제약과 인덱스, 개수 표), 5.5(검증 규칙 H1), 9절 P0-05

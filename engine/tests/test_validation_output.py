@@ -237,7 +237,9 @@ def test_write_run_writes_the_two_files_under_the_given_directory(tmp_path):
     assert json.loads(result_path.read_text(encoding="utf-8")) == result
     assert result_path.read_text(encoding="utf-8").endswith("}\n")
     assert summary_path.read_text(encoding="utf-8") == render_summary(result)
-    assert [p for p in tmp_path.rglob("*") if p.is_file()] == [result_path, summary_path]
+    assert sorted(p for p in tmp_path.rglob("*") if p.is_file()) == sorted(
+        [result_path, summary_path]
+    )
 
 
 def test_write_run_is_byte_deterministic(tmp_path):

@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 턴 진행 검증 SQL (P0-17)
+-- antlab Phase 0 — 턴 진행 검증 SQL (P0-17)
 -- 대상: db/23_turn_advance_def.sql 의 가격 생성기·낙폭·스냅샷·규칙 11·19·17개 묶음·턴 적용과, db/23_turn_advance.sql 이 남기는 turn_price·turn·reconciliation_log 구조
 -- 근거: docs/erd.md 6.3(turn·turn_price)·7.5(대사 규칙 1–19)·D16·D23·D24·D25·D26·D36·D37·9절 P0-17, docs/PLAN.md §4.5·§5.2, db/22_reconcile_season_check.sql 의 판정 계약
 -- 실행: 저장소 루트에서  psql -X -q -v ON_ERROR_STOP=1 -d <DB이름> -f db/23_turn_advance_check.sql

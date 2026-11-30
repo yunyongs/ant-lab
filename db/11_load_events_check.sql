@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 사건 태그 적재 검증 SQL (P0-09)
+-- antlab Phase 0 — 사건 태그 적재 검증 SQL (P0-09)
 -- 대상: db/11_load_events.sql 이 채운 month_event 와 month_block.events_reviewed
 -- 근거: docs/erd.md 5.3(정의서), 5.5(검증 규칙 H5·H6), 9절 P0-09, events/README.md, db/10_load_sample_check.sql 의 판정 계약
 -- 실행: 저장소 루트에서  psql -X -q -v ON_ERROR_STOP=1 -d <DB이름> -f db/11_load_events_check.sql

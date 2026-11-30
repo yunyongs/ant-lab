@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager MVP-06 (06-B1) — checks for the full history that db/30_load_full.sql loaded
+-- antlab MVP-06 (06-B1) — checks for the full history that db/30_load_full.sql loaded
 -- Rules checked here (docs/erd.md 5.5): H1, H3, H4, H7 (per-cell lineage rule), plus row counts, the month calendar,
 --   A2 (a proxy month after the first ACTUAL month) and R2 (proxy_index_name is set exactly for assets with a proxy month).
 -- Checked by their own scripts: H2 db/12_calc_position_check.sql, H5 and H6 db/11_load_events_check.sql, H8 db/13_calc_attention_check.sql,

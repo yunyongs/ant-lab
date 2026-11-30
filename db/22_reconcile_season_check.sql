@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 수동 대사 검증 SQL (P0-16)
+-- antlab Phase 0 — 수동 대사 검증 SQL (P0-16)
 -- 대상: db/22_reconcile_season_def.sql 의 수동 검사 15개 규칙·결과 변환·로그 함수와 db/22_reconcile_season.sql 이 남기는 reconciliation_log 구조
 -- 근거: docs/erd.md 7.5(대사 규칙 1–19)·6.3(reconciliation_log)·D28·D36·9절 P0-16, docs/PLAN.md §5.2, db/21_team_buy_check.sql 의 판정 계약
 -- 실행: 저장소 루트에서  psql -X -q -v ON_ERROR_STOP=1 -d <DB이름> -f db/22_reconcile_season_check.sql

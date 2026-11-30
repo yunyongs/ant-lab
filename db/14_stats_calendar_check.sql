@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 통계 보드 검증 SQL (P0-12)
+-- antlab Phase 0 — 통계 보드 검증 SQL (P0-12)
 -- 대상: 통계 보드 정의 db/14_stats_calendar_def.sql(임시 뷰 stat_obs·stat_peak·stat_board …)이 만드는 값
 -- 근거: docs/erd.md 5.3·D34, docs/PLAN.md §4.5·§4.11·§5.2, db/13_calc_attention_check.sql 의 판정 계약
 -- 실행: 저장소 루트에서  psql -X -q -v ON_ERROR_STOP=1 -d <DB이름> -f db/14_stats_calendar_check.sql

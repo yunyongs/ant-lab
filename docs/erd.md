@@ -1,4 +1,4 @@
-# my Fund Manager — 도메인 ERD (v2)
+# antlab — 도메인 ERD (v2)
 
 ## 1. 머리말
 
