@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — attention rank lookup R (P0-11, shared by P0-12 and P0-18): session temp view attn_rank
+-- antlab Phase 0 — attention rank lookup R (P0-11, shared by P0-12 and P0-18): session temp view attn_rank
 -- Basis: docs/erd.md 5.3 (asset_month_attention, "rank (lookup, not stored)"), D33, D34
 -- Not a standalone script. Read it with \ir from db/13_calc_attention_check.sql (6), db/14_stats_calendar_def.sql
 --       and, later, the feed generator. One definition, so a change cannot drift between consumers.

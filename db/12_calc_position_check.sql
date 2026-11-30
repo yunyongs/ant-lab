@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 시스템 판정 포지션 계산 검증 SQL (P0-10)
+-- antlab Phase 0 — 시스템 판정 포지션 계산 검증 SQL (P0-10)
 -- 대상: db/12_calc_position.sql 이 채운 asset_position 의 판정 8컬럼과 정의 db/12_calc_position_def.sql (임시 뷰 pos_* 와 함수 pos_classify)
 -- 근거: docs/erd.md 5.3(asset_position)·5.5(검증 규칙 H2·H9)·D35, docs/PLAN.md §4.10·§4.5·§5.2, db/13_calc_attention_check.sql 의 판정 계약
 -- 실행: 저장소 루트에서  psql -X -q -v ON_ERROR_STOP=1 -d <DB이름> -f db/12_calc_position_check.sql

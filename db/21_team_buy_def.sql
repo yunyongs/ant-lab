@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 매수 정의 (P0-15): 순수 계산 함수 5개와 매수 한 건의 함수 pg_temp.order_buy
+-- antlab Phase 0 — 매수 정의 (P0-15): 순수 계산 함수 5개와 매수 한 건의 함수 pg_temp.order_buy
 -- 근거: docs/erd.md 7.3(cash_account·orders·execution·holding·cash_ledger 잠금 전제)·6.3(season 요율 3·turn_price·lineup)·7.5(대사 규칙 2·3·4·6·7·8·9·13·14·17·18)·
 --       D1·D2·D3·D4·D7·D9·D23·D26·9절 P0-15, docs/SPRING_JPA.md §5.1(도메인 예외)·§5.2(주문 체결 10단계·락 순서)·§5.3(@Version)·§5.4(포지션 지정),
 --       docs/PLAN.md §4.1-2·§4.6(수수료)·§4.10(선언 포지션·현금은 골키퍼)·§5.2(원 단위·반올림 한 번)

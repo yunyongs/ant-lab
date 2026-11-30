@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 연습 시즌 성적표 출력 (P0-20): 결과·기준선·과정·비용·대사 상태와 보조 목록
+-- antlab Phase 0 — 연습 시즌 성적표 출력 (P0-20): 결과·기준선·과정·비용·대사 상태와 보조 목록
 -- 근거: docs/erd.md D38·9절 P0-20, docs/PLAN.md §6.1·§6.2, 정의는 db/26_season_report_def.sql 한 곳 (이 파일이 \ir 로 읽는다)
 -- 대상: db/20_season_start.sql → 21_team_buy.sql → 23_turn_advance.sql 을 1번 이상 실행한 DB (PostgreSQL 17). 25 매매 시나리오 전후, 끝난 시즌 모두 된다.
 -- 실행: 저장소 루트에서  psql -X -v ON_ERROR_STOP=1 -d <DB이름> -f db/26_season_report.sql

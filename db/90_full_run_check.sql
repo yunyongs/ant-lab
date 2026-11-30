@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 전체 실행 순서의 최종 판정 SQL (P0-21)
+-- antlab Phase 0 — 전체 실행 순서의 최종 판정 SQL (P0-21)
 -- 대상: db/README.md 「전체 순서」 표를 S36 까지 실행한 DB (10턴을 끝내고 마지막 수동 대사 22 까지 돌린 연습 시즌)
 -- 근거: docs/erd.md 7.5(대사 규칙 1–19)·6.3(reconciliation_log), docs/PLAN.md §5.2·§11.1, db/22_reconcile_season_def.sql(코드 집합), db/26_season_report_def.sql(대사 상태 집계)
 -- 실행: 저장소 루트에서  psql -X -q -A -P footer=off -v ON_ERROR_STOP=1 -d <DB이름> -f db/90_full_run_check.sql | tail -2   (종료 코드도 보려면 set -o pipefail)

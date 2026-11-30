@@ -1,4 +1,4 @@
-# my Fund Manager — 엔진 방법론 (이전: Ant Lab 매크로 ETF 배분 설계 문서)
+# antlab — 엔진 방법론 (이전: Ant Lab 매크로 ETF 배분 설계 문서)
 
 상태: 방법론 참고 문서 · 최종 수정: 2026-11-06 · 소유자: Yongseok Yun
 

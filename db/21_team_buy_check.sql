@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 팀 구성 검증 SQL (P0-15)
+-- antlab Phase 0 — 팀 구성 검증 SQL (P0-15)
 -- 대상: db/21_team_buy.sql 이 만든 0턴 매수 (orders · execution · holding · cash_ledger · cash_account · lineup)와 db/21_team_buy_def.sql 의 함수
 -- 근거: docs/erd.md 7.3·7.5(대사 규칙 2·3·4·6·7·8·9·13·14·17·18)·6.3(season·lineup)·D4·D9·D23·9절 P0-15, docs/SPRING_JPA.md §5.1·§5.2,
 --       docs/PLAN.md §4.1-2·§4.6·§4.10·§5.2, db/20_season_start_check.sql 의 판정 계약

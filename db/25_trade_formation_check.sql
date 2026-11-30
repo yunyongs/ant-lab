@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 턴 사이 매매와 전술 변경 검증 SQL (P0-19)
+-- antlab Phase 0 — 턴 사이 매매와 전술 변경 검증 SQL (P0-19)
 -- 대상: db/25_trade_formation.sql 이 만든 1턴 이후 주문·체결·보유·원장·라인업·전술 변경과 db/25_trade_formation_def.sql 의 함수 (기록은 일반 상태 — 시나리오가 아닌 다른 매매도 같은 규칙으로 본다)
 -- 근거: docs/erd.md 6.3·6.5 S6·S7·7.5(대사 규칙 2·3·4·6·7·8·9·13–18)·D4·D7·D9·D23·D26·D29–D31·9절 P0-19, docs/PLAN.md §4.6·§4.10·§4.13·§5.2, db/21_team_buy_check.sql·db/23_turn_advance_check.sql 의 판정 계약
 -- 실행: 저장소 루트에서  psql -X -q -v ON_ERROR_STOP=1 -d <DB이름> -f db/25_trade_formation_check.sql

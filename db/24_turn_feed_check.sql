@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 턴 피드 검증 SQL (P0-18)
+-- antlab Phase 0 — 턴 피드 검증 SQL (P0-18)
 -- 저장 행을 독립 계산(turn_price·month_event·asset_month_attention 직접 조회)과 비교하고, 생성기를 다시 돌려 저장 = 재생성과 사후 정보 차단을 확인한다.
 -- 실행: 저장소 루트에서  psql -X -q -v ON_ERROR_STOP=1 -d <DB이름> -f db/24_turn_feed_check.sql   (feed/*.csv 를 상대 경로로 읽는다)
 --       23 을 한 번 이상 실행한 연습 시즌이 대상이다. 변조 시험은 하위 블록(EXCEPTION)에서 하고 반드시 되돌린다. 마지막은 ROLLBACK 이다.
