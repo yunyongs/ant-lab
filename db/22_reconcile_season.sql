@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 수동 대사 (P0-16): 연습 시즌의 수동 검사 15개를 돌려 reconciliation_log 에 남긴다
+-- antlab Phase 0 — 수동 대사 (P0-16): 연습 시즌의 수동 검사 15개를 돌려 reconciliation_log 에 남긴다
 -- 근거: docs/erd.md 7.5(대사 규칙 1–19)·6.3(reconciliation_log)·D28·D36·9절 P0-16·P0-17, docs/PLAN.md §5.2("일치해도 기록한다"·불일치면 되돌림),
 --       docs/SPRING_JPA.md §6(대사, 롤백 뒤 기록)
 -- 대상: db/01·02·03 스키마, 10 적재, 12 판정, 20 시즌 시작을 실행한 DB (PostgreSQL 17). antlab 에서 실행한다. 21 팀 구성 뒤에 돌리는 것이 의미 있지만

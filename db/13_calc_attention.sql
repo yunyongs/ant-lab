@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 관심 지수 계산·적재 (P0-11): asset_month_return → asset_month_attention
+-- antlab Phase 0 — 관심 지수 계산·적재 (P0-11): asset_month_return → asset_month_attention
 -- 근거: docs/erd.md 5.3(asset_month_attention 비고)·D33·9절 P0-11, docs/PLAN.md §4.5·§4.13, docs/SPRING_JPA.md 7절
 -- 대상: db/01_schema_history.sql 과 db/10_load_sample.sql 을 실행한 DB (PostgreSQL 17, DB timezone Asia/Seoul)
 -- 실행: 저장소 루트에서  psql -X -v ON_ERROR_STOP=1 -d <DB이름> -f db/13_calc_attention.sql

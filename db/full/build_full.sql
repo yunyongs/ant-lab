@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager MVP-06 A -- full-history build: raw cache -> db/full/*.csv (git-ignored outputs)
+-- antlab MVP-06 A -- full-history build: raw cache -> db/full/*.csv (git-ignored outputs)
 -- Basis: docs/PLAN.md 4.2, 4.6, 4.7, 5.2, 7; docs/erd.md 5 (month_block, fx_month, asset_position, asset_month_return);
 --        db/full/README.md "Proxy map" and "Build". Generalises db/sample/build_sample.sql (same output columns).
 -- Run (repository root, a throwaway database, psql only):

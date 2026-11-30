@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 사건 태그 적재 (P0-09): events/*.csv 3개 → month_event, month_block.events_reviewed
+-- antlab Phase 0 — 사건 태그 적재 (P0-09): events/*.csv 3개 → month_event, month_block.events_reviewed
 -- 근거: docs/erd.md 5.3(month_event · events_reviewed), 5.5(H5·H6), 9절 P0-09, events/README.md(형식·규칙), docs/SPRING_JPA.md 7절
 -- 대상: db/01_schema_history.sql 과 db/10_load_sample.sql 을 실행한 DB (PostgreSQL 17, DB timezone Asia/Seoul)
 -- 실행: 저장소 루트에서  psql -X -v ON_ERROR_STOP=1 -d <DB이름> -f db/11_load_events.sql

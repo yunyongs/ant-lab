@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 관심 지수 계산식 정의 (P0-11): 임시 뷰 attn_calc
+-- antlab Phase 0 — 관심 지수 계산식 정의 (P0-11): 임시 뷰 attn_calc
 -- 근거: docs/erd.md 5.3(asset_month_attention 비고)·D33, docs/PLAN.md §4.5(이동 통계만)·§4.13
 -- 단독 실행 대상이 아니다. db/13_calc_attention.sql(쓰기)과 db/13_calc_attention_check.sql(검증)이 \ir 로 읽는다.
 --       쓰기와 검증이 같은 정의를 쓰므로, 사후 정보 배제(H8) 시험이 복사본이 아니라 실제 계산식을 시험한다.

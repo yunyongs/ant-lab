@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 표본 적재 (P0-08): db/sample/*.csv 6개 → 역사 테이블 6개
+-- antlab Phase 0 — 표본 적재 (P0-08): db/sample/*.csv 6개 → 역사 테이블 6개
 -- 근거: docs/erd.md D12(대리 키 + 자연 키, CSV에 id 없음), D20, 9절 P0-08, docs/SPRING_JPA.md 7절
 -- 대상: db/01_schema_history.sql 을 실행한 DB (PostgreSQL 17, DB timezone Asia/Seoul)
 -- 실행: 저장소 루트에서  psql -X -v ON_ERROR_STOP=1 -d <DB이름> -f db/10_load_sample.sql

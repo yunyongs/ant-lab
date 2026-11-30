@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 시스템 판정 포지션 계산 (P0-10): asset_position 의 판정 8컬럼 채우기
+-- antlab Phase 0 — 시스템 판정 포지션 계산 (P0-10): asset_position 의 판정 8컬럼 채우기
 -- 근거: docs/erd.md 5.3(asset_position)·D14·D15·D35·9절 P0-10, docs/PLAN.md §4.10·§4.5·§5.2
 -- 대상: db/01_schema_history.sql 과 db/10_load_sample.sql 을 실행한 DB (PostgreSQL 17, DB timezone Asia/Seoul)
 -- 실행: 저장소 루트에서  psql -X -v ON_ERROR_STOP=1 -d <DB이름> -f db/12_calc_position.sql

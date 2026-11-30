@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — DDL ③ 시즌 계좌 5개 테이블 (P0-07)
+-- antlab Phase 0 — DDL ③ 시즌 계좌 5개 테이블 (P0-07)
 -- 근거: docs/erd.md 7.3(엔티티 정의서), 7.4(제약과 인덱스), 2절(공통 규칙), 8절 D1·D2·D3·D4·D6·D7·D9·D29, 9절 P0-07
 -- 대상: PostgreSQL 17, UTF8 DB, 스키마 public 하나 (이름에 스키마 접두를 붙이지 않는다)
 -- 실행: psql -X -v ON_ERROR_STOP=1 -d <DB이름> -f db/03_schema_account.sql

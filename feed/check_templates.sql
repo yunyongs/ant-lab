@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 소음·알림 템플릿 표본 자동 검사 (P0-13)
+-- antlab Phase 0 — 소음·알림 템플릿 표본 자동 검사 (P0-13)
 -- 대상: feed/kinds.csv, feed/variables.csv, feed/templates.csv, feed/denylist.csv (DB 테이블이 아니라 손 편집 파일이다)
 -- 근거: docs/erd.md 6.3 turn_feed(kind·template_id·template_vars), 6.4 ck_turn_feed_kind·ck_turn_feed_target_kind,
 --       D27, 9절 P0-13·P0-18, docs/PLAN.md 4.11(사건 카드)·4.13(소음의 원천은 월 블록의 숫자뿐)

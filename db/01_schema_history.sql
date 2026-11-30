@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — DDL ① 역사 데이터·종목 풀 8개 테이블 (P0-05)
+-- antlab Phase 0 — DDL ① 역사 데이터·종목 풀 8개 테이블 (P0-05)
 -- 근거: docs/erd.md 5.3(엔티티 정의서), 5.4(제약과 인덱스), 2절(공통 규칙), 8절 D8·D11·D12·D20–D22, 9절 P0-05
 -- 대상: PostgreSQL 17, UTF8 DB, 스키마 public 하나 (이름에 스키마 접두를 붙이지 않는다)
 -- 실행: psql -X -v ON_ERROR_STOP=1 -d <DB이름> -f db/01_schema_history.sql

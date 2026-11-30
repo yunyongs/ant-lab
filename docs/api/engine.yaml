@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: my Fund Manager engine API
+  title: antlab engine API
   version: 0.1.0
 paths:
   /healthz:

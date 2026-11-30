@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — DDL ③ 검증 SQL (P0-07)
+-- antlab Phase 0 — DDL ③ 검증 SQL (P0-07)
 -- 대상: db/03_schema_account.sql이 만든 5개 테이블 (cash_account, orders, execution, holding, cash_ledger).
 --       01의 asset과 02의 season, formation_change, turn_feed는 FK 대상이자 픽스처의 부모로 쓰고, 이 파일은 그 구조를 검증하지 않는다
 --       (01·02 검증의 몫). 다만 2절 픽스처는 01·02의 컬럼 목록과 CHECK 값(asset.return_basis·listed_on, season의 24개 컬럼,

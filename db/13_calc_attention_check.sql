@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 관심 지수 계산 검증 SQL (P0-11)
+-- antlab Phase 0 — 관심 지수 계산 검증 SQL (P0-11)
 -- 대상: db/13_calc_attention.sql 이 채운 asset_month_attention 과 계산식 db/13_calc_attention_def.sql(임시 뷰 attn_calc)
 -- 근거: docs/erd.md 5.3(asset_month_attention 비고)·5.5(검증 규칙 H8)·D33, docs/PLAN.md §4.5·§4.13, db/11_load_events_check.sql 의 판정 계약
 -- 실행: 저장소 루트에서  psql -X -q -v ON_ERROR_STOP=1 -d <DB이름> -f db/13_calc_attention_check.sql

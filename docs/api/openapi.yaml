@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: my Fund Manager API
+  title: antlab API
   version: 0.0.1
   description: |-
     REST API for one season of play (Phase 0). Money and ratios are exponent-free strings (decimal places kept); quantities, turn numbers and formation shares are integers. Errors are application/problem+json (Problem). Responses during a season never carry real dates, event names or the path.

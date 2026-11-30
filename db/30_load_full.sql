@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager MVP-06 (06-B1) — full-history load: the build outputs of db/full/build_full.sql -> six history tables
+-- antlab MVP-06 (06-B1) — full-history load: the build outputs of db/full/build_full.sql -> six history tables
 -- Reads from one directory (psql variable indir, default db/full):
 --   tracked pool files   asset_group.csv, asset.csv
 --   git-ignored outputs  month_block.csv, fx_month.csv, asset_position.csv, asset_month_return.csv

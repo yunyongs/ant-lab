@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 표본 변환 스크립트 (P0-08): 원본 일별 파일 → 파생 CSV
+-- antlab Phase 0 — 표본 변환 스크립트 (P0-08): 원본 일별 파일 → 파생 CSV
 -- 근거: docs/PLAN.md §4.2·§4.6·§7, docs/erd.md 5.3(asset_position, asset_month_return, fx_month), D15·D16·D20
 -- 실행: 저장소 루트에서  psql -X -q -v ON_ERROR_STOP=1 -d <임시 DB> -f db/sample/build_sample.sql
 --       -v parts=fx 를 붙이면 월 블록과 환율 변화 CSV 2개만 만든다 (가격 원본이 없을 때).

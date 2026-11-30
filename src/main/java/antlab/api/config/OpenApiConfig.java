@@ -55,7 +55,7 @@ public class OpenApiConfig {
 
     @Bean
     OpenAPI antlabOpenApi() {
-        return new OpenAPI().info(new Info().title("my Fund Manager API").version("0.0.1"));
+        return new OpenAPI().info(new Info().title("antlab API").version("0.0.1"));
     }
 
     /**

@@ -15,7 +15,7 @@ def build_openapi(app: FastAPI) -> dict[str, Any]:
     """FastAPI's generated spec plus the engine token scheme and problem+json errors."""
     if app.openapi_schema:
         return app.openapi_schema
-    schema = get_openapi(title="my Fund Manager engine API", version=__version__, routes=app.routes)
+    schema = get_openapi(title="antlab engine API", version=__version__, routes=app.routes)
     schema["openapi"] = "3.1.0"
     components = schema.setdefault("components", {})
     components.setdefault("securitySchemes", {})["EngineToken"] = {

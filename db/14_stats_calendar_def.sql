@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 통계 보드 정의 (P0-12): 달력 월·사건 유형·관심 정점 조건부 통계의 임시 뷰
+-- antlab Phase 0 — 통계 보드 정의 (P0-12): 달력 월·사건 유형·관심 정점 조건부 통계의 임시 뷰
 -- 근거: docs/erd.md 5.3(month_block 연속성·asset_month_return·fx_month·month_event·asset_month_attention)·D18·D19·D33·D34,
 --       docs/PLAN.md §4.2(표본 집합 "작년 말까지")·§4.5(사후 정보 배제)·§4.11(통계 보드)·§4.13·§5.2(반올림 한 번)
 -- 단독 실행 대상이 아니다. db/14_stats_calendar.sql(출력)과 db/14_stats_calendar_check.sql(검증)이 \ir 로 읽는다.

@@ -1,5 +1,5 @@
 -- =====================================================================
--- my Fund Manager Phase 0 — 시즌 시작 (P0-14): 연습 회원·시즌·손 경로 10턴·현금 계좌·개설 입금·0턴 가격
+-- antlab Phase 0 — 시즌 시작 (P0-14): 연습 회원·시즌·손 경로 10턴·현금 계좌·개설 입금·0턴 가격
 -- 근거: docs/erd.md 6.3(member·season·season_path·turn_price)·7.3(cash_account·cash_ledger)·S1·S2·S4·H1·H2·D14·D16·D23·D30·9절 P0-14,
 --       docs/PLAN.md §4.1-1·§4.2·§4.6·§4.10·§4.11·§5.2·§10
 -- 대상: db/01·02·03 스키마, db/10 표본 적재, db/12 판정 계산을 실행한 DB (PostgreSQL 17, DB timezone Asia/Seoul). antlab 에서 실행한다.
