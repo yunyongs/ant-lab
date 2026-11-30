@@ -1,5 +1,5 @@
 # =====================================================================
-# Ant Lab .gitignore
+# antlab .gitignore
 # Stack: Java 21 / Spring Boot / Gradle · Python (FastAPI, pandas,
 # LangChain, LangGraph) · React (Vite) · PostgreSQL / MySQL · Docker
 # Rule of thumb: commit source, config templates and lock files;

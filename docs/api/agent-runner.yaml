@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: my Fund Manager agent runner API (internal)
+  title: antlab agent runner API (internal)
   version: 0.1.0
   description: |-
     Internal contract between the agent runner service and the API. It is not part of the public API description (docs/api/openapi.yaml) and the proxy never routes /internal/** to the outside. Every request carries the service token in the X-Antlab-Runner-Token header; a human access token is never read on these paths. Operations under /agents/{agentId} act for that agent, which must belong to the owner the API is configured with.

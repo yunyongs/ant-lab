@@ -6,7 +6,7 @@ plugins {
 
 group = 'antlab'
 version = '0.0.1-SNAPSHOT'
-description = 'my Fund Manager API'
+description = 'antlab API'
 
 java {
     toolchain {

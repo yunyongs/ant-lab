@@ -1,4 +1,4 @@
-# my Fund Manager API 이미지 (linux/arm64, Java 21). 배포 구조: docs/DEPLOY.md §4.1
+# antlab API 이미지 (linux/arm64, Java 21). 배포 구조: docs/DEPLOY.md §4.1
 # 빌드:  docker build -t antlab-api .      (compose 는 `docker compose build api`)
 # 기본 실행 프로필은 이미지에 굽지 않는다 — compose 가 SPRING_PROFILES_ACTIVE=prod 로 준다.
 # 기반 이미지는 정확한 패치 태그 + 검증한 digest 로 고정한다(2026-11-10 linux/arm64 확인).

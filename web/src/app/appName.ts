@@ -1,1 +1,1 @@
-export const APP_NAME = 'my Fund Manager';
+export const APP_NAME = 'antlab';
