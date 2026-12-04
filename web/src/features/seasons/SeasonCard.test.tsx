@@ -142,3 +142,15 @@ describe('season card league badge', () => {
     expect(screen.queryByText(/리그/)).toBeNull();
   });
 });
+
+describe('season card name mode tag', () => {
+  it('shows the tag for a blind season only', () => {
+    renderCard(seasonFixture({ nameMode: 'BLIND' }));
+    expect(screen.getByText('블라인드')).toBeInTheDocument();
+  });
+
+  it('shows no tag for a real-name season', () => {
+    renderCard(seasonFixture({ nameMode: 'REAL' }));
+    expect(screen.queryByText('블라인드')).toBeNull();
+  });
+});

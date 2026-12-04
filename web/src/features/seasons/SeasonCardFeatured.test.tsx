@@ -138,3 +138,15 @@ describe('featured season card', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('featured season card name mode tag', () => {
+  it('shows the tag for a blind season only', async () => {
+    const blind = renderCard(seasonFixture({ ...played, nameMode: 'BLIND' }));
+    expect(screen.getByText(/· 블라인드/)).toBeInTheDocument();
+    await settle(blind.queryClient);
+    blind.unmount();
+    const real = renderCard(seasonFixture({ ...played, nameMode: 'REAL' }));
+    expect(screen.queryByText(/블라인드/)).toBeNull();
+    await settle(real.queryClient);
+  });
+});

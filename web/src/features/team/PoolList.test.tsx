@@ -75,7 +75,7 @@ describe('PoolList', () => {
       serveSeason({});
       let failing = true;
       server.use(
-        http.get('*/api/v1/pool', () =>
+        http.get('*/api/v1/seasons/:seasonId/pool', () =>
           failing
             ? answer()
             : HttpResponse.json({ assets: [poolAssetFixture()] }),

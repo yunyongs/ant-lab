@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { Change } from '../format/Change.tsx';
 import { formatWon } from '../format/money.ts';
 import { QueryError } from '../seasons/QueryError.tsx';
-import { usePool } from '../team/queries.ts';
+import { useSeasonPool } from '../team/queries.ts';
 import {
   contributionLists,
   moverWidth,
@@ -29,7 +29,7 @@ export function ContributionPanel({
 }) {
   const inRange = turnNo >= 1 && turnNo <= currentTurnNo;
   const contribution = useTurnContribution(seasonId, turnNo, inRange);
-  const pool = usePool();
+  const pool = useSeasonPool(seasonId);
   if (!inRange) return null;
   const error = contribution.isError
     ? contribution.error

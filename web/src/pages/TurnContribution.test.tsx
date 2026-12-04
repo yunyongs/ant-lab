@@ -40,7 +40,9 @@ function serveEight() {
     }),
   );
   server.use(
-    http.get('*/api/v1/pool', () => HttpResponse.json({ assets })),
+    http.get('*/api/v1/seasons/:seasonId/pool', () =>
+      HttpResponse.json({ assets }),
+    ),
     http.get('*/api/v1/seasons/7/turns/:turnNo/contribution', () =>
       HttpResponse.json(contributionFixture({ turnNo: 4, holdings })),
     ),

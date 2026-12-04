@@ -5,6 +5,7 @@ import { formatWon } from '../format/money.ts';
 import { ratioWithPercent } from '../format/ratio.ts';
 import {
   abandonText,
+  blindText,
   leagueText,
   openButtonLabel,
   statusLabel,
@@ -19,6 +20,7 @@ export function SeasonCard({ season }: { season: Season }) {
   const finished = season.status === 'FINISHED';
   const abandoned = abandonText(season);
   const league = leagueText(season);
+  const blind = blindText(season);
   const turn = turnText(season);
   const progressLabelId = useId();
   return (
@@ -26,6 +28,7 @@ export function SeasonCard({ season }: { season: Season }) {
       <div className={styles.cardTitle}>
         <h2 className={styles.cardHeading}>{`시즌 ${String(season.id)}`}</h2>
         <div className={styles.badges}>
+          {blind !== null && <span className={styles.league}>{blind}</span>}
           {league !== null && <span className={styles.league}>{league}</span>}
           <span className={finished ? styles.pillMuted : styles.pill}>
             {statusLabel(season)}
