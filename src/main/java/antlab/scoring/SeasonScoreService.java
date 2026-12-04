@@ -157,7 +157,7 @@ public class SeasonScoreService {
         RankCounts end = result == null ? null
                 : new RankCounts(result.endMultiple().below(), result.endMultiple().equal(), result.n());
         SeasonScoreResult score = SeasonScoreCalculator.calculate(ScoreAssembler.inputs(report, observation, basis, diff, end));
-        RatingExclusion exclusion = SeasonScoreCalculator.exclusion(basis.notStarted(), score);
+        RatingExclusion exclusion = SeasonScoreCalculator.exclusion(basis.notStarted(), basis.blind(), score);
         String inputs = ScoreInputsJson.of(report, observation, basis, request, result, noDistribution);
         try {
             boolean written = writer.write(seasonId, basis.memberId(), score, exclusion, inputs);

@@ -4,6 +4,8 @@ import antlab.common.money.MoneyMath;
 import antlab.history.HistoryProperties;
 import antlab.history.MoveDirection;
 import antlab.season.FeedKind;
+import antlab.season.label.SeasonAssetNames;
+import antlab.season.label.SeasonNameView;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -11,6 +13,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
@@ -84,10 +87,18 @@ public class FeedInputReader {
 
     private final JdbcClient jdbc;
     private final LocalDate replayStart;
+    private final SeasonAssetNames assetNames;
 
+    /** A reader that always shows real names (fixtures and tools that never see a blind season). */
     public FeedInputReader(JdbcClient jdbc, HistoryProperties history) {
+        this(jdbc, history, null);
+    }
+
+    @Autowired
+    public FeedInputReader(JdbcClient jdbc, HistoryProperties history, SeasonAssetNames assetNames) {
         this.jdbc = jdbc;
         this.replayStart = history.replayStart();
+        this.assetNames = assetNames;
     }
 
     /**
@@ -124,9 +135,12 @@ public class FeedInputReader {
         jdbc.sql(PRICES).param("seasonId", seasonId).param("turnNo", turnNo).query(rs -> {
             history.computeIfAbsent(rs.getLong("asset_id"), k -> new ArrayList<>()).add(rs.getBigDecimal("price"));
         });
+        // Names are for display only: a blind season shows its labels. Keys, hashes and tie-breaks keep market and ticker.
+        SeasonNameView names = assetNames == null ? SeasonNameView.real() : assetNames.forSeason(seasonId);
         List<AssetRow> pool = jdbc.sql(ASSETS).param("seasonId", seasonId)
                 .query((rs, n) -> new AssetRow(rs.getLong("asset_id"), rs.getString("market"), rs.getString("ticker"),
-                        rs.getString("name"), rs.getLong("group_id"), rs.getString("group_code"), rs.getString("group_name")))
+                        names.displayName(rs.getLong("asset_id"), rs.getString("name")), rs.getLong("group_id"),
+                        rs.getString("group_code"), rs.getString("group_name")))
                 .list();
         Map<Long, BigDecimal> attention = new HashMap<>();
         Map<Long, BigDecimal> previousAttention = new HashMap<>();
@@ -161,11 +175,13 @@ public class FeedInputReader {
 
         Map<Long, Story> stories = previousStories(previousRows, turnNo);
         int ranked = (int) pool.stream().filter(a -> attention.containsKey(a.assetId())).count();
-        String focus = pool.stream().filter(a -> attention.containsKey(a.assetId()))
+        AssetRow focusRow = pool.stream().filter(a -> attention.containsKey(a.assetId()))
                 .min(Comparator.<AssetRow, BigDecimal>comparing(a -> attention.get(a.assetId()), Comparator.reverseOrder())
                         .thenComparing(AssetRow::market, FeedHash::compareBytes)
                         .thenComparing(AssetRow::ticker, FeedHash::compareBytes))
-                .map(AssetRow::name).orElse(null);
+                .orElse(null);
+        String focus = focusRow == null ? null : focusRow.name();
+        Long focusId = focusRow == null ? null : focusRow.assetId();
 
         List<AssetFacts> facts = new ArrayList<>();
         for (AssetRow a : pool) {
@@ -181,7 +197,7 @@ public class FeedInputReader {
                     ranked, ownPrevious, ownPrevious == null ? null : 1 + (int) pool.stream()
                             .filter(o -> previousAttention.containsKey(o.assetId())
                                     && previousAttention.get(o.assetId()).compareTo(ownPrevious) > 0).count(),
-                    story == null ? null : story.direction(), story == null ? 1 : story.echoRepeat() + 1, focus));
+                    story == null ? null : story.direction(), story == null ? 1 : story.echoRepeat() + 1, focus, focusId));
         }
         return facts;
     }

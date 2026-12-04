@@ -55,9 +55,9 @@ public record SeasonScoreDto(
         Boolean countedInRating,
         @ExposedFrom("season_score.rating_exclusion")
         @Schema(requiredMode = RequiredMode.REQUIRED, nullable = true, description = "Why the season is left out of the "
-                + "rating: NOT_STARTED (abandoned before turn 3 by a human) or NO_SCORE (no path distribution); null "
-                + "when it counts\n\n"
-                + "레이팅에서 빠진 이유: NOT_STARTED(사람이 3턴 전에 포기), NO_SCORE(경로 분포 없음). 집계되면 null")
+                + "rating: NOT_STARTED (abandoned before turn 3 by a human), BLIND (blind seasons stay out of the rating until "
+                + "validated) or NO_SCORE (no path distribution); null when it counts\n\n"
+                + "레이팅에서 빠진 이유: NOT_STARTED(사람이 3턴 전에 포기), BLIND(블라인드 시즌, 검증 전까지), NO_SCORE(경로 분포 없음). 집계되면 null")
         RatingExclusion ratingExclusion) {
 
     /** The nine item scores, 0.00-100.00 or null. */

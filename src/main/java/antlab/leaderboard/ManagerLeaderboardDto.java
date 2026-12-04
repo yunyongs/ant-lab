@@ -133,7 +133,7 @@ public record ManagerLeaderboardDto(
     }
 
     @Schema(name = "ManagerSeasonCountsDto", description = "Every season of the member in exactly one bucket, tested in this "
-            + "order: voided, unfinished, awaitingLeagueClose, pending, notStarted, mismatch, noReference, counted / "
+            + "order: voided, unfinished, awaitingLeagueClose, pending, notStarted, mismatch, noReference, blind, counted / "
             + "회원의 모든 시즌이 이 순서로 정확히 한 칸에 든다")
     public record Counts(
             @ExposedFrom({})
@@ -165,7 +165,11 @@ public record ManagerLeaderboardDto(
             @ExposedFrom({})
             @Schema(requiredMode = RequiredMode.REQUIRED, description = "Seasons without a reference (NO_REFERENCE) / "
                     + "기준 집합이 없는 시즌(NO_REFERENCE)")
-            Integer noReference) {
+            Integer noReference,
+            @ExposedFrom({})
+            @Schema(requiredMode = RequiredMode.REQUIRED, description = "Blind seasons: counted here and never ranked, until "
+                    + "blind seasons are validated / 블라인드 시즌: 여기서 세고 순위에는 넣지 않는다(검증 전까지)")
+            Integer blind) {
     }
 
     @Schema(name = "ManagerLeaderboardAgentDto", description = "What an agent row shows of the agent; never its owner / "

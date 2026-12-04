@@ -95,6 +95,7 @@ export function reviewFixture(
       reviewTurn(i + 1, i === 0 ? { events: [reviewEvent()] } : {}),
     ),
     formationChanges: [],
+    assetReveal: null,
     ...overrides,
   };
 }

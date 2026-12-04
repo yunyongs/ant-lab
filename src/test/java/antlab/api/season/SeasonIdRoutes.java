@@ -18,23 +18,23 @@ import tools.jackson.databind.json.JsonMapper;
  * Plays a short season on the synthetic pool (000660, 069500, SPY, BRK.B) and returns every response that can carry an asset id,
  * so a test can walk them. {@code idOf} gives the id a client of that season uses for a ticker.
  */
-final class SeasonIdRoutes {
+public final class SeasonIdRoutes {
 
-    record Played(List<String> routes, List<JsonNode> responses, Map<String, Long> ids) {
+    public record Played(List<String> routes, List<JsonNode> responses, Map<String, Long> ids) {
     }
 
     private SeasonIdRoutes() {
     }
 
-    static JsonNode json(MockHttpServletResponse r) throws Exception {
+    public static JsonNode json(MockHttpServletResponse r) throws Exception {
         return JsonMapper.shared().readTree(r.getContentAsString());
     }
 
-    static MockHttpServletResponse post(MockMvcTester mvc, String uri, String body) {
+    public static MockHttpServletResponse post(MockMvcTester mvc, String uri, String body) {
         return mvc.post().uri(uri).contentType(MediaType.APPLICATION_JSON).content(body).exchange().getResponse();
     }
 
-    static MockHttpServletResponse get(MockMvcTester mvc, String uri) {
+    public static MockHttpServletResponse get(MockMvcTester mvc, String uri) {
         return mvc.get().uri(uri).exchange().getResponse();
     }
 
@@ -43,7 +43,7 @@ final class SeasonIdRoutes {
         return json(r);
     }
 
-    static Played play(MockMvcTester mvc, long season, Function<String, Long> idOf) throws Exception {
+    public static Played play(MockMvcTester mvc, long season, Function<String, Long> idOf) throws Exception {
         String base = "/api/v1/seasons/" + season;
         List<String> routes = new ArrayList<>();
         List<JsonNode> out = new ArrayList<>();
@@ -97,7 +97,7 @@ final class SeasonIdRoutes {
     }
 
     /** Every non-null {@code assetId} value anywhere in the tree. */
-    static void collectAssetIds(JsonNode node, List<Long> into) {
+    public static void collectAssetIds(JsonNode node, List<Long> into) {
         if (node.isObject()) {
             node.properties().forEach(e -> {
                 if (e.getKey().equals("assetId") && !e.getValue().isNull()) {
@@ -115,7 +115,7 @@ final class SeasonIdRoutes {
      * Checks every row of the walk against the database. {@code toReal} maps a shown id to the real asset id (identity in a
      * real-name season), so a swapped pair of ids fails, not only a stray one. Returns the number of feed rows checked.
      */
-    static int verifyRows(Played played, Function<Long, Long> toReal, JdbcTemplate jdbc, long season) {
+    public static int verifyRows(Played played, Function<Long, Long> toReal, JdbcTemplate jdbc, long season) {
         int feedRows = 0;
         for (int i = 0; i < played.responses().size(); i++) {
             JsonNode r = played.responses().get(i);

@@ -26,7 +26,8 @@ public record FeedItemDto(
         @Schema(requiredMode = RequiredMode.REQUIRED, nullable = true, description = SeasonScopedId.DESCRIPTION)
         Long assetId,
         @ExposedFrom("turn_feed.body")
-        @Schema(requiredMode = RequiredMode.REQUIRED, description = "The sentence as shown / 보인 문장")
+        @Schema(requiredMode = RequiredMode.REQUIRED, description = "The sentence as shown. In a BLIND "
+                + "season an asset is named by its label / 보인 문장. 블라인드 시즌에서는 종목을 이름표로 부른다")
         String body) {
 
     public static FeedItemDto from(TurnFeed row, SeasonNameView names) {

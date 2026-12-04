@@ -31,7 +31,8 @@ public record ReviewFeedItemDto(
                 + "named. null if it named none / 항목이 가리킨 그룹. 없으면 null")
         Long groupId,
         @ExposedFrom("turn_feed.body")
-        @Schema(requiredMode = RequiredMode.REQUIRED, description = "The sentence as it was shown / 보인 그대로의 문장")
+        @Schema(requiredMode = RequiredMode.REQUIRED, description = "The sentence as it was shown. In a "
+                + "BLIND season an asset is named by its label / 보인 그대로의 문장. 블라인드 시즌에서는 종목을 이름표로 부른다")
         String body,
         @Schema(requiredMode = RequiredMode.REQUIRED, nullable = true, description = "The real event card "
                 + "behind the item. null unless signal is true / 항목 뒤의 실제 사건 카드. signal 이 true 일 때만 있다")

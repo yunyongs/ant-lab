@@ -58,6 +58,8 @@ class RevealedRepositoryNamingTest {
     /** Only these sources may mention the reveal queries. */
     static final Set<String> CALLERS = Set.of("antlab/season/SeasonPathRepository.java", "antlab/season/SeasonReviewService.java",
             "antlab/season/TurnFeedRepository.java", "antlab/account/OrderService.java",
+            // the masked assets of a finished blind season with their real market, ticker and name; its only caller is the review
+            "antlab/season/label/SeasonAssetLabelRepository.java",
             // the memory leak filter reads every month_event title as a leak term; it never returns one
             "antlab/history/MonthEventRepository.java", "antlab/agent/memory/MemoryLeakFilters.java",
             // the reflection view of a finished agent season reads the kind of the feed items its orders cited
@@ -518,6 +520,15 @@ class RevealedRepositoryNamingTest {
         assertThat(revealNames("feedItems.findRevealedSourceItem(a);")).isEqualTo(ORDER_SERVICE_REVEAL_CALLS);
         assertThat(revealNames("feedItems.findRevealedSourceItem(a); x.findRevealedMonths(b);"))
                 .isNotEqualTo(ORDER_SERVICE_REVEAL_CALLS).contains("findRevealedMonths");
+    }
+
+    /** The blind-season reveal: the repository method exists, and the review service is its one caller. */
+    @Test
+    void findRevealedAssetLabels는_복기_서비스만_부른다() throws Exception {
+        assertThat(Arrays.stream(antlab.season.label.SeasonAssetLabelRepository.class.getMethods()).map(Method::getName))
+                .contains("findRevealedAssetLabels");
+        assertThat(mainSourcesContaining("findRevealedAssetLabels")).containsExactlyInAnyOrder(
+                "antlab/season/label/SeasonAssetLabelRepository.java", "antlab/season/SeasonReviewService.java");
     }
 
     @Test

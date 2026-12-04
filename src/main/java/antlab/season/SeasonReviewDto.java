@@ -42,5 +42,9 @@ public record SeasonReviewDto(
         List<ReviewTurnDto> turns,
         @Schema(requiredMode = RequiredMode.REQUIRED, description = "Formation-change history (in change order). "
                 + "An empty list if there is none / 전술 변경 기록(변경 순서). 없으면 빈 목록")
-        List<FormationChangeDto> formationChanges) {
+        List<FormationChangeDto> formationChanges,
+        @Schema(requiredMode = RequiredMode.REQUIRED, types = {"array", "null"}, description = "What each masked asset of a "
+                + "finished BLIND season really was, ordered by label; null for a REAL season / 끝난 BLIND 시즌에서 가렸던 종목이 "
+                + "실제로 무엇이었는지(이름표 순). REAL 시즌이면 null")
+        List<AssetRevealDto> assetReveal) {
 }

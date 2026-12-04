@@ -66,8 +66,16 @@ public final class SeasonScoreCalculator {
 
     /** Why the season stays out of the rating, if it does; not-started wins over no-score. */
     public static RatingExclusion exclusion(boolean notStarted, SeasonScoreResult result) {
+        return exclusion(notStarted, false, result);
+    }
+
+    /** Precedence NOT_STARTED, then BLIND (a blind season is scored but not rated yet), then NO_SCORE. */
+    public static RatingExclusion exclusion(boolean notStarted, boolean blind, SeasonScoreResult result) {
         if (notStarted) {
             return RatingExclusion.NOT_STARTED;
+        }
+        if (blind) {
+            return RatingExclusion.BLIND;
         }
         return result.score() == null ? RatingExclusion.NO_SCORE : null;
     }

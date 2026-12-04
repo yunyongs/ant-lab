@@ -45,6 +45,7 @@ const excludedText: Record<Exclude<MySeason['excluded'], null>, string> = {
   NOT_STARTED: '3턴 전에 포기해 제외',
   REFERENCE_MISMATCH: '기준 계산 불일치로 제외',
   NO_REFERENCE: '기준 집합을 만들 수 없어 제외',
+  BLIND: '블라인드(집계 제외)',
   PENDING: '점수 계산 대기 중',
   AWAITING_LEAGUE_CLOSE: '리그가 닫히면 반영',
 };

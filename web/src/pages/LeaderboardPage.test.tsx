@@ -63,6 +63,7 @@ function row(
       notStarted: 0,
       mismatch: 0,
       noReference: 0,
+      blind: 0,
     },
     agent: null,
     ...overrides,
@@ -133,6 +134,7 @@ describe('LeaderboardPage', () => {
           notStarted: 5,
           mismatch: 6,
           noReference: 7,
+          blind: 0,
         },
       }),
     ];

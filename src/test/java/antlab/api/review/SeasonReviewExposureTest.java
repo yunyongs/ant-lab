@@ -50,7 +50,7 @@ class SeasonReviewExposureTest {
         assertThat(r.getStatus()).isEqualTo(200);
         JsonNode body = json(r);
         assertThat(keys(body)).containsExactly("seasonStatus", "pathLength", "abandonedTurnNo", "seed", "engineVersion",
-                "dataSnapshotDate", "turns", "formationChanges");
+                "dataSnapshotDate", "turns", "formationChanges", "assetReveal");
         for (JsonNode turn : body.get("turns")) {
             assertThat(keys(turn)).containsExactly("turnNo", "yearMonth", "eventSummary", "events", "feed");
             for (JsonNode event : turn.get("events")) {
