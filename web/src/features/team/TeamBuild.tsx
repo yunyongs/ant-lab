@@ -6,7 +6,7 @@ import { invalidateSeasonState } from '../seasons/queries.ts';
 import type { Season } from '../seasons/labels.ts';
 import { NextStepCard } from './NextStepCard.tsx';
 import { PoolList } from './PoolList.tsx';
-import { usePool, useHoldings, usePrices } from './queries.ts';
+import { useSeasonPool, useHoldings, usePrices } from './queries.ts';
 import { TeamEmpty } from './TeamEmpty.tsx';
 import { TeamSummary } from './TeamSummary.tsx';
 import styles from './Team.module.css';
@@ -21,7 +21,7 @@ export function TeamBuild({
   onAdvanced: (turnNo: number) => void;
 }) {
   const queryClient = useQueryClient();
-  const pool = usePool();
+  const pool = useSeasonPool(season.id);
   const holdings = useHoldings(season.id);
   const prices = usePrices(season.id, season.currentTurnNo);
 

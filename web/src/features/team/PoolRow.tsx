@@ -4,6 +4,7 @@ import { formatWon } from '../format/money.ts';
 import { ratioToPercent } from '../format/ratio.ts';
 import { positionLabel } from '../seasons/labels.ts';
 import styles from './PoolRow.module.css';
+import { MASKED_DETAIL_TEXT, POSITION_NOTE } from './poolMessages.ts';
 import type { Holding, PoolAsset } from './queries.ts';
 
 export function PoolRow({
@@ -25,7 +26,10 @@ export function PoolRow({
     <li className={styles.row}>
       <div className={styles.line}>
         <div className={styles.id}>
-          <h3 className={styles.name} title={asset.name}>
+          <h3
+            className={`${styles.name} ${asset.masked ? styles.nameWrap : ''}`}
+            title={asset.name}
+          >
             {asset.name}
           </h3>
           <span className={styles.position}>
@@ -70,10 +74,17 @@ export function PoolRow({
             <dt>이름</dt>
             <dd>{asset.name}</dd>
           </div>
-          <div>
-            <dt>시장 · 코드</dt>
-            <dd>{`${asset.market} · ${asset.ticker}`}</dd>
-          </div>
+          {asset.ticker === null ? (
+            <div className={styles.fullName}>
+              <dt>시장 · 코드</dt>
+              <dd>{MASKED_DETAIL_TEXT}</dd>
+            </div>
+          ) : (
+            <div>
+              <dt>시장 · 코드</dt>
+              <dd>{`${asset.market} · ${asset.ticker}`}</dd>
+            </div>
+          )}
           <div>
             <dt>상승 참여</dt>
             <dd>{formatDecimal(asset.upParticipation)}</dd>
@@ -93,6 +104,7 @@ export function PoolRow({
         </dl>
         <p className={styles.hint}>
           참여율은 시장 대비 배수, 변동성·최대 낙폭은 월 기준 비율입니다.
+          {` ${POSITION_NOTE}`}
         </p>
       </div>
     </li>

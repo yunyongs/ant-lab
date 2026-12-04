@@ -9,7 +9,11 @@ import { server } from '../../test/server.ts';
 
 function servePool(assets = poolFixture.assets) {
   serveSeason({});
-  server.use(http.get('*/api/v1/pool', () => HttpResponse.json({ assets })));
+  server.use(
+    http.get('*/api/v1/seasons/:seasonId/pool', () =>
+      HttpResponse.json({ assets }),
+    ),
+  );
 }
 
 async function count(): Promise<HTMLElement> {

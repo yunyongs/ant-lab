@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { SectionHeading, type Collapse } from '../layout/SectionHeading.tsx';
 import { QueryError } from '../seasons/QueryError.tsx';
-import { usePool } from '../team/queries.ts';
+import { useSeasonPool } from '../team/queries.ts';
 import { RankingTabs } from './RankingTabs.tsx';
 import { useRanking } from './queries.ts';
 import { rankingRows } from './rankingRows.ts';
@@ -25,7 +25,7 @@ export function RankingSection({
   const [open, setOpen] = useState(collapse?.defaultOpen ?? true);
   const inRange = turnNo >= 1 && turnNo <= currentTurnNo;
   const board = useRanking(seasonId, turnNo, inRange && open);
-  const pool = usePool();
+  const pool = useSeasonPool(seasonId);
   if (!inRange) return null;
   const error = board.isError ? board.error : pool.isError ? pool.error : null;
   return (

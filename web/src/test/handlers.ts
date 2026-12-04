@@ -22,6 +22,9 @@ export const handlers = [
     HttpResponse.json(orderQuoteFixture()),
   ),
   http.get('*/api/v1/pool', () => HttpResponse.json(poolFixture)),
+  http.get('*/api/v1/seasons/:seasonId/pool', () =>
+    HttpResponse.json(poolFixture),
+  ),
   http.get('*/api/v1/seasons', () => HttpResponse.json({ items: seasonList })),
   http.get('*/api/v1/seasons/:seasonId/prices', ({ request }) => {
     const text = new URL(request.url).searchParams.get('turnNo') ?? '0';

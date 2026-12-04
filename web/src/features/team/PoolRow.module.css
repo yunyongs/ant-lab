@@ -31,6 +31,12 @@
   white-space: nowrap;
 }
 
+.nameWrap {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
 .position {
   flex: none;
   color: var(--color-text-muted);

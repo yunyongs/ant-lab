@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { AnalysisReviewBlocks } from '../analysis/AnalysisReviewBlocks.tsx';
 import type { Season } from '../seasons/labels.ts';
+import { AssetRevealTable } from './AssetRevealTable.tsx';
 import { FormationChangeList } from './FormationChangeList.tsx';
 import type { Review, TurnValues } from './queries.ts';
 import { ReproCard } from './ReproCard.tsx';
@@ -26,6 +27,12 @@ export function ReviewView({
         </p>
       )}
       <ReproCard review={review} />
+      {season.nameMode === 'BLIND' &&
+        season.status === 'FINISHED' &&
+        review.assetReveal !== null &&
+        review.assetReveal.length > 0 && (
+          <AssetRevealTable reveal={review.assetReveal} />
+        )}
       <TurnReviewList
         review={review}
         lastTurnNo={season.currentTurnNo}

@@ -8,7 +8,7 @@ import { canTrade } from '../seasons/seasonGate.ts';
 import { OrderSheet } from '../team/OrderSheet.tsx';
 import {
   useHoldings,
-  usePool,
+  useSeasonPool,
   usePrices,
   type Holding,
   type PoolAsset,
@@ -51,7 +51,7 @@ export function SourcedOrder({
 }) {
   const queryClient = useQueryClient();
   const holdings = useHoldings(season.id);
-  const pool = usePool();
+  const pool = useSeasonPool(season.id);
   const prices = usePrices(season.id, season.currentTurnNo);
   const advancing = useIsMutating({ mutationKey: advanceKey(season.id) }) > 0;
   const [selected, setSelected] = useState<Selection | null>(null);
