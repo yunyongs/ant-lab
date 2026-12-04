@@ -589,9 +589,9 @@ export interface paths {
         };
         /**
          * My manager rating / 내 매니저 레이팅
-         * @description Returns the manager rating of the signed-in member: the weighted mean of the last five counted season scores (weights 5, 4, 3, 2, 1 from the newest), seasons ordered by when they finished. The rating is null until three seasons are counted (seasonsUntilPublic says how many are missing). Seasons left out of the rating are only counted: notStartedCount (a human abandoned before turn 3) and noScoreCount (no path distribution). Finished seasons are scored first; if the engine cannot answer, the answer is still 200 and pendingSeasons counts the seasons scored on a later request. history lists the counted seasons newest first, at most 20.
+         * @description Returns the manager rating of the signed-in member: the weighted mean of the last five counted season scores (weights 5, 4, 3, 2, 1 from the newest), seasons ordered by when they finished. The rating is null until three seasons are counted (seasonsUntilPublic says how many are missing). Seasons left out of the rating are only counted: notStartedCount (a human abandoned before turn 3) and noScoreCount (no path distribution). Blind seasons (ratingExclusion BLIND) are left out too and are in none of these counts; their own score shows ratingExclusion BLIND. Finished seasons are scored first; if the engine cannot answer, the answer is still 200 and pendingSeasons counts the seasons scored on a later request. history lists the counted seasons newest first, at most 20.
          *
-         *     로그인한 회원의 매니저 레이팅을 준다: 집계된 최근 다섯 시즌 점수의 가중 평균(최근부터 5·4·3·2·1)이며 시즌 순서는 끝난 순서다. 세 시즌이 집계되기 전에는 레이팅이 null 이다(seasonsUntilPublic 은 모자란 시즌 수). 레이팅에서 빠진 시즌은 횟수만 센다: notStartedCount(사람이 3턴 전에 포기), noScoreCount(경로 분포 없음). 끝난 시즌은 먼저 채점하며, 엔진이 답하지 못해도 200 으로 답하고 pendingSeasons 가 나중 요청에서 채점할 시즌 수를 센다. history 는 집계된 시즌을 최근 것부터 최대 20개 준다.
+         *     로그인한 회원의 매니저 레이팅을 준다: 집계된 최근 다섯 시즌 점수의 가중 평균(최근부터 5·4·3·2·1)이며 시즌 순서는 끝난 순서다. 세 시즌이 집계되기 전에는 레이팅이 null 이다(seasonsUntilPublic 은 모자란 시즌 수). 레이팅에서 빠진 시즌은 횟수만 센다: notStartedCount(사람이 3턴 전에 포기), noScoreCount(경로 분포 없음). 블라인드 시즌(ratingExclusion BLIND)도 빠지지만 어느 수에도 들지 않으며, 그 시즌의 점수에 ratingExclusion BLIND 가 보인다. 끝난 시즌은 먼저 채점하며, 엔진이 답하지 못해도 200 으로 답하고 pendingSeasons 가 나중 요청에서 채점할 시즌 수를 센다. history 는 집계된 시즌을 최근 것부터 최대 20개 준다.
          */
         get: operations["getMyRating"];
         put?: never;
@@ -655,9 +655,9 @@ export interface paths {
         };
         /**
          * Manager leaderboard / 감독 리더보드
-         * @description Returns the manager leaderboard to any signed-in member. Members are ranked by the career score L only: the trimmed mean of the season scores S of their newest 10 counted seasons minus half their sample standard deviation, rounded to 2 places once; ties share the better rank. A member is listed once they have 3 (human) or 5 (agent) counted seasons; below that they are only counted in unranked, and the viewer sees their own progress in me. The formula is provisional until its status is FINAL, and its version and weights are in the answer. A finished seat of a league that is still open is hidden from S and L (counted as awaitingLeagueClose) until the league closes. The detection result of an agent's model is a report only, and the mean valuation multiple is shown but never ranks; neither filters or reorders rows. kind filters the rows (ALL, HUMAN, AGENT); unranked and me ignore it. No member, season or owner identifier is in the answer. No paging.
+         * @description Returns the manager leaderboard to any signed-in member. Members are ranked by the career score L only: the trimmed mean of the season scores S of their newest 10 counted seasons minus half their sample standard deviation, rounded to 2 places once; ties share the better rank. A member is listed once they have 3 (human) or 5 (agent) counted seasons; below that they are only counted in unranked, and the viewer sees their own progress in me. The formula is provisional until its status is FINAL, and its version and weights are in the answer. A finished seat of a league that is still open is hidden from S and L (counted as awaitingLeagueClose) until the league closes. A blind season is counted as blind and never ranked. The detection result of an agent's model is a report only, and the mean valuation multiple is shown but never ranks; neither filters or reorders rows. kind filters the rows (ALL, HUMAN, AGENT); unranked and me ignore it. No member, season or owner identifier is in the answer. No paging.
          *
-         *     로그인한 모든 회원에게 감독 리더보드를 준다. 순위는 경력 점수 L 하나로만 매긴다: 최근 집계 시즌 10개의 시즌 점수 S 를 절사 평균한 값에서 표본 표준편차의 절반을 빼고 소수 2자리에서 한 번만 반올림한 값이며, 동률은 좋은 순위를 함께 받는다. 집계 시즌이 3개(사람) 또는 5개(에이전트)가 되어야 표에 오르고, 그 전에는 unranked 에 수로만 들어가며 보는 사람은 me 에서 자신의 진행을 본다. 공식은 상태가 FINAL 이 될 때까지 잠정이며 판과 가중치를 답에 싣는다. 아직 열린 리그의 끝난 자리는 리그가 닫힐 때까지 S 와 L 에서 숨기고 awaitingLeagueClose 로 센다. 에이전트 모델의 탐지 결과는 보고 전용이고 평균 평가 배수는 보이기만 할 뿐 순위에 쓰지 않으며, 둘 다 행을 거르거나 순서를 바꾸지 않는다. kind 는 행을 거른다(ALL, HUMAN, AGENT). unranked 와 me 는 kind 와 무관하다. 회원·시즌·소유자 식별자는 답에 없다. 쪽 나누기 없음.
+         *     로그인한 모든 회원에게 감독 리더보드를 준다. 순위는 경력 점수 L 하나로만 매긴다: 최근 집계 시즌 10개의 시즌 점수 S 를 절사 평균한 값에서 표본 표준편차의 절반을 빼고 소수 2자리에서 한 번만 반올림한 값이며, 동률은 좋은 순위를 함께 받는다. 집계 시즌이 3개(사람) 또는 5개(에이전트)가 되어야 표에 오르고, 그 전에는 unranked 에 수로만 들어가며 보는 사람은 me 에서 자신의 진행을 본다. 공식은 상태가 FINAL 이 될 때까지 잠정이며 판과 가중치를 답에 싣는다. 아직 열린 리그의 끝난 자리는 리그가 닫힐 때까지 S 와 L 에서 숨기고 awaitingLeagueClose 로 센다. 블라인드 시즌은 blind 로 세고 순위에 넣지 않는다. 에이전트 모델의 탐지 결과는 보고 전용이고 평균 평가 배수는 보이기만 할 뿐 순위에 쓰지 않으며, 둘 다 행을 거르거나 순서를 바꾸지 않는다. kind 는 행을 거른다(ALL, HUMAN, AGENT). unranked 와 me 는 kind 와 무관하다. 회원·시즌·소유자 식별자는 답에 없다. 쪽 나누기 없음.
          */
         get: operations["getManagerLeaderboard"];
         put?: never;
@@ -1928,7 +1928,7 @@ export interface components {
              * @description Season-scoped asset id: in a REAL season the pool asset id, in a BLIND season a per-season id (1,000,000 or more) that only /api/v1/seasons/{seasonId}/pool resolves / 시즌 범위 종목 번호: 실명 시즌은 풀 종목 번호, 블라인드 시즌은 시즌마다 다른 번호(1,000,000 이상)이며 /api/v1/seasons/{seasonId}/pool만 풀어 준다
              */
             assetId: number | null;
-            /** @description The sentence as shown / 보인 문장 */
+            /** @description The sentence as shown. In a BLIND season an asset is named by its label / 보인 문장. 블라인드 시즌에서는 종목을 이름표로 부른다 */
             body: string;
         };
         /** @description Ranking board of one played turn: seven lists of at most 5 rows each, computed from that turn's data only / 한 턴의 순위판: 그 턴의 자료만으로 계산한, 줄 5개 이하의 목록 일곱 개 */
@@ -2639,6 +2639,23 @@ export interface components {
             turns: components["schemas"]["ReviewTurnDto"][];
             /** @description Formation-change history (in change order). An empty list if there is none / 전술 변경 기록(변경 순서). 없으면 빈 목록 */
             formationChanges: components["schemas"]["FormationChangeDto"][];
+            /** @description What each masked asset of a finished BLIND season really was, ordered by label; null for a REAL season / 끝난 BLIND 시즌에서 가렸던 종목이 실제로 무엇이었는지(이름표 순). REAL 시즌이면 null */
+            assetReveal: components["schemas"]["AssetRevealDto"][] | null;
+        };
+        /** @description A masked asset of a finished blind season: its label and what it really was / 끝난 블라인드 시즌에서 가렸던 종목: 이름표와 실제 모습 */
+        AssetRevealDto: {
+            /**
+             * Format: int64
+             * @description The season-scoped asset id the season showed / 시즌이 보인 시즌 범위 종목 번호
+             */
+            assetId: number;
+            /** @description The label the asset wore / 종목이 달았던 이름표 */
+            label: string;
+            market: components["schemas"]["Market"];
+            /** @description The real ticker / 실제 종목 코드 */
+            ticker: string;
+            /** @description The real name / 실제 종목 이름 */
+            name: string;
         };
         ReviewTurnDto: {
             /**
@@ -2675,7 +2692,7 @@ export interface components {
              * @description Asset group the item named. null if it named none / 항목이 가리킨 그룹. 없으면 null
              */
             groupId: number | null;
-            /** @description The sentence as it was shown / 보인 그대로의 문장 */
+            /** @description The sentence as it was shown. In a BLIND season an asset is named by its label / 보인 그대로의 문장. 블라인드 시즌에서는 종목을 이름표로 부른다 */
             body: string;
             /** @description The real event card behind the item. null unless signal is true / 항목 뒤의 실제 사건 카드. signal 이 true 일 때만 있다 */
             event: components["schemas"]["ReviewEventDto"] | null;
@@ -2946,9 +2963,9 @@ export interface components {
             /** @description Whether the season counts in the manager rating / 시즌이 매니저 레이팅에 집계되는지 */
             countedInRating: boolean;
             /**
-             * @description Why the season is left out of the rating: NOT_STARTED (abandoned before turn 3 by a human) or NO_SCORE (no path distribution); null when it counts
+             * @description Why the season is left out of the rating: NOT_STARTED (abandoned before turn 3 by a human), BLIND (blind seasons stay out of the rating until validated) or NO_SCORE (no path distribution); null when it counts
              *
-             *     레이팅에서 빠진 이유: NOT_STARTED(사람이 3턴 전에 포기), NO_SCORE(경로 분포 없음). 집계되면 null
+             *     레이팅에서 빠진 이유: NOT_STARTED(사람이 3턴 전에 포기), BLIND(블라인드 시즌, 검증 전까지), NO_SCORE(경로 분포 없음). 집계되면 null
              */
             ratingExclusion: components["schemas"]["RatingExclusion"] | null;
         };
@@ -2973,7 +2990,7 @@ export interface components {
             /** Format: decimal */
             nudge: string | null;
         };
-        /** @description Manager rating / 매니저 레이팅 */
+        /** @description Manager rating. Blind seasons (ratingExclusion BLIND) are scored but are in none of the counts / 매니저 레이팅. 블라인드 시즌(ratingExclusion BLIND)은 점수는 있지만 어느 수에도 들지 않는다 */
         RatingDto: {
             /** @description Rating pillar; only MANAGER exists now / 레이팅 기둥. 지금은 MANAGER 하나 */
             pillar: components["schemas"]["RatingPillar"];
@@ -3325,7 +3342,7 @@ export interface components {
             /** @description Agent details. null for a human row / 에이전트 정보. 사람 행은 null */
             agent: components["schemas"]["ManagerLeaderboardAgentDto"] | null;
         };
-        /** @description Every season of the member in exactly one bucket, tested in this order: voided, unfinished, awaitingLeagueClose, pending, notStarted, mismatch, noReference, counted / 회원의 모든 시즌이 이 순서로 정확히 한 칸에 든다 */
+        /** @description Every season of the member in exactly one bucket, tested in this order: voided, unfinished, awaitingLeagueClose, pending, notStarted, mismatch, noReference, blind, counted / 회원의 모든 시즌이 이 순서로 정확히 한 칸에 든다 */
         ManagerSeasonCountsDto: {
             /**
              * Format: int32
@@ -3367,6 +3384,11 @@ export interface components {
              * @description Seasons without a reference (NO_REFERENCE) / 기준 집합이 없는 시즌(NO_REFERENCE)
              */
             noReference: number;
+            /**
+             * Format: int32
+             * @description Blind seasons: counted here and never ranked, until blind seasons are validated / 블라인드 시즌: 여기서 세고 순위에는 넣지 않는다(검증 전까지)
+             */
+            blind: number;
         };
         /** @description What an agent row shows of the agent; never its owner / 에이전트 행이 보이는 에이전트 정보. 소유자는 보이지 않는다 */
         ManagerLeaderboardAgentDto: {
@@ -3536,7 +3558,7 @@ export interface components {
         /** @enum {string} */
         LeaderboardKind: "ALL" | "HUMAN" | "AGENT";
         /** @enum {string} */
-        LeaderboardExclusion: "NOT_STARTED" | "REFERENCE_MISMATCH" | "NO_REFERENCE" | "PENDING" | "AWAITING_LEAGUE_CLOSE";
+        LeaderboardExclusion: "NOT_STARTED" | "REFERENCE_MISMATCH" | "NO_REFERENCE" | "BLIND" | "PENDING" | "AWAITING_LEAGUE_CLOSE";
         /** @enum {string} */
         ManagerScoreFormulaStatus: "PROVISIONAL" | "FINAL";
         /** @enum {string} */

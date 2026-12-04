@@ -1570,7 +1570,7 @@ components:
           description: 'Season-scoped asset id: in a REAL season the pool asset id, in a BLIND season a per-season id (1,000,000 or more) that only /api/v1/seasons/{seasonId}/pool resolves / 시즌 범위 종목 번호: 실명 시즌은 풀 종목 번호, 블라인드 시즌은 시즌마다 다른 번호(1,000,000 이상)이며 /api/v1/seasons/{seasonId}/pool만 풀어 준다'
         body:
           type: string
-          description: The sentence as shown / 보인 문장
+          description: The sentence as shown. In a BLIND season an asset is named by its label / 보인 문장. 블라인드 시즌에서는 종목을 이름표로 부른다
     HoldingsDto:
       type: object
       description: |-
@@ -2837,9 +2837,9 @@ components:
             - $ref: '#/components/schemas/RatingExclusion'
             - type: 'null'
           description: |-
-            Why the season is left out of the rating: NOT_STARTED (abandoned before turn 3 by a human) or NO_SCORE (no path distribution); null when it counts
+            Why the season is left out of the rating: NOT_STARTED (abandoned before turn 3 by a human), BLIND (blind seasons stay out of the rating until validated) or NO_SCORE (no path distribution); null when it counts
 
-            레이팅에서 빠진 이유: NOT_STARTED(사람이 3턴 전에 포기), NO_SCORE(경로 분포 없음). 집계되면 null
+            레이팅에서 빠진 이유: NOT_STARTED(사람이 3턴 전에 포기), BLIND(블라인드 시즌, 검증 전까지), NO_SCORE(경로 분포 없음). 집계되면 null
     SeasonScoreItemsDto:
       type: object
       description: Process item scores / 과정 항목 점수

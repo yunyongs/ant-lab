@@ -108,7 +108,7 @@ public final class ExposureRules {
             Map.entry(ManagerLeaderboardDto.Row.class, Set.of("rank", "me", "ownedByMe", "seasonsUsed")),
             // every bucket is a count of the member's seasons; no column value is shown
             Map.entry(ManagerLeaderboardDto.Counts.class, Set.of("counted", "voided", "unfinished", "awaitingLeagueClose",
-                    "pending", "notStarted", "mismatch", "noReference")),
+                    "pending", "notStarted", "mismatch", "noReference", "blind")),
             // no outlook record exists before AG-07: always null
             Map.entry(ManagerLeaderboardDto.Agent.class, Set.of("outlook")),
             // whether any detection row exists for the model

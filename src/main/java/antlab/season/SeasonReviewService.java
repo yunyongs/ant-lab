@@ -4,10 +4,13 @@ import antlab.common.error.DomainException;
 import antlab.common.error.ErrorCode;
 import antlab.league.LeagueEntryRepository;
 import antlab.member.CurrentMember;
+import antlab.season.label.RevealedAssetLabelRow;
+import antlab.season.label.SeasonAssetLabelRepository;
 import antlab.season.label.SeasonAssetNames;
 import antlab.season.label.SeasonNameView;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -33,10 +36,12 @@ public class SeasonReviewService {
     private final TurnFeedRepository feeds;
     private final LeagueEntryRepository leagueEntries;
     private final SeasonAssetNames assetNames;
+    private final SeasonAssetLabelRepository labels;
 
     public SeasonReviewService(CurrentMember currentMember, SeasonRepository seasons, SeasonPathRepository paths,
             FormationChangeRepository changes, TurnFeedRepository feeds,
-            LeagueEntryRepository leagueEntries, SeasonAssetNames assetNames) {
+            LeagueEntryRepository leagueEntries, SeasonAssetNames assetNames,
+            SeasonAssetLabelRepository labels) {
         this.currentMember = currentMember;
         this.seasons = seasons;
         this.paths = paths;
@@ -44,6 +49,7 @@ public class SeasonReviewService {
         this.feeds = feeds;
         this.leagueEntries = leagueEntries;
         this.assetNames = assetNames;
+        this.labels = labels;
     }
 
     @Transactional(readOnly = true)
@@ -81,7 +87,16 @@ public class SeasonReviewService {
                 .map(FormationChangeDto::from).toList();
         return new SeasonReviewDto(season.getStatus(), season.getPathLength(), season.getAbandonedTurnNo(),
                 Long.toString(season.getSeed()), season.getEngineVersion(), season.getDataSnapshotDate().toString(),
-                turns, formationChanges);
+                turns, formationChanges, reveal(season));
+    }
+
+    /** The reveal of a finished blind season (the season is FINISHED here: the 409 above comes first); null for a real-name season. */
+    private List<AssetRevealDto> reveal(Season season) {
+        if (season.getNameMode() != NameMode.BLIND) {
+            return null;
+        }
+        return labels.findRevealedAssetLabels(season.getId()).stream()
+                .sorted(Comparator.comparing(RevealedAssetLabelRow::label)).map(AssetRevealDto::from).toList();
     }
 
     /** Turn numbers must run 1..pathLength without a gap; anything else is a contradictory source (common 500). */

@@ -8,6 +8,7 @@ import antlab.projection.ProjectionBasis;
 import antlab.projection.ProjectionInput;
 import antlab.projection.ProjectionInputQuery;
 import antlab.season.AbandonRules;
+import antlab.season.NameMode;
 import antlab.season.Season;
 import antlab.season.SeasonRepository;
 import antlab.season.SeasonStatus;
@@ -66,7 +67,7 @@ public class ScoreInputReader {
         BigDecimal startEndValue = valueAtLastTurn(seasonId, season.getCurrentTurnNo(), start);
         boolean notStarted = AbandonRules.notStarted(member.getKind(), season.getAbandonedTurnNo());
         return new ScoreBasis(seasonId, season.getMemberId(), season.getSeed(), season.getBaseDate(), season.getPathLength(),
-                notStarted, sources, ratios, noiseShare, startTeam, startEndValue);
+                notStarted, sources, ratios, noiseShare, startTeam, startEndValue, season.getNameMode() == NameMode.BLIND);
     }
 
     /**
