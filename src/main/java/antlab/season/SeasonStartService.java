@@ -113,7 +113,7 @@ public class SeasonStartService {
         long memberId = currentMember.ensureId();
         NameMode nameMode = request.nameModeOrDefault();
         if (nameMode == NameMode.BLIND && !properties.blind().enabled()) {
-            throw new DomainException(ErrorCode.NAME_MODE_NOT_ALLOWED, "블라인드 시즌은 아직 열리지 않았습니다.");
+            throw new DomainException(ErrorCode.NAME_MODE_NOT_ALLOWED, "블라인드 시즌은 지금 열려 있지 않습니다.");
         }
         if (nameMode == NameMode.BLIND && (request.leagueId() != null || fixed != null
                 || members.existsByIdAndKind(memberId, MemberKind.AGENT))) {

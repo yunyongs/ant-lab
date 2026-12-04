@@ -40,7 +40,7 @@ class SeasonStartBlindFlagOffTest {
         assertThat(r.getContentType()).startsWith(PROBLEM.toString());
         var body = JsonMapper.shared().readTree(r.getContentAsString());
         assertThat(body.get("code").asString()).isEqualTo("NAME_MODE_NOT_ALLOWED");
-        assertThat(body.get("detail").asString()).isEqualTo("블라인드 시즌은 아직 열리지 않았습니다.");
+        assertThat(body.get("detail").asString()).isEqualTo("블라인드 시즌은 지금 열려 있지 않습니다.");
         assertThat(counts(jdbc)).isEqualTo(before);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM season_asset_label", Long.class)).isZero();
         assertThat(post(mvc, VALID_BODY).getStatus()).isEqualTo(201);

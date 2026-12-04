@@ -250,9 +250,9 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '422':
           description: |-
-            The season cannot be started as asked — PATH_TOO_LONG (a path of the requested length cannot be built), NAME_MODE_NOT_ALLOWED (a BLIND season for an agent, together with a leagueId, or while the server flag antlab.season.blind.enabled is off)
+            The season cannot be started as asked — PATH_TOO_LONG (a path of the requested length cannot be built), NAME_MODE_NOT_ALLOWED (a BLIND season for an agent member, for a league entry (leagueId), or while the operator has turned the flag antlab.season.blind.enabled off)
 
-            요청대로 시작할 수 없다 — PATH_TOO_LONG(요청한 길이의 경로를 만들 수 없다), NAME_MODE_NOT_ALLOWED(에이전트이거나 leagueId 와 함께 쓴 BLIND 시즌, 또는 서버 설정 antlab.season.blind.enabled 가 꺼져 있을 때)
+            요청대로 시작할 수 없다 — PATH_TOO_LONG(요청한 길이의 경로를 만들 수 없다), NAME_MODE_NOT_ALLOWED(에이전트 회원이거나 리그 참가(leagueId)인 BLIND 시즌, 또는 운영자가 antlab.season.blind.enabled 를 꺼 둔 때)
           x-error-codes: [PATH_TOO_LONG, NAME_MODE_NOT_ALLOWED]
           content:
             application/problem+json:
