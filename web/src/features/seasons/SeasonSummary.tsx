@@ -2,6 +2,7 @@ import { formatWon } from '../format/money.ts';
 import { ratioWithPercent } from '../format/ratio.ts';
 import {
   abandonText,
+  blindText,
   formationText,
   statusLabel,
   turnText,
@@ -11,8 +12,10 @@ import styles from './Seasons.module.css';
 
 export function SeasonSummary({ season }: { season: Season }) {
   const abandoned = abandonText(season);
+  const blind = blindText(season);
   return (
     <section className={styles.card} aria-label="시즌 요약">
+      {blind !== null && <span className={styles.league}>{blind}</span>}
       <dl className={styles.rows}>
         <div className={styles.row}>
           <dt>상태</dt>

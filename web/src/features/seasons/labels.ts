@@ -38,6 +38,12 @@ export function leagueText(season: Pick<Season, 'leagueId'>): string | null {
   return season.leagueId === null ? null : `리그 ${String(season.leagueId)}`;
 }
 
+export const BLIND_TAG = '블라인드';
+
+export function blindText(season: Pick<Season, 'nameMode'>): string | null {
+  return season.nameMode === 'BLIND' ? BLIND_TAG : null;
+}
+
 export function headerSeasonLine(season: Season): string {
   if (season.status === 'IN_PROGRESS') {
     const f = season.currentFormation;

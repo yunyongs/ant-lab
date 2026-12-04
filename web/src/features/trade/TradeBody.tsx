@@ -7,7 +7,7 @@ import type { Season } from '../seasons/labels.ts';
 import { invalidateSeasonState } from '../seasons/queries.ts';
 import { canChangeFormation } from '../seasons/seasonGate.ts';
 import { PoolList } from '../team/PoolList.tsx';
-import { useHoldings, usePool, usePrices } from '../team/queries.ts';
+import { useHoldings, useSeasonPool, usePrices } from '../team/queries.ts';
 import { FormationEntry } from './FormationEntry.tsx';
 import { HoldingList } from './HoldingList.tsx';
 import { TradeSummary } from './TradeSummary.tsx';
@@ -24,7 +24,7 @@ export function TradeBody({
 }) {
   const queryClient = useQueryClient();
   const holdings = useHoldings(season.id);
-  const pool = usePool();
+  const pool = useSeasonPool(season.id);
   const prices = usePrices(season.id, season.currentTurnNo);
   // Open from the start only when there is nothing held (read once).
   const [poolOpen, setPoolOpen] = useState<boolean | null>(null);

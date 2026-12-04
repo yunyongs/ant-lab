@@ -39,6 +39,7 @@ const countLabels: readonly [keyof Counts, string][] = [
   ['notStarted', '미시작'],
   ['mismatch', '기준 불일치'],
   ['noReference', '기준 없음'],
+  ['blind', '블라인드(집계 제외)'],
 ];
 
 const excludedText: Record<Exclude<MySeason['excluded'], null>, string> = {

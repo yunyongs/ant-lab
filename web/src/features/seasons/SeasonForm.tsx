@@ -10,6 +10,8 @@ import {
   type ShareKey,
   type ShareTexts,
 } from './formationCheck.ts';
+import { NameModeChoice } from './NameModeChoice.tsx';
+import type { NameMode } from './nameModeTexts.ts';
 import type { StartSeasonRequest } from './queries.ts';
 import { PATH_LENGTHS, RISK_LIMITS } from './startOptions.ts';
 import styles from './Seasons.module.css';
@@ -79,6 +81,7 @@ export function SeasonForm({
     forward: '25',
   });
   const [length, setLength] = useState<number>(12);
+  const [nameMode, setNameMode] = useState<NameMode>('REAL');
 
   // Derived on every render, not stored.
   const check = checkFormation(shares);
@@ -92,7 +95,7 @@ export function SeasonForm({
       riskLimit: risk,
       formation: check.formation,
       pathLength: length,
-      nameMode: 'REAL',
+      nameMode,
     });
   }
 
@@ -106,6 +109,8 @@ export function SeasonForm({
           <p>{failure.alert}</p>
         </div>
       )}
+
+      <NameModeChoice value={nameMode} onChange={setNameMode} />
 
       <fieldset className={styles.fieldset}>
         <legend className={styles.legend}>위험 선언 (감수할 최대 낙폭)</legend>

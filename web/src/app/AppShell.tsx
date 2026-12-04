@@ -8,7 +8,7 @@ import {
 import { abandonMode } from '../features/abandon/abandonMode.ts';
 import { useAuth } from '../features/auth/useAuth.ts';
 import { ConventionToggle } from '../features/format/ConventionToggle.tsx';
-import { ApiStatus } from '../features/health/ApiStatus.tsx';
+import { ApiStatus, SeasonApiStatus } from '../features/health/ApiStatus.tsx';
 import { MAX_ROUTE_ID, parseWholeNumber } from '../features/format/integer.ts';
 import { headerSeasonLine, type Season } from '../features/seasons/labels.ts';
 import { useSeason, useSeasons } from '../features/seasons/queries.ts';
@@ -18,6 +18,7 @@ import { APP_NAME } from './appName.ts';
 import { NAV_CONFIG, type NavConfig } from './navItems.ts';
 import styles from './AppShell.module.css';
 
+export const TRAINING_MARKER = '연습 · 가상의 시장';
 const NAV_DISABLED_REASON = '시즌을 열면 쓸 수 있습니다';
 
 function useRouteSeasonId(): number | null {
@@ -291,11 +292,16 @@ export function AppShell() {
           <Link to="/leaderboard" className={styles.leaderboardLink}>
             리더보드
           </Link>
-          <ApiStatus compact />
+          {seasonId === null ? (
+            <ApiStatus compact />
+          ) : (
+            <SeasonApiStatus seasonId={seasonId} compact />
+          )}
           <HeaderMenu seasonId={seasonId} />
         </div>
         {seasonId !== null && (
           <div className={`${styles.inner} ${wideContent ? styles.wide : ''}`}>
+            <span className={styles.trainingMarker}>{TRAINING_MARKER}</span>
             <SeasonLine id={seasonId} />
           </div>
         )}
