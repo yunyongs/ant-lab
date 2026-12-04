@@ -28,7 +28,7 @@ public record SeasonProperties(
         @NotNull LocalDate dataSnapshotDate,
         @DefaultValue Blind blind) {
 
-    /** {@code antlab.season.blind.enabled}: off until INT-01 is complete (env ANTLAB_SEASON_BLIND_ENABLED). */
-    public record Blind(@DefaultValue("false") boolean enabled) {
+    /** {@code antlab.season.blind.enabled}: on by default; an operator switch for blind starts (env ANTLAB_SEASON_BLIND_ENABLED). */
+    public record Blind(@DefaultValue("true") boolean enabled) {
     }
 }

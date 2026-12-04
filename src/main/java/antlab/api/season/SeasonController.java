@@ -77,10 +77,10 @@ public class SeasonController {
             content = @Content(mediaType = PROBLEM, schema = @Schema(implementation = ApiProblem.class)))
     @ApiResponse(responseCode = "422",
             description = "The season cannot be started as asked — PATH_TOO_LONG (a path of the requested length "
-                    + "cannot be built), NAME_MODE_NOT_ALLOWED (a BLIND season for an agent, together with a leagueId, or while the server flag antlab.season.blind.enabled is off)\n"
+                    + "cannot be built), NAME_MODE_NOT_ALLOWED (a BLIND season for an agent member, for a league entry (leagueId), or while the operator has turned the flag antlab.season.blind.enabled off)\n"
                     + "\n"
-                    + "요청대로 시작할 수 없다 — PATH_TOO_LONG(요청한 길이의 경로를 만들 수 없다), NAME_MODE_NOT_ALLOWED(에이전트이거나 "
-                    + "leagueId 와 함께 쓴 BLIND 시즌, 또는 서버 설정 antlab.season.blind.enabled 가 꺼져 있을 때)",
+                    + "요청대로 시작할 수 없다 — PATH_TOO_LONG(요청한 길이의 경로를 만들 수 없다), NAME_MODE_NOT_ALLOWED(에이전트 회원이거나 "
+                    + "리그 참가(leagueId)인 BLIND 시즌, 또는 운영자가 antlab.season.blind.enabled 를 꺼 둔 때)",
             content = @Content(mediaType = PROBLEM, schema = @Schema(implementation = ApiProblem.class)))
     @ApiResponse(responseCode = "503", description = "The path service is busy or not reachable; try again later — "
             + "ENGINE_UNAVAILABLE / 경로 서비스가 바쁘거나 연결되지 않는다. 잠시 뒤 다시 시도한다 — ENGINE_UNAVAILABLE",
