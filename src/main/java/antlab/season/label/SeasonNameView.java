@@ -23,7 +23,7 @@ public final class SeasonNameView {
         this.byPublic = byPublic;
     }
 
-    static SeasonNameView real() {
+    public static SeasonNameView real() {
         return REAL;
     }
 
@@ -62,6 +62,26 @@ public final class SeasonNameView {
             throw new IllegalStateException("the blind season has no label row for the asset");
         }
         return row;
+    }
+
+    /** The id no asset has: what an unknown season-scoped id of a request becomes, so the route's own refusal answers it. */
+    public static final long UNKNOWN_ASSET = -1L;
+
+    /** {@link #toPublic} for a nullable id (a feed item of an event or group has no asset). */
+    public Long toPublic(Long assetId) {
+        return assetId == null ? null : toPublic(assetId.longValue());
+    }
+
+    /**
+     * The real asset id of a season-scoped id of a request. An id the season does not know becomes {@link #UNKNOWN_ASSET}, which
+     * no price, holding or span has, so every route answers it with its own existing refusal at its own place in the check order.
+     */
+    public long toInternalOrUnknown(long publicId) {
+        if (mode == NameMode.REAL) {
+            return publicId;
+        }
+        SeasonAssetLabel row = byPublic.get(publicId);
+        return row == null ? UNKNOWN_ASSET : row.getAssetId();
     }
 
     public boolean masked(long assetId) {

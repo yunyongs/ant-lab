@@ -14,6 +14,8 @@ import antlab.season.SeasonEventTime;
 import antlab.season.Season;
 import antlab.season.SeasonRepository;
 import antlab.season.SeasonStatus;
+import antlab.season.label.SeasonAssetNames;
+import antlab.season.label.SeasonNameView;
 import antlab.season.FeedSourceRow;
 import antlab.season.TurnFeedRepository;
 import antlab.season.TurnPrice;
@@ -66,6 +68,7 @@ public class OrderService {
     private final SeasonEventTime eventTime;
     private final TurnFeedRepository feedItems;
     private final RankingVisibility ranking;
+    private final SeasonAssetNames assetNames;
     /** Largest share of one asset in the total value after a buy; null = not enforced (the default, for everyone). */
     private final BigDecimal singleAssetLimit;
 
@@ -73,7 +76,7 @@ public class OrderService {
             CashLedgerRepository ledgers, TurnPriceRepository turnPrices, AssetRepository assets,
             HoldingRepository holdings, LineupRepository lineups, FormationChangeRepository formationChanges,
             OrderRepository orders, ExecutionRepository executions, SeasonEventTime eventTime,
-            TurnFeedRepository feedItems, RankingVisibility ranking,
+            TurnFeedRepository feedItems, RankingVisibility ranking, SeasonAssetNames assetNames,
             @Value("${antlab.game.single-asset-limit:#{null}}") BigDecimal singleAssetLimit) {
         this.currentMember = currentMember;
         this.seasons = seasons;
@@ -89,6 +92,7 @@ public class OrderService {
         this.eventTime = eventTime;
         this.feedItems = feedItems;
         this.ranking = ranking;
+        this.assetNames = assetNames;
         if (singleAssetLimit != null && (singleAssetLimit.signum() <= 0 || singleAssetLimit.compareTo(BigDecimal.ONE) > 0)) {
             throw new IllegalArgumentException("antlab.game.single-asset-limit must be in (0, 1]");
         }
@@ -99,11 +103,14 @@ public class OrderService {
     public OrderResultDto place(long seasonId, PlaceOrderRequest request) {
         precheck(request);
         OrderScope scope = lock(seasonId, request.expectedTurnNo());
-        OrderCheck checked = check(scope, request);
+        SeasonNameView names = assetNames.forSeason(scope.season());
+        PlaceOrderRequest internal = request.withAssetId(names.toInternalOrUnknown(request.assetId()));
+        OrderCheck checked = check(scope, internal);
         if (checked.rejection() != null) {
             throw checked.rejection().toException();
         }
-        return apply(checked.plan());
+        OrderResultDto result = apply(checked.plan());
+        return result.withAssetId(names.toPublic(internal.assetId()));
     }
 
     /**
@@ -115,7 +122,8 @@ public class OrderService {
     public OrderQuoteDto quote(long seasonId, PlaceOrderRequest request) {
         precheck(request);
         OrderScope scope = peek(seasonId, request.expectedTurnNo());
-        OrderCheck checked = check(scope, request);
+        SeasonNameView names = assetNames.forSeason(scope.season());
+        OrderCheck checked = check(scope, request.withAssetId(names.toInternalOrUnknown(request.assetId())));
         if (checked.rejection() != null) {
             throw checked.rejection().toException();
         }

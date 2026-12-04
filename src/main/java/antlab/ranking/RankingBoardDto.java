@@ -1,6 +1,7 @@
 package antlab.ranking;
 
 import antlab.common.exposure.ExposedFrom;
+import antlab.season.label.SeasonNameView;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Schema.RequiredMode;
 import java.util.List;
@@ -31,12 +32,12 @@ public record RankingBoardDto(
         @Schema(requiredMode = RequiredMode.REQUIRED, description = "Groups with the biggest mean fall / 평균 하락이 가장 큰 그룹")
         List<RankedGroupDto> groupLosers) {
 
-    static RankingBoardDto from(RankingBoard board) {
-        return new RankingBoardDto(board.turnNo(), board.gainers().stream().map(RankedAssetDto::from).toList(),
-                board.losers().stream().map(RankedAssetDto::from).toList(),
-                board.attention().stream().map(AttentionRankDto::from).toList(),
-                board.risingStreaks().stream().map(StreakRankDto::from).toList(),
-                board.fallingStreaks().stream().map(StreakRankDto::from).toList(),
+    static RankingBoardDto from(RankingBoard board, SeasonNameView names) {
+        return new RankingBoardDto(board.turnNo(), board.gainers().stream().map(r -> RankedAssetDto.from(r, names)).toList(),
+                board.losers().stream().map(r -> RankedAssetDto.from(r, names)).toList(),
+                board.attention().stream().map(r -> AttentionRankDto.from(r, names)).toList(),
+                board.risingStreaks().stream().map(r -> StreakRankDto.from(r, names)).toList(),
+                board.fallingStreaks().stream().map(r -> StreakRankDto.from(r, names)).toList(),
                 board.groupGainers().stream().map(RankedGroupDto::from).toList(),
                 board.groupLosers().stream().map(RankedGroupDto::from).toList());
     }

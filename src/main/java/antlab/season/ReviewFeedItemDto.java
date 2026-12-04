@@ -1,6 +1,8 @@
 package antlab.season;
 
 import antlab.common.exposure.ExposedFrom;
+import antlab.season.label.SeasonNameView;
+import antlab.season.label.SeasonScopedId;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Schema.RequiredMode;
 
@@ -22,8 +24,7 @@ public record ReviewFeedItemDto(
                 + "(kind EVENT) / 실제 사건 카드(kind EVENT)일 때만 true")
         Boolean signal,
         @ExposedFrom("turn_feed.asset_id")
-        @Schema(requiredMode = RequiredMode.REQUIRED, types = {"integer", "null"}, description = "Asset the item named. "
-                + "null if it named none / 항목이 가리킨 종목. 없으면 null")
+        @Schema(requiredMode = RequiredMode.REQUIRED, types = {"integer", "null"}, description = SeasonScopedId.DESCRIPTION)
         Long assetId,
         @ExposedFrom("turn_feed.asset_group_id")
         @Schema(requiredMode = RequiredMode.REQUIRED, types = {"integer", "null"}, description = "Asset group the item "
@@ -42,6 +43,11 @@ public record ReviewFeedItemDto(
         Integer ordersFromItem) {
 
     static ReviewFeedItemDto from(RevealedFeedRow r) {
+        return from(r, SeasonNameView.real());
+    }
+
+    /** The asset id is the one the season showed (the reveal table of a blind season resolves it). */
+    static ReviewFeedItemDto from(RevealedFeedRow r, SeasonNameView names) {
         boolean signal = r.kind() == FeedKind.EVENT;
         ReviewEventDto event = null;
         if (signal) {
@@ -50,7 +56,7 @@ public record ReviewFeedItemDto(
             }
             event = new ReviewEventDto(r.category(), r.eventType(), r.phase(), r.title(), r.hindsight(), r.source());
         }
-        return new ReviewFeedItemDto(r.seq(), r.kind(), signal, r.assetId(), r.groupId(), r.body(), event,
+        return new ReviewFeedItemDto(r.seq(), r.kind(), signal, names.toPublic(r.assetId()), r.groupId(), r.body(), event,
                 Math.toIntExact(r.ordersFromItem()));
     }
 }

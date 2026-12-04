@@ -1,6 +1,8 @@
 package antlab.season;
 
 import antlab.common.exposure.ExposedFrom;
+import antlab.season.label.SeasonNameView;
+import antlab.season.label.SeasonScopedId;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Schema.RequiredMode;
 
@@ -21,14 +23,13 @@ public record FeedItemDto(
         @Schema(requiredMode = RequiredMode.REQUIRED, description = "Display order within the turn, from 1 / 턴 안의 표시 순서, 1부터")
         Integer seq,
         @ExposedFrom("turn_feed.asset_id")
-        @Schema(requiredMode = RequiredMode.REQUIRED, nullable = true, description = "Asset the sentence is about, "
-                + "null when it names none / 문장이 다루는 종목, 없으면 null")
+        @Schema(requiredMode = RequiredMode.REQUIRED, nullable = true, description = SeasonScopedId.DESCRIPTION)
         Long assetId,
         @ExposedFrom("turn_feed.body")
         @Schema(requiredMode = RequiredMode.REQUIRED, description = "The sentence as shown / 보인 문장")
         String body) {
 
-    public static FeedItemDto from(TurnFeed row) {
-        return new FeedItemDto(row.getTurnNo(), row.getSeq(), row.getAssetId(), row.getBody());
+    public static FeedItemDto from(TurnFeed row, SeasonNameView names) {
+        return new FeedItemDto(row.getTurnNo(), row.getSeq(), names.toPublic(row.getAssetId()), row.getBody());
     }
 }

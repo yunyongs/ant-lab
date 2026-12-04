@@ -3,6 +3,7 @@ package antlab.scoring;
 import antlab.asset.Position;
 import antlab.common.money.MoneyMath;
 import antlab.scoring.SeasonReportSources.AssetKey;
+import antlab.season.label.SeasonNameView;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -47,6 +48,13 @@ public final class TurnContributionCalculator {
      */
     public static TurnContributionDto calculate(SeasonTerms season, int turnNo, Values previous, Values current,
             List<Line> lines, BigDecimal tradingCost, Map<AssetKey, List<BigDecimal>> benchmarkPrices) {
+        return calculate(season, turnNo, previous, current, lines, tradingCost, benchmarkPrices, SeasonNameView.real());
+    }
+
+    /** The holdings carry the asset ids the season shows ({@code names}); the sums and the tie order use those ids too. */
+    public static TurnContributionDto calculate(SeasonTerms season, int turnNo, Values previous, Values current,
+            List<Line> lines, BigDecimal tradingCost, Map<AssetKey, List<BigDecimal>> benchmarkPrices,
+            SeasonNameView names) {
         BigDecimal initialCash = season.initialCash();
         Values before = previous != null ? previous
                 : new Values(initialCash, BigDecimal.ZERO, initialCash, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO);
@@ -73,7 +81,7 @@ public final class TurnContributionCalculator {
             valueBySlot[slot] = valueBySlot[slot].add(value);
             contributionBySlot[slot] = contributionBySlot[slot].add(contribution);
             holdingsValue = holdingsValue.add(value);
-            holdings.add(new HoldingContributionDto(line.assetId(), line.declared(), quantity,
+            holdings.add(new HoldingContributionDto(names.toPublic(line.assetId()), line.declared(), quantity,
                     MoneyMath.exactWon(line.previousPrice()), MoneyMath.exactWon(line.price()), MoneyMath.exactWon(value),
                     MoneyMath.exactWon(contribution),
                     MoneyMath.ratio(line.price().subtract(line.previousPrice()), line.previousPrice()),

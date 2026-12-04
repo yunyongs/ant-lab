@@ -19,6 +19,8 @@ import antlab.scoring.ReconciliationLogWriter;
 import antlab.scoring.ReconciliationService;
 import antlab.scoring.ReconciliationStatus;
 import antlab.scoring.RuleResult;
+import antlab.season.label.SeasonAssetNames;
+import antlab.season.label.SeasonNameView;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -61,13 +63,14 @@ public class TurnService {
     private final AlertGenerator alertGenerator;
     private final PlayerFactsReader playerFacts;
     private final TurnFeedWriter feedWriter;
+    private final SeasonAssetNames assetNames;
 
     public TurnService(CurrentMember currentMember, SeasonRepository seasons, CashAccountRepository accounts,
             SeasonPathRepository seasonPaths, TurnPriceRepository turnPrices, TurnRepository turns,
             TurnPriceCalculator priceCalculator, TurnSnapshotCalculator snapshotCalculator,
             ReconciliationService reconciliation, ReconciliationLogWriter logWriter, FeedInputReader feedReader,
             FeedGenerator feedGenerator, AlertGenerator alertGenerator, PlayerFactsReader playerFacts,
-            TurnFeedWriter feedWriter) {
+            TurnFeedWriter feedWriter, SeasonAssetNames assetNames) {
         this.currentMember = currentMember;
         this.seasons = seasons;
         this.accounts = accounts;
@@ -83,6 +86,7 @@ public class TurnService {
         this.alertGenerator = alertGenerator;
         this.playerFacts = playerFacts;
         this.feedWriter = feedWriter;
+        this.assetNames = assetNames;
     }
 
     /** The member's own turn request: the season must be in progress. */
@@ -164,7 +168,13 @@ public class TurnService {
 
         // 13. 응답 — 조회와 같은 조립기. 목표 포메이션은 시즌의 현재 값이다: 전환 시점에는 모든 변경의 turn_no ≤ next-1 < next 라
         //     마지막 변경의 after = 현재 포메이션이다(대사 규칙 15 가 같은 트랜잭션에서 확인).
-        return TurnResultAssembler.assemble(season, turn, previousTotal, season.getCurrentFormation(), feed, macro);
+        // The auto turns of an abandon discard the answer, so they carry no feed rows and need no name view (no label query per turn).
+        if (required == SeasonStatus.ABANDONING) {
+            return TurnResultAssembler.assemble(season, turn, previousTotal, season.getCurrentFormation(), List.of(), macro,
+                    SeasonNameView.real());
+        }
+        return TurnResultAssembler.assemble(season, turn, previousTotal, season.getCurrentFormation(), feed, macro,
+                assetNames.forSeason(season));
     }
 
     /** The turn's feed rows, then its nudge alerts numbered after them, written together; returns them in display order. */
