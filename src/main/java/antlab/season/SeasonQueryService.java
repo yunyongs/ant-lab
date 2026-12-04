@@ -82,7 +82,8 @@ public class SeasonQueryService {
                 .stream().map(TurnPriceDto::from).toList());
     }
 
-    private Season find(Long seasonId) {
+    /** The season of the current member; another member's season is the same 404 as a missing one. */
+    Season find(Long seasonId) {
         Long memberId = currentMember.existingId()
                 .orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND, "시즌을 찾을 수 없다"));
         return seasons.findByIdAndMemberId(seasonId, memberId)

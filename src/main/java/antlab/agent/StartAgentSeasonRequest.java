@@ -20,6 +20,6 @@ public record StartAgentSeasonRequest(
         AgentSeasonConfigRequest config) {
 
     StartSeasonRequest season() {
-        return new StartSeasonRequest(riskLimit, formation, pathLength, leagueId);
+        return new StartSeasonRequest(riskLimit, formation, pathLength, leagueId, null);
     }
 }

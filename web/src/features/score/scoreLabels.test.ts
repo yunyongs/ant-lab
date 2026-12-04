@@ -24,6 +24,7 @@ describe('score labels', () => {
 
   it('has a sentence for each exclusion reason', () => {
     expect(Object.keys(EXCLUSION_TEXT).sort()).toEqual([
+      'BLIND',
       'NOT_STARTED',
       'NO_SCORE',
     ]);

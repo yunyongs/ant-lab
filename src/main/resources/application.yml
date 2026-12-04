@@ -59,6 +59,9 @@ antlab:
     fee-rate-us: 0.0025
     fx-spread-rate: 0.0040
     data-snapshot-date: 2026-11-07
+    # INT-01: a BLIND season is refused (422 NAME_MODE_NOT_ALLOWED) until INT-01 is complete; later routes still show real ids.
+    blind:
+      enabled: ${ANTLAB_SEASON_BLIND_ENABLED:false}
   # Reconciliation stop (MVP-15): the season halts when this many advance attempts of one pending turn fail reconciliation.
   reconciliation:
     halt-after-failures: 3

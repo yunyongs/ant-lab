@@ -23,12 +23,13 @@
 | M2-06 | Projection: `projection` (Flyway V9, the number is final at merge) in 12. / 예상 분포: `projection`(Flyway V9, 번호는 머지 때 확정), 12절. | 스키마 완료 |
 | AG-06 G3 | Detection test: `detection_test` and `detection_metric` (Flyway V20, the number is final at merge) in 16. / 탐지 시험: `detection_test`와 `detection_metric`(Flyway V20, 번호는 머지 때 확정), 16절. | 스키마 완료 |
 | AG-06 G1 | Manager score: `manager_score_formula` (seed `s69-v1`, provisional) and `season_manager_parts` (Flyway V21, the number is final at merge) in 17. / 종합 매니저 점수: `manager_score_formula`(씨앗 `s69-v1`, 잠정)와 `season_manager_parts`(Flyway V21, 번호는 머지 때 확정), 17절. | 스키마 완료 |
+| INT-01 G | Blind season: `season.name_mode`, `season.label_rule_version`, `season_asset_label`, `ck_asset_id_below_public` and `BLIND` in two exclusion checks (Flyway V22, the number is final at merge) in 18. / 블라인드 시즌: `season.name_mode`, `season.label_rule_version`, `season_asset_label`, `ck_asset_id_below_public`, 두 제외 CHECK의 `BLIND`(Flyway V22, 번호는 머지 때 확정), 18절. | 스키마 완료 |
 
 **정본 규칙:** 타입·키·제약 이름·구분값은 이 문서가 정본이다. [PLAN.md](PLAN.md)나 [SPRING_JPA.md](SPRING_JPA.md)와 어긋나면 이 문서를 따르고, 어긋난 문서를 같은 PR에서 고친다(PLAN §12).
 
 **표기(D10):** 소유자의 ERDCloud 노트 형식을 따른다. 약어: PK(Primary Key, 기본 키), FK(Foreign Key, 외래 키), UK(Unique Key, 유일 키), NN(NOT NULL, 빈 값 불가). 엔티티는 `논리명 (물리명)`, 컬럼은 `타입 물리명 키 "논리명 | NN | 기본값"`. 선에 붙은 기호는 최소(`o` 선택, `|` 필수), 엔티티 쪽 기호는 최대(`|` 1, `{` N)이고, `--`은 식별 관계, `..`은 비식별 관계이다. Mermaid는 선 모양이 키 구성과 맞는지 검사하지 않으므로 표로 따로 확인한다.
 
-**문서 구성:** 2 공통 규칙 → 3 전체 관계도 → 4 설계 질문 답 → 5 역사 데이터와 종목 풀 → 6 회원·시즌·피드·대사 → 7 시즌 계좌 → 8 설계 결정 → 9 하류 기능 약속 → 10 수집 데이터(M1) → 11 시즌 점수와 레이팅(MVP-18) → 12 예상 분포(M2-06) → 13 페르소나 버전(AG-04 B) → 14 리그(AG-04 C) → 15 에이전트 기억(AG-05 B) → 16 탐지 시험(AG-06 G3) → 17 종합 매니저 점수(AG-06 G1). 부록은 없다 — v1 계좌 정의는 7절로 옮겨 v2로 바꿨고 v1과의 대응은 7.6에 있다.
+**문서 구성:** 2 공통 규칙 → 3 전체 관계도 → 4 설계 질문 답 → 5 역사 데이터와 종목 풀 → 6 회원·시즌·피드·대사 → 7 시즌 계좌 → 8 설계 결정 → 9 하류 기능 약속 → 10 수집 데이터(M1) → 11 시즌 점수와 레이팅(MVP-18) → 12 예상 분포(M2-06) → 13 페르소나 버전(AG-04 B) → 14 리그(AG-04 C) → 15 에이전트 기억(AG-05 B) → 16 탐지 시험(AG-06 G3) → 17 종합 매니저 점수(AG-06 G1) → 18 블라인드 시즌 이름표(INT-01). 부록은 없다 — v1 계좌 정의는 7절로 옮겨 v2로 바꿨고 v1과의 대응은 7.6에 있다.
 
 ## 2. 공통 규칙 (PostgreSQL 17)
 
@@ -411,7 +412,7 @@ erDiagram
 
 | 키 | 논리명 | 물리명 | 타입 | NULL | 기본값 | 코멘트 |
 | --- | --- | --- | --- | --- | --- | --- |
-| PK | 종목번호 | id | BIGINT | NN | IDENTITY | `[내부]` `pk_asset` |
+| PK | 종목번호 | id | BIGINT | NN | IDENTITY | `[내부]` `pk_asset`. `ck_asset_id_below_public`: `id < 1000000` (V22) — season-local asset ids of blind seasons start at 1,000,000, so the two never meet. / 블라인드 시즌의 시즌별 종목 번호는 1,000,000부터라 서로 겹치지 않는다. |
 | UK | 시장 | market | VARCHAR(2) | NN | | `[노출]` `uq_asset_market_ticker (market, ticker)`의 앞 컬럼. `ck_asset_market`: `market IN ('KR','US')`. 국가 시장 — 거래소 구분은 MVP에 필요 없다(수수료·세금·통화가 국가 단위, PLAN §4.6·§9) |
 | UK | 종목코드 | ticker | VARCHAR(12) | NN | | `[노출]` 적재 자연 키(`market`과 함께 UNIQUE). `ck_asset_ticker_upper`: `ticker = UPPER(ticker)` — 대소문자만 다른 중복을 막는다(PostgreSQL 비교는 대소문자를 구분). 예 `005930`, `069500`, `AAPL`, `BRK.B`. 숫자 전용 CHECK는 없다(영문이 섞인 코드가 있음) |
 | | 종목명 | name | VARCHAR(100) | NN | | `[노출]` 종목 풀의 이름은 피드에 나와도 된다(PLAN §4.13이 금지하는 것은 "종목 풀의 이름 외의 고유명사") |
@@ -575,6 +576,7 @@ erDiagram
 | ck_asset_currency | CK | asset | currency IN ('KRW','USD') |
 | ck_asset_market_currency | CK | asset | (market = 'KR' AND currency = 'KRW') OR (market = 'US' AND currency = 'USD') |
 | ck_asset_return_basis | CK | asset | return_basis IN ('PRICE','TOTAL') |
+| ck_asset_id_below_public | CK | asset | id < 1000000 (V22) |
 | ck_asset_proxy_etf | CK | asset | proxy_index_name IS NULL OR asset_type = 'ETF' — Phase 0 DDL(`db/01`, V1)에만 있다. Flyway `V17`(MVP-03)이 지웠으므로 현재 스키마에는 없다 |
 | idx_asset_asset_group | IDX | asset | (asset_group_id) |
 | pk_asset_position | PK | asset_position | (id) |
@@ -658,7 +660,7 @@ erDiagram
 | asset_month_attention | 1 | 1 | 2 | 4 | 1 |
 | **합** | **8** | **8** | **8** | **47** | **5** |
 
-**V17(MVP-03) 이후:** V17이 `ck_asset_proxy_etf`를 지워 `asset`의 CHECK는 6개다. 위 표는 V1–V3 정의 기준이라 그대로 두며(5.4와 합치면 230, V17만 빼면 229), 현재 스키마(V17)의 확정 22개 테이블은 V4·V6·V11·V14가 더한 제약까지 CHECK 145, UNIQUE 19, 합계 242이고 위 8개 테이블의 CHECK는 49개다(임시 PostgreSQL 17에 V1–V17을 적용해 `pg_constraint`로 잰 값; V16 시점은 CHECK 146, 합계 243). 아래 "5.4와 합치면" 숫자는 `V1`–`V3`/`V6` 시점의 기록이라 그대로 둔다. FK 8개 = 5.2의 관계 R1–R8 = 5.1 관계선 8개이다. FK 컬럼 중 UNIQUE의 앞 컬럼이라 인덱스를 이미 갖는 것(`asset_position.asset_id`, `asset_month_return.asset_id`, `fx_month.month_block_id`, `asset_month_attention.asset_id`)에는 `idx_`를 만들지 않는다. `idx_` 5개는 FK 인덱스 4개(`asset.asset_group_id`, `asset_month_return.month_block_id`, `month_event.month_block_id`, `asset_month_attention.month_block_id`)와 조회 인덱스 1개(`asset_position.base_date`)이다.
+**V17(MVP-03) 이후:** V17이 `ck_asset_proxy_etf`를 지워 `asset`의 CHECK는 6개다. 위 표는 V1–V3 정의 기준이라 그대로 두며(5.4와 합치면 230, V17만 빼면 229), 현재 스키마(V17)의 확정 22개 테이블은 V4·V6·V11·V14가 더한 제약까지 CHECK 145, UNIQUE 19, 합계 242이고 위 8개 테이블의 CHECK는 49개다(임시 PostgreSQL 17에 V1–V17을 적용해 `pg_constraint`로 잰 값; V16 시점은 CHECK 146, 합계 243). 아래 "5.4와 합치면" 숫자는 `V1`–`V3`/`V6` 시점의 기록이라 그대로 둔다. FK 8개 = 5.2의 관계 R1–R8 = 5.1 관계선 8개이다. FK 컬럼 중 UNIQUE의 앞 컬럼이라 인덱스를 이미 갖는 것(`asset_position.asset_id`, `asset_month_return.asset_id`, `fx_month.month_block_id`, `asset_month_attention.asset_id`)에는 `idx_`를 만들지 않는다. `idx_` 5개는 FK 인덱스 4개(`asset.asset_group_id`, `asset_month_return.month_block_id`, `month_event.month_block_id`, `asset_month_attention.month_block_id`)와 조회 인덱스 1개(`asset_position.base_date`)이다. V22 (INT-01) adds `ck_asset_id_below_public` (`asset` CHECK 7) and two `season` CHECKs; the V17 figures above are not re-measured. / V22(INT-01)는 `ck_asset_id_below_public`(`asset`의 CHECK 7개)과 `season`의 CHECK 둘을 더한다. 위 V17 수치는 다시 재지 않았다.
 
 ### 5.5 DDL로 막지 못해 검증 쿼리가 검사할 규칙
 
@@ -926,6 +928,8 @@ One row per issued refresh token; only the SHA-256 hash is stored. A family is o
 |  | 미국 수수료율 | fee_rate_us | NUMERIC(12,8) | NN |  | `[노출]` 미국(`asset.market = 'US'`) 종목의 위탁 수수료율, 매수·매도 같음(PLAN §4.6). 초안 0.00250000(0.25%). `ck_season_fee_rate_us`: `fee_rate_us >= 0 AND fee_rate_us < 1`. 미국 종목의 체결 요율은 이 값에 `fx_spread_rate`를 더한 값이다(대사 규칙 14). 시즌에 박는 이유는 `fee_rate_kr`과 같다(D30) |
 |  | 환전 비용률 | fx_spread_rate | NUMERIC(12,8) | NN |  | `[노출]` 미국 종목을 사고팔 때마다 붙는 환전 비용률(PLAN §4.6). 초안 0.00400000(0.40%, 소유자 결정 2026-11-08 — PLAN §13). `ck_season_fx_spread_rate`: `fx_spread_rate >= 0 AND fx_spread_rate < 1`. 국내 종목에는 붙지 않는다. 별도 원장 유형 없이 체결 수수료 한 값에 합쳐 `FEE` 한 행으로 남는다(D4). 시즌에 박는 이유는 `fee_rate_kr`과 같다(D30) |
 |  | 위험 선언 | risk_limit | NUMERIC(12,8) | NN |  | `[노출]` 감수할 최대 낙폭, **0 이하 소수**(−0.20 = −20%, `asset_position.max_drawdown`·`turn.drawdown`과 같은 부호). `ck_season_risk_limit`: `risk_limit IN (-0.10, -0.20, -0.30, -0.40)`(PLAN §4.1-1). 시즌 내내 고정(PLAN §4.10) |
+|  | 이름 방식 | name_mode | VARCHAR(5) | NN | 'REAL' | `[노출]` Name mode, fixed at start (PLAN §4.17, INT-01, Flyway V22). `ck_season_name_mode`: `name_mode IN ('REAL','BLIND')`. `BLIND` = individual stocks are shown under labels from `season_asset_label` until the review. / 시작 때 고정하는 이름 방식. `BLIND`이면 개별 주식을 복기 전까지 `season_asset_label`의 이름표로 보인다. |
+|  | 이름표 규칙 판 | label_rule_version | VARCHAR(20) | NULL |  | `[내부]` Label rule of a blind season, e.g. `lbl-v1`. `ck_season_label_rule`: `(name_mode = 'BLIND') = (label_rule_version IS NOT NULL) AND (label_rule_version IS NULL OR label_rule_version ~ '^lbl-v[1-9][0-9]*$')` (V22). / 블라인드 시즌의 이름표 규칙, 예: `lbl-v1`. |
 |  | 시작 골키퍼 비중 | start_goalkeeper | SMALLINT | NN |  | `[노출]` 시작 포메이션의 골키퍼(현금) 비중, 정수 %(PLAN §4.10, 질문 7). `ck_season_start_formation_sum`: 네 값의 합 = 100. `ck_season_start_formation_range`: 네 값 모두 `BETWEEN 0 AND 100`(합 100만으로는 −10·110을 못 막는다). `ck_season_start_goalkeeper_min`: `start_goalkeeper >= 1` — 현금은 골키퍼이고 0%이면 팀이 아니다 |
 |  | 시작 수비수 비중 | start_defender | SMALLINT | NN |  | `[노출]` 시작 포메이션의 수비수 비중(위 CHECK 3개가 함께 건다) |
 |  | 시작 미드필더 비중 | start_midfielder | SMALLINT | NN |  | `[노출]` 시작 포메이션의 미드필더 비중 |
@@ -940,7 +944,7 @@ One row per issued refresh token; only the SHA-256 hash is stored. A family is o
 
 - `season`의 상태·포메이션·위험 선언은 PLAN §4.1·§4.10의 값이다. `mode`(감독/전망, M4)와 `style_master_id`(EXT)는 3.2의 컬럼 스케치이며 해당 단계가 `ALTER TABLE`로 더하므로 이 정의서에 넣지 않는다. 월 적립금·소음 수준은 EXT다.
 - 시작·현재 포메이션 8개와 `current_turn_no`·`status`는 이력과 겹치는 **의도적 중복**이다(현재 포메이션 ↔ `formation_change`는 대사 규칙 15). 위험 선언은 시즌 내내 바뀌지 않는다.
-- CHECK 19개: 상태 1, 턴 4(`path_length`, `current_turn_no`, `finished_turn`, `abandoned_turn_no`), 포기 2(`abandoning`, `abandoned_status`), 금액 2, 요율 3(`fee_rate_kr`, `fee_rate_us`, `fx_spread_rate`), 위험 1, 포메이션 6. 포함 관계 CHECK(`range` ⊇ `goalkeeper_min`의 일부)는 2절 규칙대로 일부러 둔다.
+- CHECK 21개: 상태 1, 턴 4(`path_length`, `current_turn_no`, `finished_turn`, `abandoned_turn_no`), 포기 2(`abandoning`, `abandoned_status`), 금액 2, 요율 3(`fee_rate_kr`, `fee_rate_us`, `fx_spread_rate`), 위험 1, 포메이션 6, 이름 방식 2(`name_mode`, `label_rule`, V22). 포함 관계 CHECK(`range` ⊇ `goalkeeper_min`의 일부)는 2절 규칙대로 일부러 둔다.
 
 #### 시즌 경로 (season_path)
 
@@ -1118,6 +1122,8 @@ One row per issued refresh token; only the SHA-256 hash is stored. A family is o
 | ck_season_fee_rate_us | CK | season | fee_rate_us >= 0 AND fee_rate_us < 1 |
 | ck_season_fx_spread_rate | CK | season | fx_spread_rate >= 0 AND fx_spread_rate < 1 |
 | ck_season_risk_limit | CK | season | risk_limit IN (-0.10, -0.20, -0.30, -0.40) |
+| ck_season_name_mode | CK | season | name_mode IN ('REAL','BLIND') (V22) |
+| ck_season_label_rule | CK | season | (name_mode = 'BLIND') = (label_rule_version IS NOT NULL) AND (label_rule_version IS NULL OR label_rule_version ~ '^lbl-v[1-9][0-9]*$') (V22) |
 | ck_season_start_formation_sum | CK | season | start_goalkeeper + start_defender + start_midfielder + start_forward = 100 |
 | ck_season_start_formation_range | CK | season | start_goalkeeper BETWEEN 0 AND 100 AND start_defender BETWEEN 0 AND 100 AND start_midfielder BETWEEN 0 AND 100 AND start_forward BETWEEN 0 AND 100 |
 | ck_season_start_goalkeeper_min | CK | season | start_goalkeeper >= 1 |
@@ -1497,7 +1503,7 @@ FK 10개 = 7.2의 R23–R32 = 7.1 관계선 10개다. `idx_` 8개는 FK 인덱�
 | §7 소계 | 5 | 2 | 0 | 10 | 28 | 8 |
 | **합** | **15** | **14** | **4** | **26** | **98** | **18** |
 
-Together with 5.4, through P0-04 (V1–V3) the 22 confirmed tables have PK 22, UNIQUE 17, UNIQUE index 2, FK 32, CHECK 135, INDEX 22 (230); with SEC-01 (V4) the 23 tables have PK 23, UNIQUE 20, UNIQUE index 4, FK 34, CHECK 142, INDEX 23 (246). / 5.4와 합치면 P0-04(V1–V3)까지 확정 22개의 제약은 PK 22, UNIQUE 17, UNIQUE 인덱스 2, FK 32, CHECK 135, INDEX 22(230)이고, SEC-01(V4)을 포함한 23개는 PK 23, UNIQUE 20, UNIQUE 인덱스 4, FK 34, CHECK 142, INDEX 23(246)이다. With M1-05 (V5, 10.4) the 25 tables have PK 25, UNIQUE 21, UNIQUE index 5, FK 36, CHECK 156, INDEX 25 (268). / M1-05(V5, 10.4)를 포함한 25개는 PK 25, UNIQUE 21, UNIQUE 인덱스 5, FK 36, CHECK 156, INDEX 25(268)이다. With AG-02 (V6) the 28 tables have PK 28, UNIQUE 26, UNIQUE index 6, FK 41, CHECK 193, INDEX 25 (319); the 6.4 count table above shows `member` and `season` at their V6 state. / AG-02(V6)를 포함한 28개는 PK 28, UNIQUE 26, UNIQUE 인덱스 6, FK 41, CHECK 193, INDEX 25(319)이고, 위 6.4 개수 표의 `member`·`season` 행은 V6 상태다. **UNIQUE 인덱스 열**은 5.4의 개수 표에 없던 열이다 — 표현식·부분 유일 인덱스는 `pg_constraint`에 없고 `pg_indexes`에만 있어 DDL 검증이 다른 카탈로그를 봐야 하기 때문이다(2절 "대소문자 무시 유일성").
+Together with 5.4, through P0-04 (V1–V3) the 22 confirmed tables have PK 22, UNIQUE 17, UNIQUE index 2, FK 32, CHECK 135, INDEX 22 (230); with SEC-01 (V4) the 23 tables have PK 23, UNIQUE 20, UNIQUE index 4, FK 34, CHECK 142, INDEX 23 (246). / 5.4와 합치면 P0-04(V1–V3)까지 확정 22개의 제약은 PK 22, UNIQUE 17, UNIQUE 인덱스 2, FK 32, CHECK 135, INDEX 22(230)이고, SEC-01(V4)을 포함한 23개는 PK 23, UNIQUE 20, UNIQUE 인덱스 4, FK 34, CHECK 142, INDEX 23(246)이다. With M1-05 (V5, 10.4) the 25 tables have PK 25, UNIQUE 21, UNIQUE index 5, FK 36, CHECK 156, INDEX 25 (268). / M1-05(V5, 10.4)를 포함한 25개는 PK 25, UNIQUE 21, UNIQUE 인덱스 5, FK 36, CHECK 156, INDEX 25(268)이다. With AG-02 (V6) the 28 tables have PK 28, UNIQUE 26, UNIQUE index 6, FK 41, CHECK 193, INDEX 25 (319); the 6.4 count table above shows `member` and `season` at their V6 state (V22 adds 2 `season` CHECKs, see 18.4). / AG-02(V6)를 포함한 28개는 PK 28, UNIQUE 26, UNIQUE 인덱스 6, FK 41, CHECK 193, INDEX 25(319)이고, 위 6.4 개수 표의 `member`·`season` 행은 V6 상태다(V22가 `season`의 CHECK 둘을 더한다, 18.4). **UNIQUE 인덱스 열**은 5.4의 개수 표에 없던 열이다 — 표현식·부분 유일 인덱스는 `pg_constraint`에 없고 `pg_indexes`에만 있어 DDL 검증이 다른 카탈로그를 봐야 하기 때문이다(2절 "대소문자 무시 유일성").
 
 ### 7.5 DDL로 막지 못해 대사가 검사할 규칙
 
@@ -2037,7 +2043,7 @@ The exposure tag (`[노출]`/`[내부]`) leads each comment. Every FK is `ON DEL
 |  | 소음 반응 점수 | noise_score | NUMERIC(5,2) | NULL |  | `[노출]` `ck_season_score_noise`: 0–100. NULL for `score_version` `s63-v1`; filled from `s63-v2` (MVP-19). / `score_version` `s63-v1`에서는 NULL, `s63-v2`부터 채운다(MVP-19). |
 |  | 넛지 의존 점수 | nudge_score | NUMERIC(5,2) | NULL |  | `[노출]` `ck_season_score_nudge`: 0–100. NULL when the season had no trades. / 매매가 없던 시즌이면 NULL. |
 |  | 값이 있는 과정 항목 수 | process_items | SMALLINT | NN |  | `[노출]` `ck_season_score_process_items`: 1–9 and equal to `num_nonnulls` of the nine item scores. |
-|  | 레이팅 제외 사유 | rating_exclusion | VARCHAR(11) | NULL |  | `[노출]` `ck_season_score_rating_exclusion`: `rating_exclusion IN ('NOT_STARTED','NO_SCORE')`; `ck_season_score_no_score`: `score IS NOT NULL OR rating_exclusion IS NOT NULL`; `ck_season_score_no_score_null`: a `NO_SCORE` row has no score. `NOT_STARTED` wins over `NO_SCORE`. AG-02 A5 adds `INVALID` in its own migration. / `NOT_STARTED`가 `NO_SCORE`보다 앞선다. `INVALID`는 AG-02 A5가 자기 마이그레이션에서 더한다. |
+|  | 레이팅 제외 사유 | rating_exclusion | VARCHAR(11) | NULL |  | `[노출]` `ck_season_score_rating_exclusion`: `rating_exclusion IN ('NOT_STARTED','NO_SCORE','BLIND')` (`BLIND` added in V22); `ck_season_score_no_score`: `score IS NOT NULL OR rating_exclusion IS NOT NULL`; `ck_season_score_no_score_null`: a `NO_SCORE` row has no score. `NOT_STARTED` wins over `NO_SCORE`. AG-02 A5 adds `INVALID` in its own migration. / `NOT_STARTED`가 `NO_SCORE`보다 앞선다. `INVALID`는 AG-02 A5가 자기 마이그레이션에서 더한다. `BLIND` (V22): a blind season is scored but stays out of the rating until validated (PLAN §4.17); precedence NOT_STARTED > BLIND > NO_SCORE. / 블라인드 시즌은 점수를 매기지만 검증 전까지 레이팅에서 뺀다. |
 |  | 계산 입력 | inputs | JSONB | NN |  | `[내부]` `ck_season_score_inputs`: `jsonb_typeof(inputs) = 'object'`. The values the score was computed from, for re-fitting and audits; never in a DTO. / 점수 계산에 쓴 값. 공식을 다시 맞추거나 감사할 때 쓰며 DTO에 나가지 않는다. |
 |  | 생성일시 | created_at | TIMESTAMPTZ | NN | now() | `[내부]` |
 
@@ -2074,7 +2080,7 @@ Notation follows 6.4 (표기는 6.4와 같다). `ScoreSchemaCatalogTest` compare
 | ck_season_score_percentile_pair | CK | season_score | (sharpe_diff_percentile IS NULL) = (luck_percentile IS NULL) AND (sharpe_diff_percentile IS NULL) = (result_score IS NULL) |
 | ck_season_score_risk … ck_season_score_nudge (9) | CK | season_score | one per item column (`ck_season_score_risk`, `_discipline`, `_diversification`, `_turnover`, `_consistency`, `_formation`, `_role`, `_noise`, `_nudge`): value IS NULL OR 0 <= value <= 100 (not NaN) |
 | ck_season_score_process_items | CK | season_score | process_items BETWEEN 1 AND 9 AND process_items = num_nonnulls(the nine item scores) |
-| ck_season_score_rating_exclusion | CK | season_score | rating_exclusion IN ('NOT_STARTED','NO_SCORE') |
+| ck_season_score_rating_exclusion | CK | season_score | rating_exclusion IN ('NOT_STARTED','NO_SCORE','BLIND') (V22) |
 | ck_season_score_no_score | CK | season_score | score IS NOT NULL OR rating_exclusion IS NOT NULL |
 | ck_season_score_no_score_null | CK | season_score | rating_exclusion IS DISTINCT FROM 'NO_SCORE' OR score IS NULL |
 | ck_season_score_inputs | CK | season_score | jsonb_typeof(inputs) = 'object' |
@@ -2608,7 +2614,7 @@ All FKs are `ON DELETE RESTRICT ON UPDATE RESTRICT` (2). Both tables are append-
 | PK, FK | 시즌번호 | season_id | BIGINT | NN |  | `[내부]` `pk_season_manager_parts` with `reference_version`; `fk_season_manager_parts_score` (R54) and, with `member_id`, `fk_season_manager_parts_season` (R55). A `FINISHED` season only (F2). |
 | FK | 회원번호 | member_id | BIGINT | NN |  | `[내부]` `idx_season_manager_parts_member` (`member_id`, `reference_version`) serves the leaderboard's per-member read. |
 | PK | 기준 집합 판 | reference_version | VARCHAR(20) | NN |  | `[노출]` For example `ref69-v1`. `ck_season_manager_parts_reference_version`: `^ref[0-9]+-v[1-9][0-9]*$`. |
-|  | 제외 사유 | exclusion | VARCHAR(18) | NULL |  | `[노출]` NULL for a counted row. `ck_season_manager_parts_exclusion`: `NOT_STARTED` (a human season abandoned before turn 3, copied from `season_score.rating_exclusion`), `REFERENCE_MISMATCH` (engine 409), `NO_REFERENCE` (engine 422, or a path length without a reference). `ck_season_manager_parts_counted`: a counted row has every engine column below except `pct_risk_item`; `ck_season_manager_parts_excluded`: an excluded row has none of them. |
+|  | 제외 사유 | exclusion | VARCHAR(18) | NULL |  | `[노출]` NULL for a counted row. `ck_season_manager_parts_exclusion`: `NOT_STARTED` (a human season abandoned before turn 3, copied from `season_score.rating_exclusion`), `REFERENCE_MISMATCH` (engine 409), `NO_REFERENCE` (engine 422, or a path length without a reference), `BLIND` (V22: copied from the score row, no engine call; counted in its own leaderboard bucket, never ranked / 점수 행에서 옮기며 엔진을 부르지 않는다. 리더보드의 따로 센 묶음이고 순위에 들지 않는다; behaviour lands with INT-01 PR F / 동작은 INT-01 PR F에서 들어온다). `ck_season_manager_parts_counted`: a counted row has every engine column below except `pct_risk_item`; `ck_season_manager_parts_excluded`: an excluded row has none of them. |
 |  | 기준 집합 키 | reference_key | CHAR(64) | NULL |  | `[내부]` SHA-256 of the season identity the engine ranked against. `ck_season_manager_parts_reference_key`: 64 lowercase hex. Seats of one same-seed league share it. |
 |  | 기준 봇 수 | reference_size | SMALLINT | NULL |  | `[내부]` `ck_season_manager_parts_reference_size`: `> 0`; the service stores 200 only (F3). |
 |  | 기준 봇 판 | bot_version | VARCHAR(20) | NULL |  | `[내부]` For example `random/1`. `ck_season_manager_parts_bot_version`: `^[a-z]+/[0-9]{1,4}$`. |
@@ -2650,7 +2656,7 @@ Notation follows 6.4 (표기는 6.4와 같다). `FlywayV21UpgradeTest` checks th
 | fk_season_manager_parts_score | FK | season_manager_parts | (season_id) → season_score (season_id) (R54) |
 | fk_season_manager_parts_season | FK | season_manager_parts | (season_id, member_id) → season (id, member_id) (R55) |
 | ck_season_manager_parts_reference_version | CK | season_manager_parts | reference_version ~ '^ref[0-9]+-v[1-9][0-9]*$' |
-| ck_season_manager_parts_exclusion | CK | season_manager_parts | exclusion IN ('NOT_STARTED','REFERENCE_MISMATCH','NO_REFERENCE') |
+| ck_season_manager_parts_exclusion | CK | season_manager_parts | exclusion IN ('NOT_STARTED','REFERENCE_MISMATCH','NO_REFERENCE','BLIND') (V22) |
 | ck_season_manager_parts_counted | CK | season_manager_parts | exclusion IS NOT NULL OR num_nonnulls(the 18 engine columns except pct_risk_item) = 18 |
 | ck_season_manager_parts_excluded | CK | season_manager_parts | exclusion IS NULL OR num_nonnulls(the 19 engine columns) = 0 |
 | ck_season_manager_parts_reference_key | CK | season_manager_parts | reference_key ~ '^[0-9a-f]{64}$' |
@@ -2682,4 +2688,71 @@ Notation follows 6.4 (표기는 6.4와 같다). `FlywayV21UpgradeTest` checks th
 | F1 | The current formula is the row with the newest `adopted_at`; S and L of every response use it, and a new row changes them without touching `season_manager_parts`. A new formula row comes only through a migration. / 현재 공식은 `adopted_at`이 가장 늦은 행이고 모든 응답의 S와 L이 이를 쓴다. 새 행은 부품 행을 건드리지 않고 점수를 바꾸며, 마이그레이션으로만 들어온다. | AG-06 G2 (leaderboard read) |
 | F2 | A parts row exists only for a `FINISHED` season (a finished season can never be voided), at most one per reference version; a second writer inserts nothing. A human not-started season gets a `NOT_STARTED` row without an engine call; a 409 gets `REFERENCE_MISMATCH` and a 422 (`FEED_INPUT` or `NO_REFERENCE`) gets `NO_REFERENCE`, so the queue never stalls on a deterministic refusal; an outage stores nothing. / 부품 행은 `FINISHED` 시즌에만 있고(끝난 시즌은 무효가 될 수 없다) 기준 판마다 하나이며, 두 번째 쓰기는 아무것도 넣지 않는다. 사람의 미시작 시즌은 엔진을 부르지 않고 `NOT_STARTED` 행을 받는다. 409는 `REFERENCE_MISMATCH`, 422(`FEED_INPUT`·`NO_REFERENCE`)는 `NO_REFERENCE` 행이라 결정적 거부로 대기열이 멈추지 않는다. 엔진을 못 쓰면 아무것도 저장하지 않는다. | AG-06 G1 (`ManagerPartsWriter`, the parts service) |
 | F3 | A counted row stores the engine's answer as sent (no Java rounding) only after the answer passed the checks: the reference version is the one requested, `reference_size = 200`, the key is 64 hex and both version strings fit 20 characters. `pct_risk_item` is NULL exactly when the season's `season_score.risk_score` is NULL. / 집계 행은 엔진 답을 받은 그대로(Java 반올림 없음) 저장하되, 요청한 기준 판, `reference_size = 200`, 64자리 16진 키, 20자 안의 두 판 문자열을 확인한 뒤에만 저장한다. `pct_risk_item`은 시즌의 `season_score.risk_score`가 NULL일 때만 NULL이다. | AG-06 G1 (the parts service) |
-| F4 | The leaderboard puts every season of a member in exactly one bucket, tested in this order: `VOID`; not finished (`IN_PROGRESS`, `PAUSED`, `HALTED`, `ABANDONING`); a finished seat of a league still `OPEN` (whatever its parts row says, until the league closes); finished without a parts row (pending); then the row's exclusion (`NOT_STARTED`, `REFERENCE_MISMATCH`, `NO_REFERENCE`); else counted. A member is ranked with at least 3 (human) or 5 (agent) counted seasons; L uses the newest 10 counted seasons in finish order (last turn `created_at`, then season id), and S applies the current formula's weights at read time. A league closes only by its owner's close call, which is refused while a seat is unsettled, so league seats (and an agent that only plays leagues) wait in `awaitingLeagueClose` until then. Hiding is per league, not per same-seed group (`seed_league_id`): a seat of a closed league counts while a sibling league is still open. That reveals nothing only because a league seat belongs to the league owner or the owner's own agents; if entry opens to other members, hide at group level. / 리더보드는 회원의 모든 시즌을 이 순서로 정확히 한 칸에 넣는다: `VOID`, 끝나지 않음(`IN_PROGRESS`·`PAUSED`·`HALTED`·`ABANDONING`), 아직 `OPEN`인 리그의 끝난 자리(부품 행과 무관, 리그가 닫힐 때까지), 부품 행이 없는 끝난 시즌(대기), 그다음 행의 제외 사유(`NOT_STARTED`·`REFERENCE_MISMATCH`·`NO_REFERENCE`), 나머지는 집계. 집계 시즌이 3개(사람)·5개(에이전트) 이상이면 순위에 들고, L은 끝난 순서(마지막 턴 `created_at`, 그다음 시즌 번호)로 최근 집계 시즌 10개를 쓰며, S는 읽을 때 현재 공식의 가중치를 곱한다. 리그는 소유자의 닫기 호출로만 닫히고 정산되지 않은 자리가 있으면 거절되므로, 리그 자리(그리고 리그만 하는 에이전트)는 그때까지 `awaitingLeagueClose`에서 기다린다. 숨기기는 같은 시드 묶음(`seed_league_id`)이 아니라 리그 단위라서, 닫힌 리그의 자리는 같은 경로의 다른 리그가 아직 열려 있어도 집계된다. 리그 자리는 리그 소유자나 소유자의 에이전트만 앉을 수 있어서 이것이 아무것도 드러내지 않는다. 다른 회원이 들어올 수 있게 되면 묶음 단위로 숨겨야 한다. | AG-06 G2 (`LeaderboardQuery`, `LeaderboardService`) |
+| F4 | The leaderboard puts every season of a member in exactly one bucket, tested in this order: `VOID`; not finished (`IN_PROGRESS`, `PAUSED`, `HALTED`, `ABANDONING`); a finished seat of a league still `OPEN` (whatever its parts row says, until the league closes); finished without a parts row (pending); then the row's exclusion (`NOT_STARTED`, `REFERENCE_MISMATCH`, `NO_REFERENCE`); else counted. From V22 a season with exclusion `BLIND` has its own bucket right after `VOID`: counted, never ranked (behaviour lands with INT-01 PR F). A member is ranked with at least 3 (human) or 5 (agent) counted seasons; L uses the newest 10 counted seasons in finish order (last turn `created_at`, then season id), and S applies the current formula's weights at read time. A league closes only by its owner's close call, which is refused while a seat is unsettled, so league seats (and an agent that only plays leagues) wait in `awaitingLeagueClose` until then. Hiding is per league, not per same-seed group (`seed_league_id`): a seat of a closed league counts while a sibling league is still open. That reveals nothing only because a league seat belongs to the league owner or the owner's own agents; if entry opens to other members, hide at group level. / 리더보드는 회원의 모든 시즌을 이 순서로 정확히 한 칸에 넣는다: `VOID`, 끝나지 않음(`IN_PROGRESS`·`PAUSED`·`HALTED`·`ABANDONING`), 아직 `OPEN`인 리그의 끝난 자리(부품 행과 무관, 리그가 닫힐 때까지), 부품 행이 없는 끝난 시즌(대기), 그다음 행의 제외 사유(`NOT_STARTED`·`REFERENCE_MISMATCH`·`NO_REFERENCE`), 나머지는 집계. 집계 시즌이 3개(사람)·5개(에이전트) 이상이면 순위에 들고, L은 끝난 순서(마지막 턴 `created_at`, 그다음 시즌 번호)로 최근 집계 시즌 10개를 쓰며, S는 읽을 때 현재 공식의 가중치를 곱한다. 리그는 소유자의 닫기 호출로만 닫히고 정산되지 않은 자리가 있으면 거절되므로, 리그 자리(그리고 리그만 하는 에이전트)는 그때까지 `awaitingLeagueClose`에서 기다린다. 숨기기는 같은 시드 묶음(`seed_league_id`)이 아니라 리그 단위라서, 닫힌 리그의 자리는 같은 경로의 다른 리그가 아직 열려 있어도 집계된다. 리그 자리는 리그 소유자나 소유자의 에이전트만 앉을 수 있어서 이것이 아무것도 드러내지 않는다. 다른 회원이 들어올 수 있게 되면 묶음 단위로 숨겨야 한다. | AG-06 G2 (`LeaderboardQuery`, `LeaderboardService`) |
+
+## 18. Blind season labels / 블라인드 시즌 이름표
+
+INT-01 (Flyway V22; the number is final at merge) adds two columns to `season` (6.3) and one insert-only table. A blind season (`season.name_mode = 'BLIND'`) shows individual stocks under rule-made role labels and every pool asset under a per-season id until the review (PLAN §4.17). The table holds the only link between a label or a season id and the real asset. The resolver `SeasonAssetNames` reads it server-side to translate ids and never returns it; the reveal read `findRevealedAssetLabels` (INT-01 PR F) is the only path that returns the link, for a finished season. / INT-01(Flyway V22, 번호는 머지 때 확정)은 `season`(6.3)에 두 열을, 그리고 추가 전용 테이블 하나를 더한다. 블라인드 시즌(`season.name_mode = 'BLIND'`)은 복기 전까지 개별 주식을 규칙이 만든 역할 이름표로, 풀의 모든 종목을 시즌별 번호로 보인다(PLAN §4.17). 이름표·시즌 번호와 실제 종목을 잇는 것은 이 테이블뿐이다. 해석기 `SeasonAssetNames`가 번호를 옮기려고 서버 안에서만 읽고 돌려주지 않으며, 그 연결을 돌려주는 길은 끝난 시즌의 공개 조회 `findRevealedAssetLabels`(INT-01 PR F)뿐이다.
+
+### 18.1 Relationship diagram / 관계도
+
+```mermaid
+erDiagram
+    SEASON ||--o{ SEASON_ASSET_LABEL : "R56"
+    ASSET ||--o{ SEASON_ASSET_LABEL : "R57"
+```
+
+### 18.2 Relationship summary / 관계 요약
+
+| # | 부모 → 자식 | 카디널리티 | 선 | 근거 |
+|---|---|---|---|---|
+| R56 | `season` → `season_asset_label` | 1 : 0..N | 식별 `--` | `fk_season_asset_label_season`; N = the size of the season's base-date pool for a `BLIND` season, 0 for `REAL` (rule B1). / `BLIND` 시즌은 기준일 풀의 크기, `REAL`은 0(규칙 B1). |
+| R57 | `asset` → `season_asset_label` | 1 : 0..N | 식별 `--` | `fk_season_asset_label_asset`; one row per blind season the asset is in. / 그 종목이 든 블라인드 시즌마다 한 행. |
+
+### 18.3 Entity definitions / 엔티티 정의서
+
+All FKs are `ON DELETE RESTRICT ON UPDATE RESTRICT` (2). The table is append-only: the application role may only SELECT and INSERT (`db/callback/afterMigrate.sql`, class APPEND); rows are written once in the season-start transaction. / 모든 FK는 `ON DELETE RESTRICT ON UPDATE RESTRICT`(2). 추가 전용이다: 앱 역할은 SELECT와 INSERT만 한다(class APPEND). 행은 시즌 시작 트랜잭션에서 한 번 쓴다.
+
+#### Season asset label / 시즌 종목 이름표 (season_asset_label)
+
+| 키 | 논리명 | 물리명 | 타입 | NULL | 기본값 | 코멘트 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PK, FK | 시즌번호 | season_id | BIGINT | NN |  | `[내부]` → season.id (R56) |
+| PK, FK | 종목번호 | asset_id | BIGINT | NN |  | `[복기 전용]` → asset.id (R57). The link from a label or season id to the real asset; read server-side by the resolver `SeasonAssetNames` to translate ids, never returned; only the reveal read `findRevealedAssetLabels` (PR F) returns it, for a finished season. / 이름표·시즌 번호에서 실제 종목으로 가는 연결. 해석기 `SeasonAssetNames`가 번호를 옮기려고 서버 안에서만 읽고 돌려주지 않으며, 끝난 시즌의 공개 조회 `findRevealedAssetLabels`(PR F)만 돌려준다. |
+|  | 시즌 종목번호 | public_id | INTEGER | NN |  | `[노출]` Identifier allow-listed for responses (`ExposureRules`). Drawn per season from a seed-derived stream, distinct, `ck_season_asset_label_public_id`: `public_id BETWEEN 1000000 AND 9999999`; `uq_season_asset_label_public_id`: (`season_id`, `public_id`). Every season-scoped `assetId` of a blind season is this value. / 응답에 허용한 식별자. 시즌마다 시드에서 갈라 낸 난수로 겹치지 않게 뽑는다. 블라인드 시즌의 시즌 범위 `assetId`는 모두 이 값이다. |
+|  | 이름표 | label | VARCHAR(60) | NULL |  | `[노출]` Rule `lbl-v1`: market word + `asset_group.name` + position word + letter, e.g. "미국 반도체 공격수 A". NULL for an ETF, which keeps its name. `uq_season_asset_label_label`: (`season_id`, `label`); `ck_season_asset_label_label`: `label IS NULL OR (label = btrim(label) AND label <> '')`. / ETF는 NULL이고 이름을 그대로 쓴다. |
+|  | 가림 여부 | masked | BOOLEAN | NN |  | `[노출]` `ck_season_asset_label_masked`: `masked = (label IS NOT NULL)`. True exactly for `asset_type = 'STOCK'` (rule B2). / `asset_type = 'STOCK'`일 때만 참(규칙 B2). |
+|  | 생성일시 | created_at | TIMESTAMPTZ | NN | now() | `[내부]` |
+
+### 18.4 Constraints and indexes / 제약과 인덱스
+
+Notation follows 6.4. `FlywayV22UpgradeTest` checks that V22 adds exactly these names and breaks each rule once by name. / 표기는 6.4와 같다. `FlywayV22UpgradeTest`가 V22가 정확히 이 이름들을 더하는지 보고 규칙마다 이름으로 한 번씩 깬다.
+
+| 이름 | 종류 | 테이블 | 정의 |
+|---|---|---|---|
+| ck_season_name_mode | CK | season | name_mode IN ('REAL','BLIND') |
+| ck_season_label_rule | CK | season | (name_mode = 'BLIND') = (label_rule_version IS NOT NULL) AND (label_rule_version IS NULL OR label_rule_version ~ '^lbl-v[1-9][0-9]*$') |
+| ck_asset_id_below_public | CK | asset | id < 1000000 |
+| pk_season_asset_label | PK | season_asset_label | (season_id, asset_id) |
+| fk_season_asset_label_season | FK | season_asset_label | (season_id) → season (id) |
+| fk_season_asset_label_asset | FK | season_asset_label | (asset_id) → asset (id) |
+| uq_season_asset_label_public_id | UQ | season_asset_label | (season_id, public_id) |
+| uq_season_asset_label_label | UQ | season_asset_label | (season_id, label) |
+| ck_season_asset_label_public_id | CK | season_asset_label | public_id BETWEEN 1000000 AND 9999999 |
+| ck_season_asset_label_label | CK | season_asset_label | label IS NULL OR (label = btrim(label) AND label <> '') |
+| ck_season_asset_label_masked | CK | season_asset_label | masked = (label IS NOT NULL) |
+| ck_season_score_rating_exclusion | CK (replaced) | season_score | rating_exclusion IN ('NOT_STARTED','NO_SCORE','BLIND') |
+| ck_season_manager_parts_exclusion | CK (replaced) | season_manager_parts | exclusion IN ('NOT_STARTED','REFERENCE_MISMATCH','NO_REFERENCE','BLIND') |
+
+The two UNIQUE constraints are the only extra indexes; the PK serves lookups by season. / UNIQUE 둘 말고 인덱스는 더하지 않는다. 시즌별 조회는 PK가 받는다.
+
+### 18.5 Rules DDL cannot enforce / DDL로 막지 못해 검사할 규칙
+
+| # | 규칙 | 검사하는 기능 |
+|---|---|---|
+| B1 | Rows exist iff the season is `BLIND`, exactly one per asset of the season's base-date pool, all written in the start transaction. / 시즌이 `BLIND`일 때만, 기준일 풀의 종목마다 정확히 한 행, 시작 트랜잭션에서 모두 쓴다. | INT-01 G (`SeasonStartService`, `SeasonStartBlindIntegrationTest`) |
+| B2 | `masked` is true exactly for `asset.asset_type = 'STOCK'`. / `masked`는 개별 주식일 때만 참. | INT-01 G (`LabelRuleV1Test`) |
+| B3 | No label equals any pool asset's name or ticker, and labels hold no denylist word. / 어떤 이름표도 풀 종목의 이름·코드와 같지 않고, 금지어가 없다. | INT-01 G (`LabelRuleFullPoolTest`) |
+| B4 | Same seed and base date give the same labels and ids; labels never change the path. / 같은 시드·기준일이면 같은 이름표와 번호, 이름표는 경로를 바꾸지 않는다. | INT-01 G, F (`BlindRealParityTest`) |
+| B5 | Before the season is `FINISHED`, no response, stored feed body or alert names a masked asset by name or ticker, and every season-scoped `assetId` is a `public_id`. / 시즌이 끝나기 전에는 어떤 응답·저장 피드·알림도 가린 종목의 이름·코드를 쓰지 않고, 시즌 범위 `assetId`는 모두 `public_id`다. | INT-01 I, F (`BlindSeasonIdLeakTest`, `BlindSeasonLeakScanTest`) |
+| B6 | No table maps one asset's returns under another asset's name; every exposed (name, return series) pair is the same `asset_id` or its registered proxy (PLAN §4.17, §13 2026-12-04). / 어떤 테이블도 한 종목의 수익률을 다른 종목의 이름 아래 잇지 않는다. | INT-01 F (`NoForeignPathUnderRealNameGuardTest`, permanent) |

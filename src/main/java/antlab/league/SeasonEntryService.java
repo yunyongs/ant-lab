@@ -5,6 +5,7 @@ import antlab.agent.AgentProfileRepository;
 import antlab.common.error.DomainException;
 import antlab.common.error.ErrorCode;
 import antlab.member.CurrentMember;
+import antlab.season.NameMode;
 import antlab.season.Season;
 import antlab.season.SeasonDto;
 import antlab.season.SeasonPathRepository;
@@ -48,6 +49,9 @@ public class SeasonEntryService {
 
     @Transactional
     public SeasonDto start(StartSeasonRequest request) {
+        if (request.leagueId() != null && request.nameModeOrDefault() == NameMode.BLIND) {
+            throw new DomainException(ErrorCode.NAME_MODE_NOT_ALLOWED, SeasonStartService.NAME_MODE_NOT_ALLOWED_MESSAGE);
+        }
         if (request.leagueId() == null) {
             return starts.start(request);
         }

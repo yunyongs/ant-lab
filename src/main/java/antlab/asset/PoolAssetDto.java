@@ -65,7 +65,7 @@ public record PoolAssetDto(
         BigDecimal maxDrawdown) {
 
     /** 판정 5개 값이 하나라도 비었는가(적재 전 상태). DB 는 판정 8열이 모두 있거나 모두 없게 막는다. */
-    boolean unjudged() {
+    public boolean unjudged() {
         return systemPosition == null || upParticipation == null || downParticipation == null
                 || volatility == null || maxDrawdown == null;
     }

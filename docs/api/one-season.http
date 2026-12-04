@@ -62,6 +62,10 @@ Content-Type: application/json
 # @name pool
 GET {{base}}/api/v1/pool
 
+### 2b. The pool of this season (a season screen reads this; names follow the season's name mode) / 이 시즌의 풀(시즌 화면이 읽는다. 이름은 시즌의 이름 방식을 따른다)
+GET {{base}}/api/v1/seasons/{{season}}/pool
+Authorization: Bearer {{token}}
+
 ### 3. Turn-0 prices / 0턴 가격
 GET {{base}}/api/v1/seasons/{{season}}/prices?turnNo=0
 Authorization: Bearer {{token}}

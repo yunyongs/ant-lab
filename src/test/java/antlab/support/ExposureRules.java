@@ -36,9 +36,10 @@ public final class ExposureRules {
      * member.id is signup order with no history-date clue; returned only to the member who just signed up.
      * lineup.asset_id is the same value as the already allowed asset.id (MVP-14).
      * league_entry.league_id and league.id are the creation order of a league, with no history-date clue (AG-04 C2, PR D).
+     * season_asset_label.public_id is a random per-season id of a blind season, with no order and no history-date clue (INT-01).
      */
     public static final Set<String> IDENTIFIER_ALLOWED = Set.of("asset.id", "asset.asset_group_id", "season.id",
-            "turn_price.asset_id", "turn_feed.asset_id", "orders.id", "orders.formation_change_id", "member.id", "lineup.asset_id", "league_entry.league_id", "league.id");
+            "turn_price.asset_id", "turn_feed.asset_id", "orders.id", "orders.formation_change_id", "member.id", "lineup.asset_id", "league_entry.league_id", "league.id", "season_asset_label.public_id");
 
     /**
      * Identifiers only a review handler may expose. In season, a feed item with neither asset nor group is an event card,

@@ -39,7 +39,7 @@ class SeasonEntryServiceTest {
             mock(SeasonRepository.class), mock(SeasonPathRepository.class));
 
     private static StartSeasonRequest request(Long league) {
-        return new StartSeasonRequest(new BigDecimal("-0.20"), new FormationDto(10, 30, 30, 30), null, league);
+        return new StartSeasonRequest(new BigDecimal("-0.20"), new FormationDto(10, 30, 30, 30), null, league, null);
     }
 
     private League league(LeagueStatus status) {

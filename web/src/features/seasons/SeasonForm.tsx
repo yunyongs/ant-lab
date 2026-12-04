@@ -92,6 +92,7 @@ export function SeasonForm({
       riskLimit: risk,
       formation: check.formation,
       pathLength: length,
+      nameMode: 'REAL',
     });
   }
 

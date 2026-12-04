@@ -200,8 +200,10 @@ class FlywayV21UpgradeTest {
             scratch.migrateTo("21");
             Map<String, Set<String>> checks = CheckConstraintCatalog.valueLists(new JdbcTemplate(scratch.dataSource()));
 
+            // V22 adds BLIND to the enum and the check; the V21 check list has the other three
             assertThat(checks.get("season_manager_parts.exclusion")).isEqualTo(
-                    Arrays.stream(ManagerPartsExclusion.values()).map(Enum::name).collect(Collectors.toSet()));
+                    Arrays.stream(ManagerPartsExclusion.values()).map(Enum::name).filter(n -> !n.equals("BLIND"))
+                            .collect(Collectors.toSet()));
             assertThat(checks.get("manager_score_formula.status")).containsExactlyInAnyOrder("PROVISIONAL", "FINAL");
         }
     }
