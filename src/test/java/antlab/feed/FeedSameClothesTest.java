@@ -31,7 +31,7 @@ class FeedSameClothesTest {
 
     private static FeedItemDto shown(FeedKind kind, boolean hidden, Long groupId, Long eventId, String templateId, String body) {
         TurnFeed row = new TurnFeed(null, 1, 1, kind, null, groupId, eventId, hidden, null, 2, 0, templateId, "{}", body);
-        return FeedItemDto.from(row);
+        return FeedItemDto.from(row, antlab.season.label.SeasonNameView.real());
     }
 
     /** What a group noise row (a group rise or fall, or a spread) can show for a group return of {@code ret}: the real pool rules, then the real renderer. */

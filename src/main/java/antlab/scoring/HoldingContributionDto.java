@@ -2,6 +2,7 @@ package antlab.scoring;
 
 import antlab.asset.Position;
 import antlab.common.exposure.ExposedFrom;
+import antlab.season.label.SeasonScopedId;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Schema.RequiredMode;
 import java.math.BigDecimal;
@@ -14,8 +15,7 @@ import java.math.BigDecimal;
         + "assetId 로 잇는다")
 public record HoldingContributionDto(
         @ExposedFrom("turn_price.asset_id")
-        @Schema(requiredMode = RequiredMode.REQUIRED, description = "Asset identifier (the same as assetId in "
-                + "the pool response) / 종목 식별자(풀 응답의 assetId 와 같다)")
+        @Schema(requiredMode = RequiredMode.REQUIRED, description = SeasonScopedId.DESCRIPTION)
         Long assetId,
         @ExposedFrom("lineup.declared_position")
         @Schema(requiredMode = RequiredMode.REQUIRED, description = "Declared position during this turn / 이 턴 동안의 "

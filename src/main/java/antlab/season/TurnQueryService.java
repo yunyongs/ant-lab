@@ -5,6 +5,7 @@ import antlab.common.error.ErrorCode;
 import antlab.member.CurrentMember;
 import antlab.common.money.MoneyMath;
 import antlab.scoring.MarketBenchmarkLine;
+import antlab.season.label.SeasonAssetNames;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,10 +27,11 @@ public class TurnQueryService {
     private final TurnFeedRepository feeds;
     private final SeasonPathRepository seasonPaths;
     private final MarketBenchmarkLine benchmarkLine;
+    private final SeasonAssetNames assetNames;
 
     public TurnQueryService(CurrentMember currentMember, SeasonRepository seasons, TurnRepository turns,
             FormationChangeRepository formationChanges, TurnFeedRepository feeds,
-            SeasonPathRepository seasonPaths, MarketBenchmarkLine benchmarkLine) {
+            SeasonPathRepository seasonPaths, MarketBenchmarkLine benchmarkLine, SeasonAssetNames assetNames) {
         this.currentMember = currentMember;
         this.seasons = seasons;
         this.turns = turns;
@@ -37,6 +39,7 @@ public class TurnQueryService {
         this.feeds = feeds;
         this.seasonPaths = seasonPaths;
         this.benchmarkLine = benchmarkLine;
+        this.assetNames = assetNames;
     }
 
     /** 아직 진행하지 않은 턴(현재 턴 초과)은 409. 번호가 1 미만이면 호출 전에 400 이다. */
@@ -63,7 +66,7 @@ public class TurnQueryService {
         TurnMacroRow macro = seasonPaths.findTurnMacro(season.getId(), turnNo)
                 .orElseThrow(() -> new IllegalStateException("턴의 경로 행이 없다"));
         return TurnResultAssembler.assemble(season, turn, previousTotal, target,
-                feeds.findBySeasonIdAndTurnNoOrderBySeq(season.getId(), turnNo), macro);
+                feeds.findBySeasonIdAndTurnNoOrderBySeq(season.getId(), turnNo), macro, assetNames.forSeason(season));
     }
 
     /**

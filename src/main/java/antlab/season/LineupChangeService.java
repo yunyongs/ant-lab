@@ -6,6 +6,7 @@ import antlab.asset.Position;
 import antlab.common.error.DomainException;
 import antlab.common.error.ErrorCode;
 import antlab.member.CurrentMember;
+import antlab.season.label.SeasonAssetNames;
 import jakarta.persistence.EntityManager;
 import java.util.Objects;
 import org.springframework.stereotype.Service;
@@ -27,14 +28,16 @@ public class LineupChangeService {
     private final HoldingRepository holdings;
     private final LineupRepository lineups;
     private final EntityManager entityManager;
+    private final SeasonAssetNames assetNames;
 
     public LineupChangeService(CurrentMember currentMember, SeasonRepository seasons, HoldingRepository holdings,
-            LineupRepository lineups, EntityManager entityManager) {
+            LineupRepository lineups, EntityManager entityManager, SeasonAssetNames assetNames) {
         this.currentMember = currentMember;
         this.seasons = seasons;
         this.holdings = holdings;
         this.lineups = lineups;
         this.entityManager = entityManager;
+        this.assetNames = assetNames;
     }
 
     /**
@@ -43,7 +46,7 @@ public class LineupChangeService {
      * @return 바꾼 뒤 열린 구간(같은 포지션이면 기존 구간, changed = false)
      */
     @Transactional
-    public LineupChangeResult change(long seasonId, int expectedTurnNo, long assetId, Position newPosition) {
+    public LineupChangeResult change(long seasonId, int expectedTurnNo, long shownAssetId, Position newPosition) {
         Objects.requireNonNull(newPosition, "newPosition");
         long memberId = currentMember.existingId().orElseThrow(LineupChangeService::seasonNotFound);
         Season season = seasons.findByIdAndMemberIdForUpdate(seasonId, memberId)
@@ -58,17 +61,20 @@ public class LineupChangeService {
         if (turnNo == 0) {
             throw new DomainException(ErrorCode.TURN_MISMATCH, "팀 구성 중인 0턴에는 포지션을 바꿀 수 없다");
         }
+        // The request names the asset by the id the season shows; an unknown one is simply an asset that is not held.
+        long assetId = assetNames.forSeason(season).toInternalOrUnknown(shownAssetId);
         Holding holding = holdings.findBySeasonIdAndAssetId(seasonId, assetId).filter(h -> h.getQuantity() > 0)
                 .orElseThrow(() -> new DomainException(ErrorCode.INSUFFICIENT_HOLDING, "보유 중인 종목이 아니다"));
         Lineup open = lineups.findOpenBySeasonIdAndAssetId(seasonId, assetId)
                 .orElseThrow(() -> new DomainException(ErrorCode.LINEUP_MISMATCH, "보유와 라인업 구간이 맞지 않는다"));
         if (open.getDeclaredPosition() == newPosition) {
-            return new LineupChangeResult(open, false);
+            return new LineupChangeResult(open, false, shownAssetId);
         }
         open.close(turnNo);
         // 열린 구간은 종목당 하나만 둘 수 있다(부분 유일 인덱스) — 닫는 UPDATE 를 새 구간 INSERT 보다 먼저 내보낸다.
         entityManager.flush();
-        return new LineupChangeResult(lineups.save(new Lineup(season, holding.getAssetId(), newPosition, turnNo)), true);
+        return new LineupChangeResult(lineups.save(new Lineup(season, holding.getAssetId(), newPosition, turnNo)), true,
+                shownAssetId);
     }
 
     private static DomainException seasonNotFound() {

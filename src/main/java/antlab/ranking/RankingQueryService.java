@@ -5,6 +5,7 @@ import antlab.common.error.ErrorCode;
 import antlab.member.CurrentMember;
 import antlab.season.Season;
 import antlab.season.SeasonRepository;
+import antlab.season.label.SeasonAssetNames;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,11 +20,14 @@ public class RankingQueryService {
     private final CurrentMember currentMember;
     private final SeasonRepository seasons;
     private final RankingInputReader reader;
+    private final SeasonAssetNames assetNames;
 
-    public RankingQueryService(CurrentMember currentMember, SeasonRepository seasons, RankingInputReader reader) {
+    public RankingQueryService(CurrentMember currentMember, SeasonRepository seasons, RankingInputReader reader,
+            SeasonAssetNames assetNames) {
         this.currentMember = currentMember;
         this.seasons = seasons;
         this.reader = reader;
+        this.assetNames = assetNames;
     }
 
     /** A turn above the current one is 409; a number below 1 is refused with 400 before this is called. */
@@ -36,6 +40,7 @@ public class RankingQueryService {
         if (turnNo > season.getCurrentTurnNo()) {
             throw new DomainException(ErrorCode.TURN_NOT_REACHED, "아직 진행하지 않은 턴이다");
         }
-        return RankingBoardDto.from(RankingBoardCalculator.board(reader.read(season.getId(), turnNo)));
+        return RankingBoardDto.from(RankingBoardCalculator.board(reader.read(season.getId(), turnNo)),
+                assetNames.forSeason(season));
     }
 }

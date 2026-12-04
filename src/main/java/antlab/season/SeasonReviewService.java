@@ -4,6 +4,8 @@ import antlab.common.error.DomainException;
 import antlab.common.error.ErrorCode;
 import antlab.league.LeagueEntryRepository;
 import antlab.member.CurrentMember;
+import antlab.season.label.SeasonAssetNames;
+import antlab.season.label.SeasonNameView;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,16 +32,18 @@ public class SeasonReviewService {
     private final FormationChangeRepository changes;
     private final TurnFeedRepository feeds;
     private final LeagueEntryRepository leagueEntries;
+    private final SeasonAssetNames assetNames;
 
     public SeasonReviewService(CurrentMember currentMember, SeasonRepository seasons, SeasonPathRepository paths,
             FormationChangeRepository changes, TurnFeedRepository feeds,
-            LeagueEntryRepository leagueEntries) {
+            LeagueEntryRepository leagueEntries, SeasonAssetNames assetNames) {
         this.currentMember = currentMember;
         this.seasons = seasons;
         this.paths = paths;
         this.changes = changes;
         this.feeds = feeds;
         this.leagueEntries = leagueEntries;
+        this.assetNames = assetNames;
     }
 
     @Transactional(readOnly = true)
@@ -63,9 +67,10 @@ public class SeasonReviewService {
         for (RevealedEventRow e : paths.findRevealedEvents(id)) {
             eventsByTurn.computeIfAbsent(e.turnNo(), t -> new ArrayList<>()).add(ReviewEventDto.from(e));
         }
+        SeasonNameView names = assetNames.forSeason(season);
         Map<Integer, List<ReviewFeedItemDto>> feedByTurn = new TreeMap<>();
         for (RevealedFeedRow f : feeds.findRevealedFeed(id)) {
-            feedByTurn.computeIfAbsent(f.turnNo(), t -> new ArrayList<>()).add(ReviewFeedItemDto.from(f));
+            feedByTurn.computeIfAbsent(f.turnNo(), t -> new ArrayList<>()).add(ReviewFeedItemDto.from(f, names));
         }
         List<ReviewTurnDto> turns = months.stream()
                 .map(m -> new ReviewTurnDto(m.turnNo(), YEAR_MONTH.format(m.monthStart()), m.eventSummary(),

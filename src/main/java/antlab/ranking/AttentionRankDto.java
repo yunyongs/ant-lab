@@ -1,6 +1,8 @@
 package antlab.ranking;
 
 import antlab.common.exposure.ExposedFrom;
+import antlab.season.label.SeasonNameView;
+import antlab.season.label.SeasonScopedId;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Schema.RequiredMode;
 
@@ -11,15 +13,14 @@ public record AttentionRankDto(
         @Schema(requiredMode = RequiredMode.REQUIRED, description = "Row position in the list, from 1 / 목록 안의 줄 번호, 1부터")
         Integer rank,
         @ExposedFrom("turn_price.asset_id")
-        @Schema(requiredMode = RequiredMode.REQUIRED, description = "Asset identifier (the same as assetId in the pool response) / "
-                + "종목 식별자(풀 응답의 assetId 와 같다)")
+        @Schema(requiredMode = RequiredMode.REQUIRED, description = SeasonScopedId.DESCRIPTION)
         Long assetId,
         @ExposedFrom("asset_month_attention.attention_index")
         @Schema(requiredMode = RequiredMode.REQUIRED, minimum = "1", maximum = "3", description = "Attention grade: 3 = top 10 %, "
                 + "2 = top half, 1 = the rest / 관심 등급: 3 = 상위 10%, 2 = 상위 절반, 1 = 나머지")
         Integer grade) {
 
-    static AttentionRankDto from(RankingBoard.Attention row) {
-        return new AttentionRankDto(row.rank(), row.assetId(), row.grade());
+    static AttentionRankDto from(RankingBoard.Attention row, SeasonNameView names) {
+        return new AttentionRankDto(row.rank(), names.toPublic(row.assetId()), row.grade());
     }
 }
