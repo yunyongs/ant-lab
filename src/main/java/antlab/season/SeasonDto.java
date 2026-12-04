@@ -77,7 +77,12 @@ public record SeasonDto(
         @ExposedFrom("league_entry.league_id")
         @Schema(requiredMode = RequiredMode.REQUIRED, types = {"integer", "null"}, description = "The league this "
                 + "season entered. null for a season outside any league / 이 시즌이 참가한 리그. 리그 밖의 시즌이면 null")
-        Long leagueId) {
+        Long leagueId,
+        @ExposedFrom("season.name_mode")
+        @Schema(requiredMode = RequiredMode.REQUIRED, description = "Name mode, fixed at start: REAL or BLIND (individual "
+                + "stocks shown under labels until the review) / 이름 방식, 시작 때 고정: REAL 또는 BLIND(개별 주식을 복기까지 "
+                + "이름표로 보인다)")
+        NameMode nameMode) {
 
     /** A season that was just started: turn 0, nothing is abandoned yet, so the member kind does not matter. */
     public static SeasonDto forNewSeason(Season s, BigDecimal cashBalance, Long leagueId) {
@@ -115,6 +120,6 @@ public record SeasonDto(
                 MoneyMath.exactWon(s.getInitialCash()), MoneyMath.exactWon(cashBalance), latest, totalReturn,
                 MoneyMath.exactRate(s.getFeeRateKr()), MoneyMath.exactRate(s.getFeeRateUs()),
                 MoneyMath.exactRate(s.getFxSpreadRate()), abandonedTurnNo,
-                AbandonRules.notStarted(memberKind, abandonedTurnNo), leagueId);
+                AbandonRules.notStarted(memberKind, abandonedTurnNo), leagueId, s.getNameMode());
     }
 }

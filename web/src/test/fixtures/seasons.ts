@@ -32,6 +32,7 @@ export function seasonFixture(overrides: Partial<SeasonDto> = {}): SeasonDto {
     abandonedTurnNo: null,
     notStarted: false,
     leagueId: null,
+    nameMode: 'REAL',
     ...overrides,
   };
 }

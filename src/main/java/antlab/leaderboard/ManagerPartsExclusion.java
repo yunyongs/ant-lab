@@ -7,5 +7,5 @@ package antlab.leaderboard;
  * {@code NO_REFERENCE}: the engine cannot build or play the season's world (422), or the path length has no reference.
  */
 public enum ManagerPartsExclusion {
-    NOT_STARTED, REFERENCE_MISMATCH, NO_REFERENCE
+    NOT_STARTED, REFERENCE_MISMATCH, NO_REFERENCE, BLIND
 }

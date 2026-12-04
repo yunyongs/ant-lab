@@ -8,10 +8,11 @@ export interface paths {
         };
         /**
          * Asset pool on the reference date / 기준일 종목 풀
-         * @description Returns the whole pool of the server-configured reference date, ordered by market and asset code. Each asset carries its system-judged position and the judgment basis (participation rates, volatility, maximum drawdown; KRW, monthly, 8 decimal places).
+         * @description Returns the whole pool of the server-configured reference date, ordered by market and asset code. Each asset carries its system-judged position and the judgment basis (participation rates, volatility, maximum drawdown; KRW, monthly, 8 decimal places). Season-less, real names. A season screen uses /api/v1/seasons/{seasonId}/pool.
          *
          *     서버 설정의 기준일 풀 전체를 시장·종목코드 순서로 준다. 시스템 판정 포지션과
          *     판정 근거(참여율·변동성·최대 낙폭, 원화·월 단위·소수 8자리)를 함께 준다.
+         *     시즌 없는 실명 목록이다. 시즌 화면은 /api/v1/seasons/{seasonId}/pool 을 쓴다.
          */
         get: operations["getPool"];
         put?: never;
@@ -193,6 +194,28 @@ export interface paths {
          *     한 턴의 풀 전체 가격을 종목 번호 순으로 준다. turnNo 를 생략하면 현재 턴.
          */
         get: operations["getTurnPrices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/seasons/{seasonId}/pool": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Asset pool of a season / 시즌의 종목 풀
+         * @description Returns the pool of the season's reference date under the season's names, ordered like the season-less pool in a REAL season and by market, group name, position and label in a BLIND season. A season screen uses this route and never the season-less pool. In a BLIND season a masked stock has a label as its name, no ticker and a season-scoped id, and its indicators are rounded to 2 decimal places (still sent with 8).
+         *
+         *     시즌 기준일의 풀을 그 시즌의 이름으로 준다. 실명 시즌은 시즌 없는 풀과 같은 순서, 블라인드 시즌은 시장·그룹 이름·포지션·이름표 순서다. 시즌 화면은 이 경로를 쓰고 시즌 없는 풀은 쓰지 않는다. 블라인드 시즌에서 가린 주식은 이름 자리에 이름표가 있고 코드가 없으며 시즌 범위 번호를 쓰고, 지표는 소수 2자리로 반올림해(8자리로 보낸다) 준다.
+         */
+        get: operations["getSeasonPool"];
         put?: never;
         post?: never;
         delete?: never;
@@ -735,6 +758,53 @@ export interface components {
              */
             maxDrawdown: string;
         };
+        SeasonPoolDto: {
+            nameMode: components["schemas"]["NameMode"];
+            assets: components["schemas"]["SeasonPoolAssetDto"][];
+        };
+        SeasonPoolAssetDto: {
+            /**
+             * Format: int64
+             * @description Season-scoped asset id: in a REAL season the pool asset id, in a BLIND season a per-season id (1,000,000 or more) that only this list resolves. Not shown to the player / 시즌 범위 종목 번호: 실명 시즌은 풀 종목 번호, 블라인드 시즌은 시즌마다 다른 번호(1,000,000 이상)이며 이 목록만 풀어 준다. 표시하지 않는다
+             */
+            assetId: number;
+            market: components["schemas"]["Market"];
+            /** @description Null for a masked asset / 가린 종목이면 null */
+            ticker: string | null;
+            /** @description The label for a masked asset, otherwise the asset name / 가린 종목은 이름표, 아니면 종목 이름 */
+            name: string;
+            assetType: components["schemas"]["AssetType"];
+            returnBasis: components["schemas"]["ReturnBasis"];
+            /** @description Generic name of the index that fills the months without an actual return, for any asset that has proxy months (ETF or stock) / 실제 수익률이 없는 달을 채우는 대체 지수의 일반 이름(대체 달이 있는 ETF·개별 주식) */
+            proxyIndexName: string | null;
+            /** Format: int64 */
+            groupId: number;
+            groupName: string;
+            groupKind: components["schemas"]["AssetGroupKind"];
+            systemPosition: components["schemas"]["Position"];
+            /**
+             * Format: decimal
+             * @description Up-market participation rate (months the market rose 1% or more, in KRW); two decimal places for a masked asset / 상승장 참여율(시장이 1% 이상 오른 달, 원화). 가린 종목은 소수 2자리
+             */
+            upParticipation: string;
+            /**
+             * Format: decimal
+             * @description Down-market participation rate (months the market fell 1% or more, in KRW); two decimal places for a masked asset / 하락장 참여율(시장이 1% 이상 빠진 달, 원화). 가린 종목은 소수 2자리
+             */
+            downParticipation: string;
+            /**
+             * Format: decimal
+             * @description Sample standard deviation of monthly returns (not annualized); two decimal places for a masked asset / 월 수익률 표본 표준편차(연율화 안 함). 가린 종목은 소수 2자리
+             */
+            volatility: string;
+            /**
+             * Format: decimal
+             * @description Maximum drawdown, 0 or less (−0.35 = −35%); two decimal places for a masked asset / 최대 낙폭, 0 이하(−0.35 = −35%). 가린 종목은 소수 2자리
+             */
+            maxDrawdown: string;
+            /** @description True when the name and ticker are hidden until the review / 복기까지 이름과 코드를 가렸으면 true */
+            masked: boolean;
+        };
         /**
          * @description Initial capital, rates and the seed are not taken from the request (server configuration). The 12/24/60 check on pathLength is a server rule
          *
@@ -758,6 +828,11 @@ export interface components {
              * @description Enter this league (only its owner and the owner's agents may). The league fixes the path; pathLength must then be omitted or equal the league's / 이 리그에 참가한다(리그 소유자와 소유자의 에이전트만). 경로는 리그가 정하므로 pathLength 는 생략하거나 리그와 같아야 한다
              */
             leagueId?: number;
+            /**
+             * @description Name mode of the season, fixed at start. BLIND hides the names and codes of individual stocks until the review. Not allowed for an agent or together with leagueId / 시즌의 이름 방식, 시작 때 고정. BLIND는 개별 주식의 이름과 코드를 복기까지 가린다. 에이전트나 leagueId와 함께는 쓸 수 없다
+             * @default REAL
+             */
+            nameMode: components["schemas"]["NameMode"];
         };
         /**
          * @description Email, display name and password. The role is never taken from the request.
@@ -959,6 +1034,8 @@ export interface components {
              * @description The league this season entered. null for a season outside any league / 이 시즌이 참가한 리그. 리그 밖의 시즌이면 null
              */
             leagueId: number | null;
+            /** @description Name mode, fixed at start: REAL or BLIND (individual stocks shown under labels until the review) / 이름 방식, 시작 때 고정: REAL 또는 BLIND(개별 주식을 복기까지 이름표로 보인다) */
+            nameMode: components["schemas"]["NameMode"];
         };
         /** @description All seasons of the current member (newest season number first). No paging / 현재 회원의 시즌 전부(시즌 번호 내림차순). 쪽 나누기 없음 */
         SeasonListDto: {
@@ -2791,6 +2868,8 @@ export interface components {
         /** @enum {string} */
         FeedKind: "RISE" | "FALL" | "ECHO" | "SPREAD" | "FADE" | "EVENT" | "NUDGE";
         /** @enum {string} */
+        NameMode: "REAL" | "BLIND";
+        /** @enum {string} */
         Market: "KR" | "US";
         /** @enum {string} */
         AssetType: "STOCK" | "ETF";
@@ -2819,7 +2898,7 @@ export interface components {
             reason: string;
         };
         /** @enum {string} */
-        ErrorCode: "INVALID_ARGUMENT" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NOT_ACCEPTABLE" | "UNSUPPORTED_MEDIA_TYPE" | "MALFORMED_REQUEST" | "INTERNAL_ERROR" | "POOL_NOT_LOADED" | "POOL_NOT_JUDGED" | "PATH_TOO_LONG" | "ENGINE_UNAVAILABLE" | "SEASON_LIMIT" | "TURN_NOT_REACHED" | "SEASON_NOT_FINISHED" | "SEASON_NOT_ACTIVE" | "TURN_MISMATCH" | "LEDGER_MISMATCH" | "LINEUP_MISMATCH" | "ASSET_NOT_IN_POOL" | "SOURCE_NOT_VISIBLE" | "INSUFFICIENT_CASH" | "INSUFFICIENT_HOLDING" | "POSITION_CONFLICT" | "POSITION_REQUIRED" | "INVALID_FORMATION" | "EVENT_TIME_CONFLICT" | "RECONCILIATION_FAILED" | "SEASON_HALTED" | "FORBIDDEN" | "EMAIL_TAKEN" | "UNAUTHENTICATED" | "INVALID_CREDENTIALS" | "LEAGUE_CLOSED" | "LEAGUE_SEAT_TAKEN" | "LEAGUE_FULL" | "LEAGUE_STALE" | "LEAGUE_OPEN" | "DETECTION_CONFLICT";
+        ErrorCode: "INVALID_ARGUMENT" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NOT_ACCEPTABLE" | "UNSUPPORTED_MEDIA_TYPE" | "MALFORMED_REQUEST" | "INTERNAL_ERROR" | "POOL_NOT_LOADED" | "POOL_NOT_JUDGED" | "PATH_TOO_LONG" | "ENGINE_UNAVAILABLE" | "SEASON_LIMIT" | "TURN_NOT_REACHED" | "SEASON_NOT_FINISHED" | "SEASON_NOT_ACTIVE" | "TURN_MISMATCH" | "LEDGER_MISMATCH" | "LINEUP_MISMATCH" | "ASSET_NOT_IN_POOL" | "SOURCE_NOT_VISIBLE" | "INSUFFICIENT_CASH" | "INSUFFICIENT_HOLDING" | "POSITION_CONFLICT" | "POSITION_REQUIRED" | "INVALID_FORMATION" | "EVENT_TIME_CONFLICT" | "RECONCILIATION_FAILED" | "SEASON_HALTED" | "FORBIDDEN" | "EMAIL_TAKEN" | "UNAUTHENTICATED" | "INVALID_CREDENTIALS" | "LEAGUE_CLOSED" | "LEAGUE_SEAT_TAKEN" | "LEAGUE_FULL" | "LEAGUE_STALE" | "LEAGUE_OPEN" | "DETECTION_CONFLICT" | "NAME_MODE_NOT_ALLOWED";
         /** @description Season score / 시즌 점수 */
         SeasonScoreDto: {
             /** @description Formula version the score was computed with / 점수를 계산한 공식 버전 */
@@ -2957,7 +3036,7 @@ export interface components {
             rating: string | null;
         };
         /** @enum {string} */
-        RatingExclusion: "NOT_STARTED" | "NO_SCORE";
+        RatingExclusion: "NOT_STARTED" | "NO_SCORE" | "BLIND";
         /** @enum {string} */
         RatingPillar: "MANAGER";
         /** @enum {string} */
@@ -3759,7 +3838,11 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description A path of the requested length cannot be built — PATH_TOO_LONG / 요청한 길이의 경로를 만들 수 없다 — PATH_TOO_LONG */
+            /**
+             * @description The season cannot be started as asked — PATH_TOO_LONG (a path of the requested length cannot be built), NAME_MODE_NOT_ALLOWED (a BLIND season for an agent, together with a leagueId, or while the server flag antlab.season.blind.enabled is off)
+             *
+             *     요청대로 시작할 수 없다 — PATH_TOO_LONG(요청한 길이의 경로를 만들 수 없다), NAME_MODE_NOT_ALLOWED(에이전트이거나 leagueId 와 함께 쓴 BLIND 시즌, 또는 서버 설정 antlab.season.blind.enabled 가 꺼져 있을 때)
+             */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -3923,6 +4006,61 @@ export interface operations {
                 };
             };
             /** @description That turn has not been played yet — TURN_NOT_REACHED / 아직 진행하지 않은 턴이다 — TURN_NOT_REACHED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            500: components["responses"]["InternalError"];
+        };
+    };
+    getSeasonPool: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seasonId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pool of the season / 시즌의 풀 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonPoolDto"];
+                };
+            };
+            /** @description The season number is not a number — INVALID_ARGUMENT / 시즌 번호가 숫자가 아니다 — INVALID_ARGUMENT */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            /** @description The season does not exist — NOT_FOUND / 시즌이 없다 — NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /**
+             * @description The pool is not ready — POOL_NOT_LOADED (no rows), POOL_NOT_JUDGED (some assets have no judgment)
+             *
+             *     풀이 준비되지 않았다 — POOL_NOT_LOADED(행 없음), POOL_NOT_JUDGED(판정 빈 종목 있음)
+             */
             409: {
                 headers: {
                     [name: string]: unknown;

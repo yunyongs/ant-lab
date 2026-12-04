@@ -120,6 +120,7 @@ describe('NewSeasonPage', () => {
       riskLimit: '-0.30',
       formation: { goalkeeper: 40, defender: 30, midfielder: 20, forward: 10 },
       pathLength: 24,
+      nameMode: 'REAL',
     });
   });
 

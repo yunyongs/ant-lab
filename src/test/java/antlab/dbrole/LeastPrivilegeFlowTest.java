@@ -218,6 +218,13 @@ class LeastPrivilegeFlowTest {
 
         advanceTo(TURNS);
         assertThat(http.get("/api/v1/seasons/" + season).json().get("status").asString()).isEqualTo("FINISHED");
+
+        // a blind season writes season_asset_label, which the app role may only insert and read
+        Reply blind = http.post("/api/v1/seasons", "{\"riskLimit\": \"-0.20\", \"formation\": {\"goalkeeper\": 10,"
+                + " \"defender\": 30, \"midfielder\": 30, \"forward\": 30}, \"nameMode\": \"BLIND\"}");
+        assertThat(blind.status()).as("blind season start " + blind.body()).isEqualTo(201);
+        Reply blindPool = http.get("/api/v1/seasons/" + blind.json().get("id").asLong() + "/pool");
+        assertThat(blindPool.status()).as("blind season pool " + blindPool.body()).isEqualTo(200);
         assertThat(http.get(url("/report")).status()).isEqualTo(200);
         assertThat(http.get(url("/review")).status()).isEqualTo(200);
 

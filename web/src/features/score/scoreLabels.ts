@@ -31,4 +31,5 @@ export const ITEM_LABEL = {
 export const EXCLUSION_TEXT = {
   NOT_STARTED: '3턴 전에 포기해 레이팅에서 빠집니다(미시작).',
   NO_SCORE: '경로 분포를 만들 수 없어 레이팅에서 빠집니다.',
+  BLIND: '블라인드 시즌은 아직 레이팅에 넣지 않습니다.',
 } as const satisfies Record<RatingExclusion, string>;
