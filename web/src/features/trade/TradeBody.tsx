@@ -66,6 +66,7 @@ export function TradeBody({
   const systemPositions = new Map(
     pool.data.map((a) => [a.assetId, a.systemPosition]),
   );
+  const poolAssets = new Map(pool.data.map((a) => [a.assetId, a]));
   const common = {
     prices: prices.data,
     pricesFailed: prices.isError,
@@ -86,6 +87,7 @@ export function TradeBody({
             holdings={held}
             names={names}
             systemPositions={systemPositions}
+            poolAssets={poolAssets}
             canChangePosition={canChangeFormation(season)}
             {...common}
           />

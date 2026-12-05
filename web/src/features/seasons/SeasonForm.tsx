@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { messageFor, UNREACHABLE_TEXT } from '../../api/errorMessages.ts';
 import { ProblemError } from '../../api/problem.ts';
 import { SEASON_START_DISCLOSURE } from '../feed/feedMessages.ts';
+import { PositionNote } from '../position/PositionNote.tsx';
 import { ratioToPercentTrimmed } from '../format/ratio.ts';
 import {
   checkFormation,
@@ -172,6 +173,7 @@ export function SeasonForm({
           <p className={styles.fieldError}>{failure.groups.formation}</p>
         )}
         <p className={styles.hint}>골키퍼는 1 이상이어야 합니다.</p>
+        <PositionNote variant="full" />
       </fieldset>
 
       <fieldset className={styles.fieldset}>

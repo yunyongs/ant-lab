@@ -11,6 +11,7 @@ import {
   type ShareKey,
   type ShareTexts,
 } from '../seasons/formationCheck.ts';
+import { PositionNote } from '../position/PositionNote.tsx';
 import type { Formation, Season } from '../seasons/labels.ts';
 import { advanceKey } from '../turn/queries.ts';
 import { UNKNOWN_OUTCOME_TEXT } from '../turn/turnMessages.ts';
@@ -173,6 +174,7 @@ export function FormationChangeForm({
       <p className={styles.hint}>
         {`전술은 지금 턴(${String(season.currentTurnNo)}턴)에만 바꿀 수 있습니다. 바꾼 뒤 비중을 맞추려면 매매 화면에서 직접 사고팝니다.`}
       </p>
+      <PositionNote variant="full" />
       {alertText !== null && (
         <div ref={alertBox} role="alert" tabIndex={-1} className={styles.alert}>
           <p>{alertText}</p>
