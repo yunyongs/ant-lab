@@ -76,6 +76,21 @@ public final class SeasonReportCalculator {
         BigDecimal baselineReturn = MoneyMath.ratio(baselineFinal.subtract(initialCash), initialCash);
         BigDecimal excessReturn = MoneyMath.ratio(finalValue.subtract(baselineFinal), initialCash);
 
+        // Display lines and the three win steps; nothing here feeds a score term.
+        BigDecimal inflationFinal = InflationLine.valueAt(initialCash, t);
+        BigDecimal sp500Final = sp500Final(src);
+        SeasonReportDto.WinStepsDto winSteps = new SeasonReportDto.WinStepsDto(
+                riskBreachTurns == 0 && !season.abandoned(),
+                finalValue.compareTo(inflationFinal) > 0,
+                finalValue.compareTo(baselineFinal) >= 0);
+        Integer deepLossTurnNo = null;
+        for (TurnFact turn : turns) {
+            if (turn.drawdown().compareTo(ReportRules.DEEP_LOSS) <= 0) {
+                deepLossTurnNo = turn.turnNo();
+                break;
+            }
+        }
+
         // 턴별 보유 최대 가치 → 최대 단일 비중과 포메이션 준수의 분모
         Map<Integer, BigDecimal> maxHolding = new HashMap<>();
         for (HoldingFact holding : src.holdings()) {
@@ -149,7 +164,29 @@ public final class SeasonReportCalculator {
                 MoneyMath.exactWon(orders.totalFee()), MoneyMath.exactWon(orders.teamFee()),
                 MoneyMath.exactWon(formationChangeFee), MoneyMath.exactWon(orders.platformNudgeFee()),
                 formationChanges, (int) formationChangeOrders, changesWithoutOrders,
-                recon.mismatchRows(), recon.turnBundles(), recon.manualBundles(), recon.outOfRangeRows());
+                recon.mismatchRows(), recon.turnBundles(), recon.manualBundles(), recon.outOfRangeRows(),
+                MoneyMath.exactRate(ReportRules.INFLATION_ANNUAL_RATE), MoneyMath.exactWon(inflationFinal),
+                sp500Final, winSteps, deepLossTurnNo, recoveryNeeded(maxDrawdown));
+    }
+
+    /** The S&P 500 display line at the report turn; {@code validate} has already required both proxy series. */
+    private static BigDecimal sp500Final(SeasonReportSources src) {
+        SeasonFacts season = src.season();
+        return MoneyMath.exactWon(Sp500Line.valueAt(season.initialCash(), season.feeRateKr(), season.feeRateUs(),
+                season.fxSpreadRate(), src.benchmarkPrices(), season.currentTurnNo()));
+    }
+
+    /** L / (1 - L) for the loss L = -maxDrawdown, divided once; null when the loss is total. */
+    private static BigDecimal recoveryNeeded(BigDecimal maxDrawdown) {
+        BigDecimal loss = maxDrawdown.negate();
+        if (loss.signum() == 0) {
+            return MoneyMath.exactRate(BigDecimal.ZERO);
+        }
+        BigDecimal rest = BigDecimal.ONE.subtract(loss);
+        if (rest.signum() <= 0) {
+            return null;
+        }
+        return MoneyMath.exactRate(MoneyMath.divide8(loss, rest));
     }
 
     // ------------------------------------------------------------------ 포메이션 준수

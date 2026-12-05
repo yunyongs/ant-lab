@@ -613,6 +613,9 @@ class SimulatorParityFixtureTest {
             assertThat(reportBody.get("reconTurnBundles").asInt())
                     .as("season %d: one reconciliation bundle per turn, abandoned seasons included", spec.index())
                     .isEqualTo(spec.pathLength());
+            // The simulator mirrors the 38-value report; the win steps and reference lines (INT-04) are display fields outside it.
+            reportBody.remove(java.util.List.of("inflationAnnualRate", "inflationFinalValue", "sp500FinalValue", "winSteps",
+                    "deepLossTurnNo", "recoveryNeeded"));
             j.set("report", reportBody);
 
             ENGINE.reset();

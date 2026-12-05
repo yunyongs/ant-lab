@@ -89,4 +89,33 @@ class MarketBenchmarkLineTest {
         assertThatThrownBy(() -> new MarketBenchmarkLine(query).wonValues(7L, 1, INITIAL, BigDecimal.ZERO,
                 BigDecimal.ZERO, BigDecimal.ZERO)).isSameAs(failure);
     }
+
+    @Test
+    void a_missing_kr_proxy_nulls_only_the_market_line_and_a_missing_spy_nulls_only_the_sp500_line() {
+        SeasonReportQuery query = mock(SeasonReportQuery.class);
+        when(query.benchmarkPrices(7L, 2)).thenReturn(Map.of(Phase0MarketBaseline.BENCH_US, prices(100_000, 105_000, 102_000)));
+        MarketBenchmarkLine.Lines noKr = new MarketBenchmarkLine(query).lines(7L, 2, INITIAL, BigDecimal.ZERO,
+                BigDecimal.ZERO, BigDecimal.ZERO);
+        assertThat(noKr.market()).isNull();
+        assertThat(noKr.sp500()).hasSize(3);
+
+        when(query.benchmarkPrices(7L, 2)).thenReturn(Map.of(Phase0MarketBaseline.BENCH_KR, prices(10_000, 11_000, 9_900)));
+        MarketBenchmarkLine.Lines noUs = new MarketBenchmarkLine(query).lines(7L, 2, INITIAL, BigDecimal.ZERO,
+                BigDecimal.ZERO, BigDecimal.ZERO);
+        assertThat(noUs.market()).isNull();
+        assertThat(noUs.sp500()).isNull();
+    }
+
+    @Test
+    void both_lines_come_from_one_price_read() {
+        SeasonReportQuery query = mock(SeasonReportQuery.class);
+        when(query.benchmarkPrices(7L, 2)).thenReturn(PRICES);
+
+        MarketBenchmarkLine.Lines lines = new MarketBenchmarkLine(query).lines(7L, 2, INITIAL, BigDecimal.ZERO,
+                BigDecimal.ZERO, BigDecimal.ZERO);
+
+        assertThat(lines.market()).hasSize(3);
+        assertThat(lines.sp500()).hasSize(3);
+        verify(query).benchmarkPrices(7L, 2);
+    }
 }

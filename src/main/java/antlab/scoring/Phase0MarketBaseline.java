@@ -22,7 +22,7 @@ public final class Phase0MarketBaseline implements MarketBaselineSeries {
     static final AssetKey BENCH_US = new AssetKey(ReportRules.BENCH_US_MARKET, ReportRules.BENCH_US_TICKER);
 
     /** One leg of the benchmark: the proxy asset and its share of the initial cash. */
-    private record Leg(AssetKey key, BigDecimal weight) {
+    record Leg(AssetKey key, BigDecimal weight) {
     }
 
     private static final List<Leg> LEGS = List.of(
@@ -51,9 +51,15 @@ public final class Phase0MarketBaseline implements MarketBaselineSeries {
      */
     static BigDecimal valueAt(BigDecimal initialCash, BigDecimal feeRateKr, BigDecimal feeRateUs, BigDecimal fxSpreadRate,
             Map<AssetKey, List<BigDecimal>> benchmarkPrices, int turnNo) {
+        return valueAt(initialCash, feeRateKr, feeRateUs, fxSpreadRate, benchmarkPrices, turnNo, LEGS);
+    }
+
+    /** The same buy-and-hold rule over any set of legs, so a one-asset line shares the share-count and fee code. */
+    static BigDecimal valueAt(BigDecimal initialCash, BigDecimal feeRateKr, BigDecimal feeRateUs, BigDecimal fxSpreadRate,
+            Map<AssetKey, List<BigDecimal>> benchmarkPrices, int turnNo, List<Leg> legs) {
         BigDecimal cash = initialCash;
         BigDecimal held = BigDecimal.ZERO;
-        for (Leg leg : LEGS) {
+        for (Leg leg : legs) {
             AssetKey key = leg.key();
             List<BigDecimal> prices = benchmarkPrices.get(key);
             BigDecimal rate = MoneyMath.feeRate(key.market(), feeRateKr, feeRateUs, fxSpreadRate);
@@ -69,10 +75,15 @@ public final class Phase0MarketBaseline implements MarketBaselineSeries {
 
     /** Requires both proxy series to contain exactly the prices used by the report turn. */
     static void requirePrices(Map<AssetKey, List<BigDecimal>> benchmarkPrices, int turnNo) {
+        requirePrices(benchmarkPrices, turnNo, LEGS);
+    }
+
+    /** Requires the series of the given legs only. */
+    static void requirePrices(Map<AssetKey, List<BigDecimal>> benchmarkPrices, int turnNo, List<Leg> legs) {
         if (benchmarkPrices == null) {
             throw new IllegalStateException("기준선 대용 종목이 시즌 풀 또는 가격에 없다");
         }
-        for (AssetKey key : LEGS.stream().map(Leg::key).toList()) {
+        for (AssetKey key : legs.stream().map(Leg::key).toList()) {
             List<BigDecimal> prices = benchmarkPrices.get(key);
             if (prices == null || prices.size() != turnNo + 1 || prices.stream().anyMatch(price -> price == null)) {
                 throw new IllegalStateException("기준선 대용 종목이 시즌 풀 또는 가격에 없다");

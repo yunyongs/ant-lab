@@ -136,6 +136,22 @@ def test_the_reflection_prompt_has_persona_schema_and_the_review_only(persona):
     assert "Base rule" not in system.content + user.content
 
 
+def test_the_reflection_prompt_leaves_out_the_report_display_fields(persona):
+    plain = messages.reflection_messages(persona, view())
+    extended = view()
+    extended["report"].update(
+        {
+            "inflationAnnualRate": "0.02500000",
+            "inflationFinalValue": "102500005",
+            "sp500FinalValue": None,
+            "winSteps": {"survived": True, "beatInflation": True, "matchedMarket": False},
+            "deepLossTurnNo": None,
+            "recoveryNeeded": "0.10000000",
+        }
+    )
+    assert messages.reflection_messages(persona, extended) == plain
+
+
 def test_the_playbook_prompt_holds_the_base_rules_and_the_new_reflection(persona):
     system, user = messages.playbook_messages(persona, ["Old."], GOOD)
     assert '"title": "operating-note/1"' in system.content

@@ -150,14 +150,59 @@ class TurnSummaryApiTest {
     }
 
     @Test
-    void the_body_has_exactly_the_five_numbers_and_no_date_or_month_field() throws Exception {
+    void the_inflation_line_is_a_function_of_the_turn_and_the_sp500_line_starts_at_the_initial_capital() throws Exception {
+        long season = playedSeason(mvc, jdbc, 4);
+        JsonNode body = json(get(season));
+        JsonNode items = body.get("items");
+        BigDecimal initial = won(jdbc.queryForObject("SELECT initial_cash FROM season WHERE id = ?", BigDecimal.class, season));
+        assertThat(body.get("inflationAnnualRate").asString()).isEqualTo("0.02500000");
+        assertThat(items).hasSize(5);
+        for (int turn = 0; turn <= 4; turn++) {
+            BigDecimal expected = initial.multiply(new BigDecimal("1.00205984").pow(turn))
+                    .setScale(0, java.math.RoundingMode.HALF_UP);
+            assertThat(items.get(turn).get("inflationValue").asString()).isEqualTo(expected.toPlainString());
+            assertThat(items.get(turn).get("sp500Value").isNull()).isFalse();
+        }
+        assertThat(items.get(0).get("sp500Value").asString()).isEqualTo(initial.toPlainString());
+        assertThat(items.get(0).get("inflationValue").asString()).isEqualTo(initial.toPlainString());
+    }
+
+    @Test
+    void the_sp500_line_equals_the_report_value_at_the_last_turn() throws Exception {
+        long season = playedSeason(mvc, jdbc, 12);
+        JsonNode report = json(mvc.get().uri("/api/v1/seasons/" + season + "/report").exchange().getResponse());
+        JsonNode items = json(get(season)).get("items");
+
+        assertThat(items.get(items.size() - 1).get("sp500Value").asString()).isEqualTo(report.get("sp500FinalValue").asString());
+        assertThat(items.get(items.size() - 1).get("inflationValue").asString())
+                .isEqualTo(report.get("inflationFinalValue").asString());
+    }
+
+    @Test
+    void a_missing_spy_price_nulls_the_sp500_line_in_every_item_and_keeps_the_inflation_line() throws Exception {
+        long season = playedSeason(mvc, jdbc, 3);
+        jdbc.update("DELETE FROM turn_price WHERE season_id = ? AND turn_no = 2 AND asset_id = "
+                + "(SELECT id FROM asset WHERE market = 'US' AND ticker = 'SPY')", season);
+
+        MockHttpServletResponse response = get(season);
+        assertThat(response.getStatus()).isEqualTo(200);
+        json(response).get("items").forEach(o -> {
+            assertThat(o.get("sp500Value").isNull()).isTrue();
+            assertThat(o.get("inflationValue").isNull()).isFalse();
+        });
+    }
+
+    @Test
+    void the_body_has_exactly_the_seven_numbers_and_no_date_or_month_field() throws Exception {
         long season = playedSeason(mvc, jdbc, 2);
         JsonNode body = json(get(season));
-        assertThat(body.propertyNames()).containsExactly("items");
+        assertThat(body.propertyNames()).containsExactly("items", "inflationAnnualRate");
         body.get("items").forEach(o -> assertThat(o.propertyNames())
-                .containsExactly("turnNo", "totalValue", "drawdown", "periodReturn", "benchmarkValue"));
+                .containsExactly("turnNo", "totalValue", "drawdown", "periodReturn", "benchmarkValue", "inflationValue",
+                        "sp500Value"));
         assertThat(Arrays.stream(TurnSummaryDto.class.getRecordComponents()).map(RecordComponent::getName))
-                .containsExactly("turnNo", "totalValue", "drawdown", "periodReturn", "benchmarkValue")
+                .containsExactly("turnNo", "totalValue", "drawdown", "periodReturn", "benchmarkValue", "inflationValue",
+                        "sp500Value")
                 .noneMatch(n -> n.toLowerCase().contains("date") || n.toLowerCase().contains("month")
                         || n.toLowerCase().contains("block") || n.toLowerCase().contains("seed"));
     }

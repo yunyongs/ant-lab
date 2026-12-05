@@ -38,6 +38,12 @@ public final class ReportRules {
     public static final BigDecimal BENCH_KR_WEIGHT = new BigDecimal("0.5");
     public static final BigDecimal BENCH_US_WEIGHT = new BigDecimal("0.5");
 
+    /** Inflation line {@code inf-v1}: 1.025^(1/12) rounded to 8 places, a flat assumed rate and not a CPI series. */
+    public static final BigDecimal INFLATION_MONTHLY_FACTOR = new BigDecimal("1.00205984");
+    public static final BigDecimal INFLATION_ANNUAL_RATE = new BigDecimal("0.02500000");
+    /** A season counts as a deep loss from the first turn whose drawdown is at or below this value. */
+    public static final BigDecimal DEEP_LOSS = new BigDecimal("-0.50");
+
     /** 독려 반응으로 치는 주문 출처(26 {@code nudge_sources}) */
     public static final Set<String> NUDGE_SOURCES = Set.of("RANKING", "FEED", "ALERT");
     /** 플랫폼 수익 중 독려 몫으로 치는 주문 출처(26 {@code platform_sources}, 소유자 결정 P0-20 Q2) */

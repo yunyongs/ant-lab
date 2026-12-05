@@ -1224,8 +1224,13 @@ export interface components {
         /** @description Value line of a season, turns 0 up to the current turn, ascending. Never a future turn / 시즌의 가치 곡선, 0턴부터 현재 턴까지 오름차순. 미래 턴은 없다 */
         TurnSummaryListDto: {
             items: components["schemas"]["TurnSummaryDto"][];
+            /**
+             * Format: decimal
+             * @description Assumed annual inflation rate behind inflationValue, 8 decimal places (0.02500000 = 2.5 %) / inflationValue 의 가정 연 물가 상승률, 소수 8자리(0.02500000 = 2.5%)
+             */
+            inflationAnnualRate: string;
         };
-        /** @description One turn of the value line, turn number, total valuation, cumulative drawdown, period return and market benchmark value. No date or month block / 가치 곡선의 한 턴, 턴 번호, 총 평가액, 누적 낙폭, 기간 수익률, 시장 기준선 평가액. 날짜·월 블록 없음 */
+        /** @description One turn of the value line, turn number, total valuation, cumulative drawdown, period return, market benchmark value, inflation line and S&P 500 line. No date or month block / 가치 곡선의 한 턴, 턴 번호, 총 평가액, 누적 낙폭, 기간 수익률, 시장 기준선 평가액, 물가 가정선, S&P 500 선. 날짜·월 블록 없음 */
         TurnSummaryDto: {
             /**
              * Format: int32
@@ -1252,6 +1257,16 @@ export interface components {
              * @description Market benchmark valuation at this turn (the market index proxies bought at turn 0 and held, same initial capital and fees), whole KRW; initial capital at turn 0. Equals benchmark.value of the turn contribution. Null on every item when the benchmark cannot be computed for the season / 이 턴의 시장 기준선 평가액(시장 지수 대용 종목을 0턴에 사서 보유, 같은 초기 자금과 수수료), 원 단위 정수. 0턴은 초기 자금. 턴 기여의 benchmark.value 와 같다. 시즌의 기준선을 계산할 수 없으면 모든 항목에서 null
              */
             benchmarkValue: string | null;
+            /**
+             * Format: decimal
+             * @description Inflation reference line at this turn: initial capital grown by a flat assumed rate (rule inf-v1, not a CPI series), whole KRW; initial capital at turn 0. A function of the turn number only / 이 턴의 물가 가정선: 초기 자금을 고정 가정 비율로 키운 값(규칙 inf-v1, 실제 물가 지수 아님), 원 단위 정수. 0턴은 초기 자금. 턴 번호만의 함수
+             */
+            inflationValue: string;
+            /**
+             * Format: decimal
+             * @description S&P 500 display line at this turn (the US index proxy bought at turn 0 with the whole initial capital and held, in won, same fees), whole KRW; initial capital at turn 0. A display line, not a score term. Null on every item when it cannot be computed / 이 턴의 S&P 500 표시선(미국 지수 대용 종목을 0턴에 초기 자금 전부로 사서 보유, 원화, 같은 수수료), 원 단위 정수. 0턴은 초기 자금. 표시선일 뿐 점수 항목이 아니다. 계산할 수 없으면 모든 항목에서 null
+             */
+            sp500Value: string | null;
         };
         /** @description Prices of the whole pool for one turn (ascending asset number) / 한 턴의 풀 전체 가격(종목 번호 오름차순) */
         TurnPricesDto: {
@@ -2239,6 +2254,42 @@ export interface components {
              * @description Number of reconciliation rows for turns beyond the path length / 경로 길이를 넘는 턴의 대사 행 수
              */
             reconOutOfRangeRows: number;
+            /**
+             * Format: decimal
+             * @description Assumed annual inflation rate of the inflation line (rule inf-v1), 8 decimal places / 물가 가정선의 가정 연 물가 상승률(규칙 inf-v1), 소수 8자리
+             */
+            inflationAnnualRate: string;
+            /**
+             * Format: decimal
+             * @description Value of the inflation line at the reported turn, whole KRW / 보고 턴에서 물가 가정선의 값, 원 단위 정수
+             */
+            inflationFinalValue: string;
+            /**
+             * Format: decimal
+             * @description Value of the S&P 500 display line at the reported turn, whole KRW. A display line, not a step and not a score term. null when it cannot be computed / 보고 턴에서 S&P 500 표시선의 값, 원 단위 정수. 표시선이며 단계도 점수 항목도 아니다. 계산할 수 없으면 null
+             */
+            sp500FinalValue: string | null;
+            /** @description The three steps of winning, shown apart from the score / 점수와 따로 보여 주는 승리의 세 단계 */
+            winSteps: components["schemas"]["WinStepsDto"];
+            /**
+             * Format: int32
+             * @description First turn whose drawdown reached −50 % or worse; null when it never did / 낙폭이 −50% 이하가 된 첫 턴. 한 번도 아니면 null
+             */
+            deepLossTurnNo: number | null;
+            /**
+             * Format: decimal
+             * @description Return needed to get back from the maximum drawdown to the previous peak = L ÷ (1 − L) with L = −maxDrawdown, 8 decimal places; 0 when there was no drawdown; null when the drawdown was −100 % / 최대 낙폭에서 이전 고점까지 돌아오는 데 필요한 수익률 = L ÷ (1 − L), L = −최대 낙폭, 소수 8자리. 낙폭이 없으면 0, −100%이면 null
+             */
+            recoveryNeeded: string | null;
+        };
+        /** @description The three steps of winning / 승리의 세 단계 */
+        WinStepsDto: {
+            /** @description Stayed alive: no turn went past the declared maximum drawdown and the season was not abandoned / 생존: 선언한 최대 낙폭을 넘은 턴이 없고 시즌을 포기하지 않았다 */
+            survived: boolean;
+            /** @description Ended above the inflation line (strictly) / 물가 가정선보다 위에서 끝났다(같으면 아님) */
+            beatInflation: boolean;
+            /** @description Ended at or above the market baseline / 시장 기준선 이상에서 끝났다 */
+            matchedMarket: boolean;
         };
         /** @description Season analysis: baselines, three-way split, trading discipline, noise reaction, platform revenue by order source / 시즌 분석: 기준선·3분해·매매 규율·소음 반응·출발점별 플랫폼 수익 */
         SeasonAnalysisDto: {

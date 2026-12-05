@@ -22,6 +22,18 @@ NOTE_PROMPT_ID = "on1-p1"
 REFLECTION_TEMPLATE = PROMPTS_DIR / "reflection-1.md"
 NOTE_TEMPLATE = PROMPTS_DIR / "operating-note-1.md"
 MAX_VIOLATIONS = 20
+# Report fields added for the web screens (win steps and reference lines). The reflection prompt rf1-p1 was written
+# without them, so they are left out to keep its text stable.
+REPORT_DISPLAY_KEYS = frozenset(
+    {
+        "inflationAnnualRate",
+        "inflationFinalValue",
+        "sp500FinalValue",
+        "winSteps",
+        "deepLossTurnNo",
+        "recoveryNeeded",
+    }
+)
 _POINTER = re.compile(r"(?:/[A-Za-z0-9_]{1,40}){0,8}(?:#s[1-9][0-9]{0,3})?|/")
 _RULE = re.compile(r"[A-Za-z_]{1,40}")
 
@@ -42,6 +54,7 @@ def reflection_messages(persona: Persona, view: Mapping[str, Any]) -> tuple[Mess
     """The review of the season as the user message. The base note is left out: the reflection
     must not depend on it, so a changed base never makes the reflection stale."""
     review = {k: view[k] for k in ("pathLength", "report", "score", "turns")}
+    review["report"] = {k: v for k, v in review["report"].items() if k not in REPORT_DISPLAY_KEYS}
     messages = (
         Message("system", fill_template(REFLECTION_TEMPLATE, persona, REFLECTION_SCHEMA_PATH)),
         Message("user", canonical_json(review)),

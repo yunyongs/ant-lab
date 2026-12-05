@@ -6,6 +6,7 @@ import antlab.agent.decision.DecisionResultDto;
 import antlab.common.exposure.ExposedFrom;
 import antlab.leaderboard.ManagerLeaderboardDto;
 import antlab.scoring.SeasonAnalysisDto;
+import antlab.scoring.SeasonReportDto;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.RecordComponent;
 import java.lang.reflect.Type;
@@ -89,6 +90,9 @@ public final class ExposureRules {
             Map.entry(SeasonAnalysisDto.BaselineDto.class, Set.of("key")),
             Map.entry(SeasonAnalysisDto.LegDto.class, Set.of("slot", "sharePercent")),
             Map.entry(SeasonAnalysisDto.AttentionFollowingDto.class, Set.of("windowTurns")),
+            // the assumed inflation rate is a rule constant (inf-v1), not a column
+            Map.entry(antlab.season.TurnSummaryListDto.class, Set.of("inflationAnnualRate")),
+            Map.entry(SeasonReportDto.class, Set.of("inflationAnnualRate")),
             Map.entry(antlab.season.AbandonResultDto.class, Set.of("advancedTurns")),
             Map.entry(antlab.season.LineupChangeDto.class, Set.of("changed")),
             Map.entry(antlab.agent.memory.ReflectionViewDto.Turn.class, Set.of("label")),

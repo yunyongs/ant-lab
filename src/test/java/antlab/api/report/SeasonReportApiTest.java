@@ -32,14 +32,14 @@ class SeasonReportApiTest {
     JdbcTemplate jdbc;
 
     @Test
-    void 끝난_시즌은_200과_서른여덟_키를_레코드_순서대로_준다() throws Exception {
+    void 끝난_시즌은_200과_성적표_키를_레코드_순서대로_준다() throws Exception {
         long season = ReportApiSupport.finishedSeason(mvc, jdbc);
         MockHttpServletResponse r = ReportApiSupport.getReport(mvc, season);
         assertThat(r.getStatus()).isEqualTo(200);
         assertThat(r.getContentType()).startsWith("application/json");
         JsonNode o = json(r);
         List<String> expected = Arrays.stream(SeasonReportDto.class.getRecordComponents()).map(RecordComponent::getName).toList();
-        assertThat(expected).hasSize(38);
+        assertThat(expected).hasSize(44);
         List<String> actual = new ArrayList<>();
         o.propertyNames().forEach(actual::add);
         assertThat(actual).as("키와 순서").containsExactlyElementsOf(expected);
@@ -84,5 +84,32 @@ class SeasonReportApiTest {
         Set<String> forbidden = Set.of("seasonId", "id", "monthBlockId", "month", "date", "baseDate", "seed", "engineVersion",
                 "dataSnapshotDate", "changeId", "players", "turns");
         o.propertyNames().forEach(k -> assertThat(forbidden).doesNotContain(k));
+    }
+
+    @Test
+    void the_report_carries_the_win_steps_the_reference_lines_and_the_recovery_return() throws Exception {
+        long season = ReportApiSupport.finishedSeason(mvc, jdbc);
+        JsonNode o = json(ReportApiSupport.getReport(mvc, season));
+
+        assertThat(o.get("inflationAnnualRate").asString()).isEqualTo("0.02500000");
+        assertThat(o.get("inflationFinalValue").asString()).matches(ReportApiSupport.MONEY_FORMAT);
+        assertThat(o.get("sp500FinalValue").asString()).matches(ReportApiSupport.MONEY_FORMAT);
+        JsonNode steps = o.get("winSteps");
+        assertThat(steps.propertyNames()).containsExactly("survived", "beatInflation", "matchedMarket");
+        steps.forEach(v -> assertThat(v.isBoolean()).isTrue());
+        // the steps are the same comparisons as the report's own numbers
+        java.math.BigDecimal finalValue = new java.math.BigDecimal(o.get("finalValue").asString());
+        assertThat(steps.get("beatInflation").asBoolean())
+                .isEqualTo(finalValue.compareTo(new java.math.BigDecimal(o.get("inflationFinalValue").asString())) > 0);
+        assertThat(steps.get("matchedMarket").asBoolean())
+                .isEqualTo(finalValue.compareTo(new java.math.BigDecimal(o.get("baselineFinalValue").asString())) >= 0);
+        assertThat(steps.get("survived").asBoolean()).isEqualTo(o.get("riskBreachTurns").asInt() == 0);
+        // deep loss and recovery follow the maximum drawdown
+        java.math.BigDecimal maxDrawdown = new java.math.BigDecimal(o.get("maxDrawdown").asString());
+        assertThat(o.get("deepLossTurnNo").isNull())
+                .isEqualTo(maxDrawdown.compareTo(new java.math.BigDecimal("-0.50")) > 0);
+        java.math.BigDecimal loss = maxDrawdown.negate();
+        assertThat(o.get("recoveryNeeded").asString()).isEqualTo(
+                loss.divide(java.math.BigDecimal.ONE.subtract(loss), 8, java.math.RoundingMode.HALF_UP).toPlainString());
     }
 }
