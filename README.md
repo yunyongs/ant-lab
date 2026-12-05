@@ -87,6 +87,7 @@ cd web && npm run verify             # lint, types, tests, build
 | Agent knowledge accumulation (season reflections, operating notes, leak filter, memory version comparison) | Done |
 | Manager score and leaderboard (random-bot percentile parts, detection tables, score tables and parts job, read API, leaderboard screen) | Done (weights provisional until the M3 backtest) |
 | Blind training season (role labels instead of names, revealed in the review; kept out of rating and leaderboard) | Done (2026-12-04) |
+| Game philosophy on screen (position meaning, three-step win badge with inflation and S&P 500 lines, deep-loss marker, quote cards, balance indicator; no score change) | In progress |
 | Data collection (KIS prices), full history load, scoring and ratings | In progress / planned |
 | Desktop and mobile apps, real-money operation | Planned |
 
