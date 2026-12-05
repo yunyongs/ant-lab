@@ -112,4 +112,20 @@ class SeasonReportApiTest {
         assertThat(o.get("recoveryNeeded").asString()).isEqualTo(
                 loss.divide(java.math.BigDecimal.ONE.subtract(loss), 8, java.math.RoundingMode.HALF_UP).toPlainString());
     }
+
+    @Test
+    void an_abandoned_season_without_a_breach_is_not_survived() throws Exception {
+        long season = ReportApiSupport.season(mvc, jdbc, 3);
+        jdbc.update("UPDATE season SET risk_limit = -0.40000000 WHERE id = ?", season);
+        MockHttpServletResponse r = mvc.post().uri("/api/v1/seasons/" + season + "/abandon")
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON).content("{\"expectedTurnNo\": 3}")
+                .exchange().getResponse();
+        assertThat(r.getStatus()).isEqualTo(200);
+        assertThat(jdbc.queryForObject("SELECT abandoned_turn_no FROM season WHERE id = ?", Integer.class, season)).isEqualTo(3);
+
+        JsonNode o = json(ReportApiSupport.getReport(mvc, season));
+
+        assertThat(o.get("riskBreachTurns").asInt()).isZero();
+        assertThat(o.get("winSteps").get("survived").asBoolean()).isFalse();
+    }
 }

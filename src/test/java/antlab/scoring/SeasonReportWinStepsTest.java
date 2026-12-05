@@ -93,4 +93,23 @@ class SeasonReportWinStepsTest {
                 .isEqualTo("0.51998784");
         assertThat(report(30_900_002L, "-1.00000000", "0.00000000", "0.00000000", false).recoveryNeeded()).isNull();
     }
+
+    @Test
+    void a_drawdown_exactly_at_the_limit_survives_and_one_unit_beyond_does_not() {
+        SeasonReportSources base = threeTurns();
+        List<TurnFact> turns = List.of(turn(1, 30_300_000, "0.00000000", 6_060_000, 9_090_000, 9_090_000, 6_060_000),
+                turn(2, 29_700_000, "-0.10000000", 5_000_000, 9_000_000, 9_700_000, 6_000_000),
+                turn(3, 30_900_002, "0.00000000", 7_000_000, 8_000_000, 7_900_002, 8_000_000));
+        SeasonReportSources withTurns = SeasonReportFixtures.withTurns(base, turns);
+
+        SeasonReportDto atLimit = SeasonReportCalculator.calculate(
+                SeasonReportFixtures.withSeason(withTurns, season(withTurns, "-0.10000000", false)));
+        SeasonReportDto beyond = SeasonReportCalculator.calculate(
+                SeasonReportFixtures.withSeason(withTurns, season(withTurns, "-0.09999999", false)));
+
+        assertThat(atLimit.riskBreachTurns()).isZero();
+        assertThat(atLimit.winSteps().survived()).isTrue();
+        assertThat(beyond.riskBreachTurns()).isEqualTo(1);
+        assertThat(beyond.winSteps().survived()).isFalse();
+    }
 }

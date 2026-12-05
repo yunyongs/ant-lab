@@ -42,15 +42,15 @@
     "reconManualBundles": 0,
     "reconOutOfRangeRows": 0,
     "inflationAnnualRate": "0.02500000",
-    "inflationFinalValue": "30185768",
-    "sp500FinalValue": "30500000",
+    "inflationFinalValue": "100619226",
+    "sp500FinalValue": "103500000",
     "winSteps": {
       "survived": true,
       "beatInflation": true,
-      "matchedMarket": false
+      "matchedMarket": true
     },
     "deepLossTurnNo": null,
-    "recoveryNeeded": "0.01980198"
+    "recoveryNeeded": "0.00000000"
   },
   "score": {
     "scoreVersion": "s1",
