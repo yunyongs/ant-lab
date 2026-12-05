@@ -2,7 +2,7 @@ import { useIsMutating } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import type { Position } from '../seasons/labels.ts';
 import { OrderSheet } from '../team/OrderSheet.tsx';
-import type { Holding } from '../team/queries.ts';
+import type { Holding, PoolAsset } from '../team/queries.ts';
 import { advanceKey } from '../turn/queries.ts';
 import { HoldingCard, UNKNOWN_ASSET_NAME } from './HoldingCard.tsx';
 import { PositionSheet } from './PositionSheet.tsx';
@@ -19,6 +19,7 @@ export function HoldingList({
   holdings,
   names,
   systemPositions,
+  poolAssets,
   canChangePosition,
   prices,
   pricesFailed,
@@ -30,6 +31,7 @@ export function HoldingList({
   holdings: Holding[];
   names: Map<number, string>;
   systemPositions: Map<number, Position>;
+  poolAssets?: Map<number, PoolAsset>;
   canChangePosition: boolean;
   prices: Map<number, string> | undefined;
   pricesFailed: boolean;
@@ -68,6 +70,7 @@ export function HoldingList({
               key={holding.assetId}
               holding={holding}
               name={nameOf(holding.assetId)}
+              poolAsset={poolAssets?.get(holding.assetId)}
               open={holding.assetId === openAssetId}
               onToggle={() => {
                 setOpenId(
@@ -94,6 +97,7 @@ export function HoldingList({
           holding={holdings.find((h) => h.assetId === selected.assetId)}
           name={nameOf(selected.assetId)}
           systemPosition={systemPositions.get(selected.assetId)}
+          poolAsset={poolAssets?.get(selected.assetId)}
           seasonId={seasonId}
           turnNo={turnNo}
           onClose={() => {
@@ -117,6 +121,7 @@ export function HoldingList({
           key={`${selected.side}-${String(selected.assetId)}`}
           side={selected.side}
           asset={{
+            ...poolAssets?.get(selected.assetId),
             assetId: selected.assetId,
             name: nameOf(selected.assetId),
           }}
