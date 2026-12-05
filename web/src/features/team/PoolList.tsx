@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router';
 import { advanceKey } from '../turn/queries.ts';
 import { OrderSheet } from './OrderSheet.tsx';
 import { PoolRow } from './PoolRow.tsx';
-import { BLIND_POOL_HEADER, POSITION_NOTE } from './poolMessages.ts';
+import { BLIND_POOL_HEADER } from './poolMessages.ts';
 import controlStyles from './PoolControls.module.css';
 import { PoolControls } from './PoolControls.tsx';
 import {
@@ -74,7 +74,6 @@ export function PoolList({
   return (
     <section aria-label="종목 풀" className={styles.section}>
       <h3 className={styles.sectionTitle}>종목 풀</h3>
-      <p className={styles.muted}>{POSITION_NOTE}</p>
       {blind && <p className={styles.muted}>{BLIND_POOL_HEADER}</p>}
       <PoolControls
         filters={filters}
@@ -83,6 +82,7 @@ export function PoolList({
         onReset={reset}
         showReset={shown.length > 0}
         searchRef={searchRef}
+        blind={blind}
       />
       <p className={controlStyles.count} role="status">
         {isFiltered(filters)

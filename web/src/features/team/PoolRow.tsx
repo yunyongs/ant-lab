@@ -2,9 +2,11 @@ import { useId, useState } from 'react';
 import { formatDecimal } from '../format/decimal.ts';
 import { formatWon } from '../format/money.ts';
 import { ratioToPercent } from '../format/ratio.ts';
+import { Participation } from '../position/Participation.tsx';
+import { POSITION_SHORT_TEXT } from '../position/positionTexts.ts';
 import { positionLabel } from '../seasons/labels.ts';
 import styles from './PoolRow.module.css';
-import { MASKED_DETAIL_TEXT, POSITION_NOTE } from './poolMessages.ts';
+import { MASKED_DETAIL_TEXT } from './poolMessages.ts';
 import type { Holding, PoolAsset } from './queries.ts';
 
 export function PoolRow({
@@ -63,6 +65,13 @@ export function PoolRow({
           {open ? '▴' : '▾'}
         </button>
       </div>
+      <div className={styles.participation}>
+        <Participation
+          up={asset.upParticipation}
+          down={asset.downParticipation}
+          masked={asset.masked}
+        />
+      </div>
       {holding && (
         <p className={styles.held}>
           {`보유 ${String(holding.quantity)}주 · ${positionLabel[holding.declaredPosition]} 선언`}
@@ -104,7 +113,7 @@ export function PoolRow({
         </dl>
         <p className={styles.hint}>
           참여율은 시장 대비 배수, 변동성·최대 낙폭은 월 기준 비율입니다.
-          {` ${POSITION_NOTE}`}
+          {` ${POSITION_SHORT_TEXT}`}
         </p>
       </div>
     </li>

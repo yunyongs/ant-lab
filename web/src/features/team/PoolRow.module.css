@@ -170,3 +170,7 @@
 .stats .fullName {
   grid-column: 1 / -1;
 }
+
+.participation {
+  padding: 0 var(--space-4) var(--space-1);
+}

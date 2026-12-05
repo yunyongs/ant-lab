@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import styles from './PoolControls.module.css';
+import { PositionNote } from '../position/PositionNote.tsx';
 import { positionLabel } from '../seasons/labels.ts';
 import rowStyles from './PoolRow.module.css';
 import {
@@ -32,6 +33,7 @@ export function PoolControls({
   onReset,
   showReset,
   searchRef,
+  blind,
 }: {
   filters: PoolFilters;
   groups: GroupOption[];
@@ -39,6 +41,7 @@ export function PoolControls({
   onReset: () => void;
   showReset: boolean;
   searchRef: RefObject<HTMLInputElement | null>;
+  blind: boolean;
 }) {
   const id = useId();
   const [moreOpen, setMoreOpen] = useState(() => hasMoreFilters(filters));
@@ -122,6 +125,9 @@ export function PoolControls({
             {`${positionLabel[subPosition]} ✕`}
           </button>
         )}
+      </div>
+      <div className={styles.wide}>
+        <PositionNote variant={blind ? 'blind' : 'full'} />
       </div>
       <button
         type="button"
