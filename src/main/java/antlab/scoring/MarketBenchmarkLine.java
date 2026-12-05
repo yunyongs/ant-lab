@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.IntFunction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -23,38 +24,56 @@ public final class MarketBenchmarkLine {
         this.reportQuery = reportQuery;
     }
 
+    /** The two stored-price lines; each is null when it cannot be computed, independently of the other. */
+    public record Lines(List<BigDecimal> market, List<BigDecimal> sp500) {
+    }
+
     /** Returns whole-won values for turns 0..current, or empty when the benchmark cannot be computed. */
     public Optional<List<BigDecimal>> wonValues(long seasonId, int currentTurnNo, BigDecimal initialCash,
             BigDecimal feeRateKr, BigDecimal feeRateUs, BigDecimal fxSpreadRate) {
+        return Optional.ofNullable(lines(seasonId, currentTurnNo, initialCash, feeRateKr, feeRateUs, fxSpreadRate).market());
+    }
+
+    /** Market baseline and S&P 500 line from one bounded price read (none at turn 0). */
+    public Lines lines(long seasonId, int currentTurnNo, BigDecimal initialCash,
+            BigDecimal feeRateKr, BigDecimal feeRateUs, BigDecimal fxSpreadRate) {
         if (currentTurnNo == 0) {
             try {
-                return Optional.of(List.of(MoneyMath.exactWon(initialCash)));
+                List<BigDecimal> start = List.of(MoneyMath.exactWon(initialCash));
+                return new Lines(start, start);
             } catch (IllegalArgumentException failure) {
                 logUnavailable(seasonId, "whole-won check");
-                return Optional.empty();
+                return new Lines(null, null);
             }
         }
 
         Map<AssetKey, List<BigDecimal>> prices = reportQuery.benchmarkPrices(seasonId, currentTurnNo);
+        List<BigDecimal> market = null;
         try {
             Phase0MarketBaseline.requirePrices(prices, currentTurnNo);
-        } catch (IllegalStateException failure) {
-            logUnavailable(seasonId, "price check");
-            return Optional.empty();
+            market = values(initialCash, currentTurnNo, turnNo -> Phase0MarketBaseline.valueAt(initialCash, feeRateKr,
+                    feeRateUs, fxSpreadRate, prices, turnNo));
+        } catch (IllegalStateException | IllegalArgumentException failure) {
+            logUnavailable(seasonId, "market line");
         }
-
+        List<BigDecimal> sp500 = null;
         try {
-            List<BigDecimal> rawValues = new ArrayList<>(currentTurnNo + 1);
-            rawValues.add(initialCash);
-            for (int turnNo = 1; turnNo <= currentTurnNo; turnNo++) {
-                rawValues.add(Phase0MarketBaseline.valueAt(initialCash, feeRateKr, feeRateUs,
-                        fxSpreadRate, prices, turnNo));
-            }
-            return Optional.of(rawValues.stream().map(MoneyMath::exactWon).toList());
-        } catch (IllegalArgumentException failure) {
-            logUnavailable(seasonId, "valuation");
-            return Optional.empty();
+            Sp500Line.requirePrices(prices, currentTurnNo);
+            sp500 = values(initialCash, currentTurnNo, turnNo -> Sp500Line.valueAt(initialCash, feeRateKr, feeRateUs,
+                    fxSpreadRate, prices, turnNo));
+        } catch (IllegalStateException | IllegalArgumentException failure) {
+            logUnavailable(seasonId, "S&P 500 line");
         }
+        return new Lines(market, sp500);
+    }
+
+    private static List<BigDecimal> values(BigDecimal initialCash, int currentTurnNo, IntFunction<BigDecimal> valueAt) {
+        List<BigDecimal> rawValues = new ArrayList<>(currentTurnNo + 1);
+        rawValues.add(initialCash);
+        for (int turnNo = 1; turnNo <= currentTurnNo; turnNo++) {
+            rawValues.add(valueAt.apply(turnNo));
+        }
+        return rawValues.stream().map(MoneyMath::exactWon).toList();
     }
 
     private static void logUnavailable(long seasonId, String check) {

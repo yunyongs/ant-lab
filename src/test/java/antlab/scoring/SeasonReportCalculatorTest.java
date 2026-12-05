@@ -43,8 +43,8 @@ class SeasonReportCalculatorTest {
     }
 
     @Test
-    void 응답은_서른여덟_칸이다() {
-        assertThat(SeasonReportDto.class.getRecordComponents()).hasSize(38);
+    void 응답은_서른여덟_칸에_표시_여섯_칸을_더한_마흔네_칸이다() {
+        assertThat(SeasonReportDto.class.getRecordComponents()).hasSize(44);
     }
 
     @Test

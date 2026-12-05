@@ -221,5 +221,52 @@ public record SeasonReportDto(
         @ExposedFrom({"reconciliation_log.turn_no", "season.path_length"})
         @Schema(requiredMode = RequiredMode.REQUIRED, description = "Number of reconciliation rows for turns beyond the "
                 + "path length / 경로 길이를 넘는 턴의 대사 행 수")
-        Integer reconOutOfRangeRows) {
+        Integer reconOutOfRangeRows,
+        @ExposedFrom({})
+        @Schema(requiredMode = RequiredMode.REQUIRED, description = "Assumed annual inflation rate of the inflation "
+                + "line (rule inf-v1), 8 decimal places / 물가 가정선의 가정 연 물가 상승률(규칙 inf-v1), 소수 8자리")
+        BigDecimal inflationAnnualRate,
+        @ExposedFrom({"season.initial_cash", "turn.turn_no"})
+        @Schema(requiredMode = RequiredMode.REQUIRED, description = "Value of the inflation line at the reported "
+                + "turn, whole KRW / 보고 턴에서 물가 가정선의 값, 원 단위 정수")
+        BigDecimal inflationFinalValue,
+        @ExposedFrom({"turn_price.price", "season.initial_cash", "season.fee_rate_us", "season.fx_spread_rate"})
+        @Schema(requiredMode = RequiredMode.REQUIRED, nullable = true,
+                description = "Value of the S&P 500 display line at the reported turn, whole KRW. A display line, "
+                        + "not a step and not a score term. null when it cannot be computed / 보고 턴에서 S&P 500 표시선의 값, "
+                        + "원 단위 정수. 표시선이며 단계도 점수 항목도 아니다. 계산할 수 없으면 null")
+        BigDecimal sp500FinalValue,
+        @Schema(requiredMode = RequiredMode.REQUIRED, description = "The three steps of winning, shown apart from "
+                + "the score / 점수와 따로 보여 주는 승리의 세 단계")
+        WinStepsDto winSteps,
+        @ExposedFrom({"turn.drawdown", "turn.turn_no"})
+        @Schema(requiredMode = RequiredMode.REQUIRED, nullable = true,
+                description = "First turn whose drawdown reached −50 % or worse; null when it never did / 낙폭이 "
+                        + "−50% 이하가 된 첫 턴. 한 번도 아니면 null")
+        Integer deepLossTurnNo,
+        @ExposedFrom("turn.drawdown")
+        @Schema(requiredMode = RequiredMode.REQUIRED, nullable = true,
+                description = "Return needed to get back from the maximum drawdown to the previous peak = L ÷ (1 − L) "
+                        + "with L = −maxDrawdown, 8 decimal places; 0 when there was no drawdown; null when the "
+                        + "drawdown was −100 % / 최대 낙폭에서 이전 고점까지 돌아오는 데 필요한 수익률 = L ÷ (1 − L), "
+                        + "L = −최대 낙폭, 소수 8자리. 낙폭이 없으면 0, −100%이면 null")
+        BigDecimal recoveryNeeded) {
+
+    /** The three steps of winning (PLAN §1.3): stay alive, beat inflation, match the market baseline. */
+    @Schema(description = "The three steps of winning / 승리의 세 단계")
+    public record WinStepsDto(
+            @ExposedFrom({"turn.drawdown", "season.risk_limit", "season.abandoned_turn_no"})
+            @Schema(requiredMode = RequiredMode.REQUIRED, description = "Stayed alive: no turn went past the declared "
+                    + "maximum drawdown and the season was not abandoned / 생존: 선언한 최대 낙폭을 넘은 턴이 없고 시즌을 포기하지 않았다")
+            Boolean survived,
+            @ExposedFrom({"turn.total_value", "season.initial_cash"})
+            @Schema(requiredMode = RequiredMode.REQUIRED, description = "Ended above the inflation line (strictly) / "
+                    + "물가 가정선보다 위에서 끝났다(같으면 아님)")
+            Boolean beatInflation,
+            @ExposedFrom({"turn.total_value", "turn_price.price", "season.initial_cash", "season.fee_rate_kr",
+                    "season.fee_rate_us", "season.fx_spread_rate"})
+            @Schema(requiredMode = RequiredMode.REQUIRED, description = "Ended at or above the market baseline / "
+                    + "시장 기준선 이상에서 끝났다")
+            Boolean matchedMarket) {
+    }
 }

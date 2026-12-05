@@ -194,6 +194,19 @@ public final class MoneyMath {
         return storedMoney(result, "총 평가액");
     }
 
+    /** An amount rounded once to whole won, half up (the one rounding of a computed line value). */
+    public static BigDecimal roundWon(BigDecimal value) {
+        require(value, "금액");
+        return value.setScale(0, RoundingMode.HALF_UP);
+    }
+
+    /** Exact quotient of two decimals rounded once to 8 places, half up. The caller rules out a zero divisor. */
+    public static BigDecimal divide8(BigDecimal numerator, BigDecimal denominator) {
+        require(numerator, "분자");
+        require(denominator, "분모");
+        return numerator.divide(denominator, 8, RoundingMode.HALF_UP);
+    }
+
     /**
      * 응답용 원 단위 금액 — scale 0 으로 정확히 바꾼다. DB 에서 읽은 값(scale 4)과 방금 만든 값(요청 scale)의
      * 문자열을 같게 만드는 용도이며, 소수 자리에 0이 아닌 값이 있으면 반올림하지 않고 예외다.

@@ -46,6 +46,12 @@ export function reportFixture(
     reconTurnBundles: 11,
     reconManualBundles: 7,
     reconOutOfRangeRows: 8,
+    inflationAnnualRate: '0.02500000',
+    inflationFinalValue: '102500005',
+    sp500FinalValue: '115000000',
+    winSteps: { survived: false, beatInflation: true, matchedMarket: true },
+    deepLossTurnNo: null,
+    recoveryNeeded: '0.09601052',
     ...overrides,
   };
 }

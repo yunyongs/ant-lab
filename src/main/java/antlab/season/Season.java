@@ -209,6 +209,11 @@ public class Season extends AuditedEntity {
         return pauseExpired(now) ? SeasonStatus.ABANDONING : status;
     }
 
+    /** Whether the season was abandoned (an abandon turn is stored). */
+    public boolean isAbandoned() {
+        return abandonedTurnNo != null;
+    }
+
     /** The abandon turn a read shows: the paused turn for an overdue pause, as the conversion would store it. */
     public Integer effectiveAbandonedTurnNo(Instant now) {
         return pauseExpired(now) ? Integer.valueOf(currentTurnNo) : abandonedTurnNo;

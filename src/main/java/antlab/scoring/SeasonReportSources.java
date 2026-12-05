@@ -38,10 +38,18 @@ public record SeasonReportSources(
     public record AssetKey(String market, String ticker) {
     }
 
-    /** 시즌 사실. {@code currentTurnNo} 가 보고 턴 T 다. 요율은 소수 8자리. */
+    /** 시즌 사실. {@code currentTurnNo} 가 보고 턴 T 다. 요율은 소수 8자리. {@code abandoned} 는 포기 턴이 저장됐는지다. */
     public record SeasonFacts(SeasonStatus status, int pathLength, int currentTurnNo, BigDecimal initialCash,
             BigDecimal riskLimit, BigDecimal feeRateKr, BigDecimal feeRateUs, BigDecimal fxSpreadRate,
-            int startGoalkeeper, int startDefender, int startMidfielder, int startForward) {
+            int startGoalkeeper, int startDefender, int startMidfielder, int startForward, boolean abandoned) {
+
+        /** A season that was not abandoned. */
+        public SeasonFacts(SeasonStatus status, int pathLength, int currentTurnNo, BigDecimal initialCash,
+                BigDecimal riskLimit, BigDecimal feeRateKr, BigDecimal feeRateUs, BigDecimal fxSpreadRate,
+                int startGoalkeeper, int startDefender, int startMidfielder, int startForward) {
+            this(status, pathLength, currentTurnNo, initialCash, riskLimit, feeRateKr, feeRateUs, fxSpreadRate,
+                    startGoalkeeper, startDefender, startMidfielder, startForward, false);
+        }
     }
 
     /** 턴 스냅샷 한 줄(저장된 정본 값). */
