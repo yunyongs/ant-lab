@@ -1,6 +1,7 @@
 package antlab.season;
 
 import antlab.asset.Market;
+import antlab.asset.Position;
 import antlab.common.exposure.ExposedFrom;
 import antlab.season.label.RevealedAssetLabelRow;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -25,9 +26,18 @@ public record AssetRevealDto(
         String ticker,
         @ExposedFrom("asset.name")
         @Schema(requiredMode = RequiredMode.REQUIRED, description = "The real name / 실제 종목 이름")
-        String name) {
+        String name,
+        @ExposedFrom("asset_position.system_position")
+        @Schema(requiredMode = RequiredMode.REQUIRED, description = "The position the label was built from: the base-date judgement over the "
+                + "three years before the start / 이름표가 만들어진 포지션: 시작일 기준 지난 3년의 판정")
+        Position labelPosition,
+        @ExposedFrom({"asset_month_return.local_return", "fx_month.fx_change"})
+        @Schema(requiredMode = RequiredMode.REQUIRED, nullable = true, description = "The position measured again on the months of this "
+                + "season; null when the season gave too few months to measure / 이 시즌의 달로 다시 잰 포지션, 달이 부족해 잴 수 없으면 null")
+        Position seasonPosition) {
 
-    static AssetRevealDto from(RevealedAssetLabelRow row) {
-        return new AssetRevealDto((long) row.publicId(), row.label(), row.market(), row.ticker(), row.name());
+    static AssetRevealDto from(RevealedAssetLabelRow row, Position seasonPosition) {
+        return new AssetRevealDto((long) row.publicId(), row.label(), row.market(), row.ticker(), row.name(),
+                row.systemPosition(), seasonPosition);
     }
 }

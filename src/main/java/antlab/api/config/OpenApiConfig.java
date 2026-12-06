@@ -94,17 +94,18 @@ public class OpenApiConfig {
     }
 
     /** Properties that hold a reference and may be null, as schema name → property names. */
-    private static final Map<String, List<String>> NULLABLE_REFERENCES = Map.of(
-            "PlaceOrderRequest", List.of("source"),
-            "SeasonAnalysisDto", List.of("decomposition"),
-            "MacroAxesDto", List.of("rate", "growth", "fx", "sentiment"),
-            "MacroDto", List.of("probabilities"),
-            "SeasonScoreDto", List.of("ratingExclusion"),
-            "ReviewFeedItemDto", List.of("event"),
-            "LeagueTableEntryDto", List.of("ai"),
-            "ManagerLeaderboardDto", List.of("me"),
-            "ManagerLeaderboardRowDto", List.of("agent"),
-            "ManagerLeaderboardMySeasonDto", List.of("excluded", "parts"));
+    private static final Map<String, List<String>> NULLABLE_REFERENCES = Map.ofEntries(
+            Map.entry("PlaceOrderRequest", List.of("source")),
+            Map.entry("SeasonAnalysisDto", List.of("decomposition")),
+            Map.entry("MacroAxesDto", List.of("rate", "growth", "fx", "sentiment")),
+            Map.entry("MacroDto", List.of("probabilities")),
+            Map.entry("SeasonScoreDto", List.of("ratingExclusion")),
+            Map.entry("ReviewFeedItemDto", List.of("event")),
+            Map.entry("AssetRevealDto", List.of("seasonPosition")),
+            Map.entry("LeagueTableEntryDto", List.of("ai")),
+            Map.entry("ManagerLeaderboardDto", List.of("me")),
+            Map.entry("ManagerLeaderboardRowDto", List.of("agent")),
+            Map.entry("ManagerLeaderboardMySeasonDto", List.of("excluded", "parts")));
 
     /**
      * A property that is a reference and may be null (an OpenAPI 3.1 union): springdoc writes only the {@code $ref}, so the

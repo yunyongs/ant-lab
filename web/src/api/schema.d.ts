@@ -2707,6 +2707,10 @@ export interface components {
             ticker: string;
             /** @description The real name / 실제 종목 이름 */
             name: string;
+            /** @description The position the label was built from: the base-date judgement over the three years before the start / 이름표가 만들어진 포지션: 시작일 기준 지난 3년의 판정 */
+            labelPosition: components["schemas"]["Position"];
+            /** @description The position measured again on the months of this season; null when the season gave too few months to measure / 이 시즌의 달로 다시 잰 포지션, 달이 부족해 잴 수 없으면 null */
+            seasonPosition: components["schemas"]["Position"] | null;
         };
         ReviewTurnDto: {
             /**

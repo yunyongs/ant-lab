@@ -5,6 +5,12 @@ import static antlab.api.season.SeasonIdRoutes.json;
 import static antlab.api.season.SeasonIdRoutes.post;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import antlab.asset.Position;
+import antlab.scoring.SeasonMeasuredPositions;
+import antlab.scoring.SeasonReportService;
+import antlab.scoring.SeasonReportSources;
+import antlab.scoring.SeasonReportSources.AssetKey;
+import antlab.season.SeasonRepository;
 import antlab.support.IntegrationTest;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +19,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.Sql.ExecutionPhase;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
@@ -33,6 +42,12 @@ class SeasonReviewBlindTest {
     MockMvcTester mvc;
     @Autowired
     JdbcTemplate jdbc;
+    @Autowired
+    SeasonRepository seasons;
+    @Autowired
+    SeasonReportService reportService;
+    @Autowired
+    PlatformTransactionManager tx;
 
     private long start(boolean blind) throws Exception {
         MockHttpServletResponse r = post(mvc, "/api/v1/seasons", BODY.formatted(blind ? ", \"nameMode\": \"BLIND\"" : ""));
@@ -82,7 +97,15 @@ class SeasonReviewBlindTest {
         assertThat(expected).as("the two stocks of the pool, not the ETFs").hasSize(2);
         List<Map<String, Object>> actual = new ArrayList<>();
         for (JsonNode e : reveal) {
-            assertThat(e.propertyNames()).containsExactlyInAnyOrder("assetId", "label", "market", "ticker", "name");
+            assertThat(e.propertyNames()).containsExactlyInAnyOrder("assetId", "label", "market", "ticker", "name",
+                    "labelPosition", "seasonPosition");
+            String fromDb = jdbc.queryForObject("""
+                    SELECT p.system_position FROM asset_position p JOIN season s ON s.base_date = p.base_date
+                    JOIN season_asset_label l ON l.season_id = s.id AND l.asset_id = p.asset_id
+                    WHERE s.id = ? AND l.public_id = ?""", String.class, season, e.get("assetId").asLong());
+            assertThat(e.get("labelPosition").asString()).as("the base-date system position the label was built from")
+                    .isEqualTo(fromDb);
+            assertThat(e.has("seasonPosition")).as("the key is there, null or a position").isTrue();
             actual.add(Map.of("asset_id", e.get("assetId").asLong(), "label", e.get("label").asString(), "market",
                     e.get("market").asString(), "ticker", e.get("ticker").asString(), "name", e.get("name").asString()));
         }
@@ -122,5 +145,34 @@ class SeasonReviewBlindTest {
 
         assertThat(review.has("assetReveal")).as("the key is there").isTrue();
         assertThat(review.get("assetReveal").isNull()).isTrue();
+    }
+
+    /** One rule for two readers: the review's season position is the position the report calculator measures from the same sources. */
+    @Test
+    void seasonPositionEqualsWhatTheReportMeasures() throws Exception {
+        long season = start(true);
+        SeasonIdRoutes.play(mvc, season, t -> publicId(season, t));
+        finish(season, 3);
+
+        JsonNode reveal = json(get(mvc, "/api/v1/seasons/" + season + "/review")).get("assetReveal");
+
+        TransactionTemplate readOnly = new TransactionTemplate(tx);
+        readOnly.setReadOnly(true);
+        readOnly.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
+        Map<AssetKey, Position> measured = readOnly.execute(status -> {
+            SeasonReportSources src = reportService.sources(seasons.findById(season).orElseThrow());
+            return SeasonMeasuredPositions.measure(src.poolReturns(), src.season().currentTurnNo());
+        });
+        // the fixture months give too little up/down variety to judge, so this run covers the null side; the judged side is
+        // covered by SeasonMeasuredPositionsTest on the same rule
+        for (JsonNode e : reveal) {
+            AssetKey key = new AssetKey(e.get("market").asString(), e.get("ticker").asString());
+            Position expected = measured.get(key);
+            if (expected == null) {
+                assertThat(e.get("seasonPosition").isNull()).as(key.toString()).isTrue();
+            } else {
+                assertThat(e.get("seasonPosition").asString()).as(key.toString()).isEqualTo(expected.name());
+            }
+        }
     }
 }

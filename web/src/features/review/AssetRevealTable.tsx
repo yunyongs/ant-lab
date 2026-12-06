@@ -1,6 +1,12 @@
 import { marketLabel } from '../team/poolView.ts';
 import type { Review } from './queries.ts';
-import { REVEAL_FOOTER, REVEAL_HEADING, revealRow } from './revealMessages.ts';
+import {
+  REVEAL_FOOTER,
+  REVEAL_HEADING,
+  REVEAL_POSITION_FOOTER,
+  revealPositionLine,
+  revealRow,
+} from './revealMessages.ts';
 import styles from './Review.module.css';
 
 // The server sends assetReveal only for a finished blind season; the view
@@ -19,15 +25,21 @@ export function AssetRevealTable({
       <ul className={styles.revealList}>
         {reveal.map((item) => (
           <li key={item.assetId}>
-            {revealRow(
-              item.label,
-              item.name,
-              marketLabel[item.market],
-              item.ticker,
-            )}
+            <span>
+              {revealRow(
+                item.label,
+                item.name,
+                marketLabel[item.market],
+                item.ticker,
+              )}
+            </span>
+            <span className={styles.note}>
+              {revealPositionLine(item.labelPosition, item.seasonPosition)}
+            </span>
           </li>
         ))}
       </ul>
+      <p className={styles.note}>{REVEAL_POSITION_FOOTER}</p>
       <p className={styles.note}>{REVEAL_FOOTER}</p>
     </section>
   );
