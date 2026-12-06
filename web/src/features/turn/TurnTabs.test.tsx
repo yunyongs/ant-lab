@@ -64,7 +64,7 @@ describe('turn tabs', () => {
     expect(screen.getAllByRole('tabpanel')).toHaveLength(1);
     expect(screen.getByRole('tabpanel')).toHaveAccessibleName('그래프');
     await screen.findByRole('img', {
-      name: /총 평가액과 시장 기준선 선 그래프/,
+      name: /총 평가액과 시장 기준선/,
     });
 
     const user = userEvent.setup();

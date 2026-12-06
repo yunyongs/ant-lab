@@ -46,6 +46,19 @@ describe('up/down colour contrast', () => {
   });
 });
 
+// Only the light theme exists (color-scheme: light, no dark tokens), so dark
+// contrast is not checked. Thin chart lines are graphical objects: 3:1.
+describe('reference line colour contrast', () => {
+  it.each(['--color-line-inflation', '--color-line-sp500'])(
+    '%s is at least 3:1 on the chart surface',
+    (name) => {
+      expect(
+        contrast(token(name), token('--color-surface')),
+      ).toBeGreaterThanOrEqual(3);
+    },
+  );
+});
+
 describe('up/down token wiring', () => {
   it('maps the aliases to the Korean tokens and western to the western ones', () => {
     const root = /:root\s*\{[^}]*\}/.exec(css)?.[0] ?? '';

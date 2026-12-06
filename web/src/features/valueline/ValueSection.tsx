@@ -13,6 +13,9 @@ import {
   guideTitle,
   LEGEND_AXIS,
   LEGEND_BENCHMARK,
+  LEGEND_SP500,
+  legendInflation,
+  referenceNote,
   LEGEND_LINE,
   legendGuide,
   CHART_FAILED,
@@ -30,10 +33,10 @@ const ValueLineChart = lazy(() => import('../chart/ValueLineChart.tsx'));
 function useValueItems(season: Season, throughTurn: number) {
   const list = useTurnSummaries(season.id, season.currentTurnNo, true);
   const items = useMemo(
-    () => list.data?.filter((item) => item.turnNo <= throughTurn),
+    () => list.data?.items.filter((item) => item.turnNo <= throughTurn),
     [list.data, throughTurn],
   );
-  return { list, items };
+  return { list, items, inflationRate: list.data?.inflationAnnualRate };
 }
 
 function LoadState({
@@ -68,7 +71,7 @@ export function ValueChartPanel({
   season: Season;
   throughTurn: number;
 }) {
-  const { list, items } = useValueItems(season, throughTurn);
+  const { list, items, inflationRate } = useValueItems(season, throughTurn);
   const chart = useMemo(
     () =>
       items === undefined ? null : valueChartData(items, season.riskLimit),
@@ -101,7 +104,11 @@ export function ValueChartPanel({
               <ValueLineChart
                 data={chart}
                 guideTitle={guideTitle(limit)}
-                label={chartLabel(lastTurn, chart.benchmark !== null)}
+                label={chartLabel(lastTurn, {
+                  benchmark: chart.benchmark !== null,
+                  inflation: chart.inflation !== null,
+                  sp500: chart.sp500 !== null,
+                })}
               />
             </Suspense>
           </ChartErrorBoundary>
@@ -109,9 +116,24 @@ export function ValueChartPanel({
             <ul>
               <li>{LEGEND_LINE}</li>
               {chart.benchmark !== null && <li>{LEGEND_BENCHMARK}</li>}
+              {chart.inflation !== null && (
+                <li>
+                  {legendInflation(ratioToPercentTrimmed(inflationRate ?? ''))}
+                </li>
+              )}
+              {chart.sp500 !== null && <li>{LEGEND_SP500}</li>}
               {chart.guide !== null && <li>{legendGuide(limit)}</li>}
               <li>{LEGEND_AXIS}</li>
             </ul>
+            {(chart.inflation !== null || chart.sp500 !== null) && (
+              <p className={styles.note}>
+                {referenceNote(
+                  ratioToPercentTrimmed(inflationRate ?? ''),
+                  chart.inflation !== null,
+                  chart.sp500 !== null,
+                )}
+              </p>
+            )}
             <p className={styles.attribution}>
               {ATTRIBUTION_TEXT}{' '}
               <a href={ATTRIBUTION_URL} rel="noopener noreferrer">
