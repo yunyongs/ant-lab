@@ -24,6 +24,8 @@ export interface ChartPoint {
 export interface ValueChartData {
   points: ChartPoint[];
   benchmark: ChartPoint[] | null;
+  inflation: ChartPoint[] | null;
+  sp500: ChartPoint[] | null;
   // Turn 0's total (the initial capital): above it is up, below it is down.
   base: number;
   // Where the drawdown reaches the risk limit from the highest total so far.
@@ -34,6 +36,24 @@ export interface ValuePointText {
   turnNo: number;
   totalValue: string;
   benchmarkValue?: string | null;
+  inflationValue?: string | null;
+  sp500Value?: string | null;
+}
+
+// A reference line is drawn only when every shown turn has a whole-won value.
+function referenceLine(
+  items: readonly ValuePointText[],
+  pick: (item: ValuePointText) => string | null | undefined,
+): ChartPoint[] | null {
+  const line: ChartPoint[] = [];
+  for (const item of items) {
+    const text = pick(item);
+    const value =
+      text === undefined || text === null ? null : wonToChartNumber(text);
+    if (value === null) return null;
+    line.push({ time: item.turnNo, value });
+  }
+  return line;
 }
 
 export function valueChartData(
@@ -52,18 +72,6 @@ export function valueChartData(
   }
   const base = points[0]?.value;
   if (base === undefined) return null;
-  const benchmark: ChartPoint[] = [];
-  for (const item of items) {
-    const value =
-      item.benchmarkValue === undefined || item.benchmarkValue === null
-        ? null
-        : wonToChartNumber(item.benchmarkValue);
-    if (value === null) {
-      benchmark.length = 0;
-      break;
-    }
-    benchmark.push({ time: item.turnNo, value });
-  }
   const guideText = riskGuideWon(
     items.map((item) => item.totalValue),
     riskLimit,
@@ -71,7 +79,9 @@ export function valueChartData(
   const guide = guideText === null ? null : wonToChartNumber(guideText);
   return {
     points,
-    benchmark: benchmark.length === items.length ? benchmark : null,
+    benchmark: referenceLine(items, (item) => item.benchmarkValue),
+    inflation: referenceLine(items, (item) => item.inflationValue),
+    sp500: referenceLine(items, (item) => item.sp500Value),
     base,
     guide,
   };

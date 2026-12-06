@@ -6,6 +6,7 @@ import { seasonFixture } from '../../test/fixtures/seasons.ts';
 import {
   turnSummariesFixture,
   turnSummariesWithNullBenchmarkFixture,
+  turnSummariesWithNullSp500Fixture,
 } from '../../test/fixtures/turnSummaries.ts';
 import { renderWithProviders } from '../../test/renderWithProviders.tsx';
 import { server } from '../../test/server.ts';
@@ -17,6 +18,16 @@ import { ValueChartPanel, ValueTablePanel } from './ValueSection.tsx';
 
 const lib = vi.hoisted(() => {
   const benchmarkSeries = {
+    setData: vi.fn(),
+    createPriceLine: vi.fn(),
+    applyOptions: vi.fn(),
+  };
+  const inflationSeries = {
+    setData: vi.fn(),
+    createPriceLine: vi.fn(),
+    applyOptions: vi.fn(),
+  };
+  const sp500Series = {
     setData: vi.fn(),
     createPriceLine: vi.fn(),
     applyOptions: vi.fn(),
@@ -33,6 +44,8 @@ const lib = vi.hoisted(() => {
   };
   return {
     benchmarkSeries,
+    inflationSeries,
+    sp500Series,
     teamSeries,
     chart,
     createOptionsChart: vi.fn(() => chart),
@@ -42,7 +55,7 @@ const lib = vi.hoisted(() => {
 vi.mock('lightweight-charts', () => ({
   BaselineSeries: 'Baseline',
   ColorType: { Solid: 'solid' },
-  LineStyle: { Dashed: 2 },
+  LineStyle: { Dashed: 2, Dotted: 1, LargeDashed: 3 },
   LineSeries: 'Line',
   createOptionsChart: lib.createOptionsChart,
 }));
@@ -74,10 +87,15 @@ function renderTable(currentTurnNo: number, throughTurn = currentTurnNo) {
 }
 
 beforeEach(() => {
+  // Series are told apart by what they are, not by creation order.
   lib.chart.addSeries
     .mockReset()
-    .mockImplementationOnce(() => lib.benchmarkSeries)
-    .mockImplementationOnce(() => lib.teamSeries);
+    .mockImplementation((type: string, options: { lineStyle?: number }) => {
+      if (type === 'Baseline') return lib.teamSeries;
+      if (options.lineStyle === 1) return lib.inflationSeries;
+      if (options.lineStyle === 3) return lib.sp500Series;
+      return lib.benchmarkSeries;
+    });
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -98,7 +116,7 @@ describe('value chart section', () => {
     serveSummaries(4);
     const view = renderSection(4);
     const chart = await screen.findByRole('img', {
-      name: '0턴부터 4턴까지 총 평가액과 시장 기준선 선 그래프. 같은 숫자는 표 탭에 있습니다.',
+      name: '0턴부터 4턴까지 총 평가액과 시장 기준선과 물가 가정선과 S&P 500 선 그래프. 같은 숫자는 표 탭에 있습니다.',
     });
     expect(chart).toBeInTheDocument();
     await waitFor(() => {
@@ -115,8 +133,7 @@ describe('value chart section', () => {
         crosshairMarkerVisible: false,
       }),
     );
-    expect(lib.chart.addSeries).toHaveBeenNthCalledWith(
-      2,
+    expect(lib.chart.addSeries).toHaveBeenCalledWith(
       'Baseline',
       expect.objectContaining({
         baseValue: { type: 'price', price: 100000000 },
@@ -143,7 +160,7 @@ describe('value chart section', () => {
       { time: 3, value: 104820000 },
       { time: 4, value: 97000000 },
     ]);
-    expect(lib.chart.addSeries).toHaveBeenCalledTimes(2);
+    expect(lib.chart.addSeries).toHaveBeenCalledTimes(4);
     // Peak 104,820,000 x (1 - 0.20) = 83,856,000, without an axis number.
     expect(lib.teamSeries.createPriceLine).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -187,10 +204,12 @@ describe('value chart section', () => {
         within(row).getByText(`기준선 ${formatWon(item.benchmarkValue ?? '')}`),
       ).toBeInTheDocument();
       expect(cells[1]?.textContent).toBe(formatWon(item.benchmarkValue ?? ''));
-      expect(cells[2]?.textContent).toBe(
+      expect(cells[2]?.textContent).toBe(formatWon(item.inflationValue));
+      expect(cells[3]?.textContent).toBe(formatWon(item.sp500Value ?? ''));
+      expect(cells[4]?.textContent).toBe(
         signedChange(item.periodReturn, 'percent').text,
       );
-      expect(cells[3]?.textContent).toBe(ratioToPercent(item.drawdown));
+      expect(cells[5]?.textContent).toBe(ratioToPercent(item.drawdown));
     });
     expect(within(table).getByText('104,820,000원')).toBeInTheDocument();
     expect(within(table).getAllByText('-7.46%')).toHaveLength(2);
@@ -294,7 +313,7 @@ describe('value chart section', () => {
     serveSummaries(2);
     renderSection(2);
     await waitFor(() => {
-      expect(lib.chart.addSeries).toHaveBeenCalledTimes(2);
+      expect(lib.chart.addSeries).toHaveBeenCalledTimes(4);
     });
     const { setConvention, resetConventionForTests } =
       await import('../format/convention.ts');
@@ -335,10 +354,10 @@ describe('value chart section', () => {
     renderSection(2);
     expect(
       await screen.findByRole('img', {
-        name: '0턴부터 2턴까지 총 평가액 선 그래프. 같은 숫자는 표 탭에 있습니다.',
+        name: '0턴부터 2턴까지 총 평가액과 물가 가정선과 S&P 500 선 그래프. 같은 숫자는 표 탭에 있습니다.',
       }),
     ).toBeInTheDocument();
-    expect(lib.chart.addSeries).toHaveBeenCalledTimes(1);
+    expect(lib.chart.addSeries).toHaveBeenCalledTimes(3);
     expect(screen.queryByText(/회색 점선: 시장 기준선/)).toBeNull();
     renderTable(2);
     const table = await screen.findByRole('table');
@@ -376,9 +395,15 @@ describe('value chart section', () => {
       within(table).queryByRole('columnheader', { name: '시장 기준선' }),
     ).toBeNull();
     expect(within(table).queryByText(/기준선/)).toBeNull();
-    expect(within(table).getByText('100,000,000원')).toBeInTheDocument();
-    expect(within(table).getByText('103,300,000원')).toBeInTheDocument();
-    expect(within(table).getByText('101,250,000원')).toBeInTheDocument();
+    expect(within(table).getAllByText('100,000,000원').length).toBeGreaterThan(
+      0,
+    );
+    expect(within(table).getAllByText('103,300,000원').length).toBeGreaterThan(
+      0,
+    );
+    expect(within(table).getAllByText('101,250,000원').length).toBeGreaterThan(
+      0,
+    );
   });
 
   it('keeps a benchmark when only a later turn is null', async () => {
@@ -408,5 +433,178 @@ describe('value chart section', () => {
     expect(within(table).getAllByRole('row')).toHaveLength(1 + 3);
     expect(within(table).queryByText('3턴')).toBeNull();
     expect(within(table).queryByText('4턴')).toBeNull();
+  });
+
+  it('draws the inflation and S&P 500 lines with a legend and an assumption note', async () => {
+    serveSummaries(2);
+    renderSection(2);
+    await screen.findByRole('img', { name: /물가 가정선/ });
+    await waitFor(() => {
+      expect(lib.inflationSeries.setData).toHaveBeenCalled();
+    });
+    expect(lib.inflationSeries.setData).toHaveBeenCalledWith([
+      { time: 0, value: 100000000 },
+      { time: 1, value: 100205984 },
+      { time: 2, value: 100412392 },
+    ]);
+    expect(lib.sp500Series.setData).toHaveBeenCalledWith([
+      { time: 0, value: 100000000 },
+      { time: 1, value: 100300000 },
+      { time: 2, value: 99600000 },
+    ]);
+    expect(screen.getByText(/물가 가정 연 2\.5%/)).toBeInTheDocument();
+    expect(
+      screen.getByText('긴 점선(진한 회색): S&P 500(원화) — 도전 목표'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        '물가선은 해마다 2.5% 오른다고 가정한 선이며 실제 물가가 아니다. S&P 500은 합격선이 아니라 도전 목표다.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('hides only the S&P 500 line when its values are null', async () => {
+    server.use(
+      http.get('*/api/v1/seasons/7/turns', () =>
+        HttpResponse.json(turnSummariesWithNullSp500Fixture(2)),
+      ),
+    );
+    renderSection(2);
+    expect(
+      await screen.findByRole('img', {
+        name: '0턴부터 2턴까지 총 평가액과 시장 기준선과 물가 가정선 선 그래프. 같은 숫자는 표 탭에 있습니다.',
+      }),
+    ).toBeInTheDocument();
+    expect(lib.chart.addSeries).toHaveBeenCalledTimes(3);
+    expect(lib.sp500Series.setData).not.toHaveBeenCalled();
+    expect(lib.teamSeries.setData).toHaveBeenCalledWith([
+      { time: 0, value: 100000000 },
+      { time: 1, value: 103300000 },
+      { time: 2, value: 101250000 },
+    ]);
+    expect(lib.inflationSeries.setData).toHaveBeenCalled();
+    expect(lib.inflationSeries.setData.mock.calls.length).toBe(1);
+    expect(screen.queryByText(/S&P 500\(원화\)/)).toBeNull();
+    expect(screen.getByText(/물가 가정 연 2\.5%/)).toBeInTheDocument();
+    expect(screen.queryByText(/도전 목표/)).toBeNull();
+    renderTable(2);
+    const table = await screen.findByRole('table');
+    expect(
+      within(table).getByRole('columnheader', { name: '물가 가정선' }),
+    ).toBeInTheDocument();
+    expect(
+      within(table).queryByRole('columnheader', { name: 'S&P 500' }),
+    ).toBeNull();
+  });
+
+  it('shows the inflation and S&P 500 columns with second lines', async () => {
+    const body = serveSummaries(2);
+    renderTable(2);
+    const table = await screen.findByRole('table');
+    expect(
+      within(table).getByRole('columnheader', { name: '물가 가정선' }),
+    ).toBeInTheDocument();
+    expect(
+      within(table).getByRole('columnheader', { name: 'S&P 500' }),
+    ).toBeInTheDocument();
+    const last = body[2];
+    expect(
+      within(table).getByText(
+        `물가 가정선 ${formatWon(last?.inflationValue ?? '')}`,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(table).getByText(`S&P 500 ${formatWon(last?.sp500Value ?? '')}`),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ['benchmarkValue', '시장 기준선', 'benchmarkSeries'],
+    ['inflationValue', '물가 가정선', 'inflationSeries'],
+    ['sp500Value', 'S&P 500', 'sp500Series'],
+  ] as const)(
+    'hides the whole %s line when one turn is null, and keeps the others',
+    async (field, header, hidden) => {
+      const fixture = turnSummariesFixture(3);
+      server.use(
+        http.get('*/api/v1/seasons/7/turns', () =>
+          HttpResponse.json({
+            ...fixture,
+            items: fixture.items.map((item) =>
+              item.turnNo === 2 ? { ...item, [field]: null } : item,
+            ),
+          }),
+        ),
+      );
+      renderSection(3);
+      await screen.findByRole('img');
+      await waitFor(() => {
+        expect(lib.teamSeries.setData).toHaveBeenCalled();
+      });
+      expect(lib[hidden].setData).not.toHaveBeenCalled();
+      const others = (
+        ['benchmarkSeries', 'inflationSeries', 'sp500Series'] as const
+      ).filter((name) => name !== hidden);
+      for (const name of others) {
+        expect(lib[name].setData).toHaveBeenCalledTimes(1);
+      }
+      renderTable(3);
+      const table = (await screen.findAllByRole('table')).at(-1);
+      if (table === undefined) throw new Error('missing table');
+      expect(
+        within(table).queryByRole('columnheader', { name: header }),
+      ).toBeNull();
+    },
+  );
+
+  it('draws only the team line when all three reference lines are missing', async () => {
+    const fixture = turnSummariesFixture(2);
+    server.use(
+      http.get('*/api/v1/seasons/7/turns', () =>
+        HttpResponse.json({
+          items: fixture.items.map(
+            ({ benchmarkValue, inflationValue, sp500Value, ...rest }) => {
+              void benchmarkValue;
+              void inflationValue;
+              void sp500Value;
+              return rest;
+            },
+          ),
+        }),
+      ),
+    );
+    renderSection(2);
+    expect(
+      await screen.findByRole('img', {
+        name: '0턴부터 2턴까지 총 평가액 선 그래프. 같은 숫자는 표 탭에 있습니다.',
+      }),
+    ).toBeInTheDocument();
+    expect(lib.chart.addSeries).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/도전 목표|물가 가정/)).toBeNull();
+    renderTable(2);
+    const table = await screen.findByRole('table');
+    for (const name of ['시장 기준선', '물가 가정선', 'S&P 500']) {
+      expect(within(table).queryByRole('columnheader', { name })).toBeNull();
+    }
+    expect(within(table).queryByText(/기준선|가정선|S&P/)).toBeNull();
+  });
+
+  it('formats the legend from the server rate in a blind season without dates', async () => {
+    const fixture = turnSummariesFixture(2);
+    server.use(
+      http.get('*/api/v1/seasons/7/turns', () =>
+        HttpResponse.json({ ...fixture, inflationAnnualRate: '0.03000000' }),
+      ),
+    );
+    const view = renderWithProviders(
+      <ValueChartPanel
+        season={seasonFixture({ id: 7, currentTurnNo: 2, nameMode: 'BLIND' })}
+        throughTurn={2}
+      />,
+    );
+    expect(await screen.findByText(/물가 가정 연 3%/)).toBeInTheDocument();
+    expect(screen.queryByText(/2\.5%/)).toBeNull();
+    expect(screen.getByText(/해마다 3% 오른다고 가정/)).toBeInTheDocument();
+    expectNoDatePattern(view.container);
   });
 });
