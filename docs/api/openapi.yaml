@@ -1748,7 +1748,7 @@ components:
             $ref: '#/components/schemas/QuoteDto'
     QuoteDto:
       type: object
-      required: [id, kind, text]
+      required: [id, kind, text, speaker]
       properties:
         id:
           type: string

@@ -792,7 +792,7 @@ export interface components {
             /** @description Korean text of the card / 카드의 한국어 문장 */
             text: string;
             /** @description Speaker with title; null unless the kind is QUOTE / 직함을 포함한 말한 사람, QUOTE 가 아니면 null */
-            speaker?: string | null;
+            speaker: string | null;
         };
         /** @enum {string} */
         QuoteKind: "QUOTE" | "ANECDOTE" | "ARITHMETIC";

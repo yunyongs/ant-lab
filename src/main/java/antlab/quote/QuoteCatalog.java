@@ -26,7 +26,7 @@ public class QuoteCatalog {
     private final List<QuoteDto> cards;
 
     public QuoteCatalog() {
-        this(readClasspath());
+        this(readClasspath(QuoteCatalog.class.getClassLoader()));
     }
 
     QuoteCatalog(String csv) {
@@ -62,8 +62,10 @@ public class QuoteCatalog {
                 throw new IllegalStateException(where + "text_en is empty");
             }
             String speaker = row.get(4);
-            if ((kind == QuoteKind.QUOTE) != (speaker != null && !speaker.isBlank())) {
-                throw new IllegalStateException(where + "speaker_ko must be present exactly for QUOTE");
+            // An unquoted empty cell is null; a quoted empty or whitespace-only cell is not a speaker and not null either.
+            boolean valid = kind == QuoteKind.QUOTE ? speaker != null && !speaker.isBlank() : speaker == null;
+            if (!valid) {
+                throw new IllegalStateException(where + "speaker_ko must be present exactly for QUOTE and empty (unquoted) otherwise");
             }
             out.add(new QuoteDto(id, kind, text, speaker));
         }
@@ -73,8 +75,8 @@ public class QuoteCatalog {
         return out;
     }
 
-    private static String readClasspath() {
-        try (InputStream in = QuoteCatalog.class.getClassLoader().getResourceAsStream(RESOURCE)) {
+    static String readClasspath(ClassLoader loader) {
+        try (InputStream in = loader.getResourceAsStream(RESOURCE)) {
             if (in == null) {
                 throw new IllegalStateException(RESOURCE + " is not on the classpath");
             }

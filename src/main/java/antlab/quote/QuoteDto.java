@@ -17,7 +17,7 @@ public record QuoteDto(
         @Schema(requiredMode = RequiredMode.REQUIRED, description = "Korean text of the card / 카드의 한국어 문장")
         String text,
         @ExposedFrom({})
-        @Schema(requiredMode = RequiredMode.NOT_REQUIRED, nullable = true,
+        @Schema(requiredMode = RequiredMode.REQUIRED, nullable = true,
                 description = "Speaker with title; null unless the kind is QUOTE / 직함을 포함한 말한 사람, QUOTE 가 아니면 null")
         String speaker) {
 }

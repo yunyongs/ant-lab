@@ -1,10 +1,10 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { renderRoute } from '../../test/renderWithProviders.tsx';
 import { server } from '../../test/server.ts';
-import { serveReview } from '../../test/serveReview.ts';
+import { reviewNotFinished409, serveReview } from '../../test/serveReview.ts';
 
 function quoteSection(): HTMLElement {
   const section = screen
@@ -56,6 +56,44 @@ describe('QuoteCards', () => {
     );
     renderRoute('/seasons/7/review');
     await screen.findByRole('heading', { name: '시즌 7 복기' });
+    expect(screen.queryByRole('heading', { name: '명언·일화' })).toBeNull();
+  });
+
+  it('keeps the review and shows no cards when the quotes request answers 500', async () => {
+    serveReview({ id: 7 });
+    server.use(
+      http.get(
+        '*/api/v1/quotes',
+        () => new HttpResponse(null, { status: 500 }),
+      ),
+    );
+    renderRoute('/seasons/7/review');
+    await screen.findByRole('heading', { name: '시즌 7 복기' });
+    await waitFor(() => {
+      expect(screen.queryByRole('heading', { name: '명언·일화' })).toBeNull();
+    });
+    expect(screen.getByRole('heading', { name: '재현 정보' })).toBeVisible();
+  });
+
+  it.each([
+    [
+      'an unfinished season',
+      { season: { status: 'IN_PROGRESS' as const, currentTurnNo: 4 } },
+    ],
+    ['a 409 review answer', { review: () => reviewNotFinished409() }],
+  ])('makes no quotes request for %s', async (_name, options) => {
+    serveReview({ id: 7, ...options });
+    let quoteGets = 0;
+    server.use(
+      http.get('*/api/v1/quotes', () => {
+        quoteGets += 1;
+        return HttpResponse.json({ items: [] });
+      }),
+    );
+    renderRoute('/seasons/7/review');
+    await screen.findByText('시즌이 끝나면 복기가 열립니다');
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(quoteGets).toBe(0);
     expect(screen.queryByRole('heading', { name: '명언·일화' })).toBeNull();
   });
 });
