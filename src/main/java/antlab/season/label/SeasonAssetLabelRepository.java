@@ -11,12 +11,16 @@ public interface SeasonAssetLabelRepository extends AppendOnlyRepository<SeasonA
     List<SeasonAssetLabel> findBySeasonId(Long seasonId);
 
     /**
-     * The masked assets of one season with their real market, ticker and name: the link a blind season hides. Only the review of a
+     * The masked assets of one season with their real market, ticker, name and base-date position: the link a blind season hides. Only the review of a
      * finished season calls it (a name scan guards that); the order is the caller's.
      */
     @Query("""
-            select new antlab.season.label.RevealedAssetLabelRow(l.publicId, l.label, a.market, a.ticker, a.name)
-            from SeasonAssetLabel l join Asset a on a.id = l.assetId
+            select new antlab.season.label.RevealedAssetLabelRow(l.publicId, l.label, a.market, a.ticker, a.name,
+                p.systemPosition)
+            from SeasonAssetLabel l
+            join Asset a on a.id = l.assetId
+            join Season s on s.id = l.seasonId
+            join AssetPosition p on p.assetId = l.assetId and p.baseDate = s.baseDate
             where l.seasonId = :seasonId and l.masked = true""")
     List<RevealedAssetLabelRow> findRevealedAssetLabels(@Param("seasonId") Long seasonId);
 }

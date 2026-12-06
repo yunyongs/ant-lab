@@ -113,7 +113,7 @@ public final class SeasonReportCalculator {
         }
         BigDecimal formationDeviation = MoneyMath.fractionMean(deviationNumerators, deviationDenominators);
 
-        Map<AssetKey, Position> measured = seasonMeasured(src);
+        Map<AssetKey, Position> measured = SeasonMeasuredPositions.measure(src.poolReturns(), t);
         BigDecimal measuredFormationDeviation = measuredDeviation(src, measured);
 
         // 매매·비용
@@ -221,24 +221,6 @@ public final class SeasonReportCalculator {
     // ------------------------------------------------------------------ 역할 수행
 
     private record Role(BigDecimal fit, int judged, int unjudged) {
-    }
-
-    /** 기준일 풀 전체를 경로 1..T 의 원화 수익률로 잰 시즌 실측 포지션. 표본 부족이면 값이 null 이다(SQL {@code sr_season_positions}). */
-    private static Map<AssetKey, Position> seasonMeasured(SeasonReportSources src) {
-        int t = src.season().currentTurnNo();
-        // 시즌 실측: 기준일 풀 전체를 경로 1..T 의 원화 수익률로 잰다(상대 순위에 풀이 필요하다)
-        List<BigDecimal> market = new ArrayList<>();
-        List<BigDecimal> krReturns = src.poolReturns().get(BENCH_KR);
-        List<BigDecimal> usReturns = src.poolReturns().get(BENCH_US);
-        for (int i = 0; i < t; i++) {
-            market.add(PositionMeter.marketReturn(krReturns.get(i), usReturns.get(i)));
-        }
-        Map<AssetKey, PositionMeter.Metrics> metrics = new LinkedHashMap<>();
-        for (Map.Entry<AssetKey, List<BigDecimal>> pool : src.poolReturns().entrySet()) {
-            metrics.put(pool.getKey(), PositionMeter.measure(pool.getValue(), market, ReportRules.SEASON_MIN_MONTHS,
-                    ReportRules.SEASON_MIN_UP, ReportRules.SEASON_MIN_DOWN));
-        }
-        return PositionMeter.classifyPool(metrics, PositionMeter.maxDrawdown(market));
     }
 
     /**

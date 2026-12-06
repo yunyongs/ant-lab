@@ -131,6 +131,8 @@ describe('season switches in one client', () => {
             market: 'KR',
             ticker: 'REAL-ZZZ',
             name: '공개된 실제 이름',
+            labelPosition: 'MIDFIELDER',
+            seasonPosition: 'MIDFIELDER',
           },
         ],
       }),
