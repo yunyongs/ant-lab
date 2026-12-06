@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { AnalysisReviewBlocks } from '../analysis/AnalysisReviewBlocks.tsx';
+import { QuoteCards } from '../quote/QuoteCards.tsx';
 import type { Season } from '../seasons/labels.ts';
 import { AssetRevealTable } from './AssetRevealTable.tsx';
 import { FormationChangeList } from './FormationChangeList.tsx';
@@ -40,6 +41,7 @@ export function ReviewView({
       />
       <FormationChangeList changes={review.formationChanges} />
       <AnalysisReviewBlocks seasonId={season.id} />
+      <QuoteCards seasonId={season.id} />
       <div className={styles.entries}>
         <Link className={styles.secondary} to={`${base}/report`}>
           성적표 보기

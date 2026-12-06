@@ -23,6 +23,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/quotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Quote and anecdote cards / 명언·일화 카드
+         * @description Returns the cards of masters/quotes.csv in file order: sayings with the speaker, one anecdote (not evidence) and one plain calculation. The cards are shown on the season review page only and never enter the turn feed, alerts, rankings or the agent input. A saying is not evidence.
+         *
+         *     masters/quotes.csv 의 카드를 파일 순서로 준다. 말한 사람이 있는 명언, 증거가 아닌 일화 하나, 단순 산수 하나다. 카드는 시즌 복기 화면에만 쓰고 턴 피드·알림·랭킹·에이전트 입력에는 들어가지 않는다. 명언은 증거가 아니다.
+         */
+        get: operations["listQuotes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/signup": {
         parameters: {
             query?: never;
@@ -758,6 +780,22 @@ export interface components {
              */
             maxDrawdown: string;
         };
+        QuoteListDto: {
+            /** @description Cards in file order / 파일 순서의 카드 */
+            items: components["schemas"]["QuoteDto"][];
+        };
+        QuoteDto: {
+            /** @description Card id, unique in the file / 카드 번호, 파일 안에서 유일 */
+            id: string;
+            /** @description QUOTE is a saying, ANECDOTE a story that is not evidence, ARITHMETIC a plain calculation / QUOTE 는 명언, ANECDOTE 는 증거가 아닌 일화, ARITHMETIC 은 단순 산수 */
+            kind: components["schemas"]["QuoteKind"];
+            /** @description Korean text of the card / 카드의 한국어 문장 */
+            text: string;
+            /** @description Speaker with title; null unless the kind is QUOTE / 직함을 포함한 말한 사람, QUOTE 가 아니면 null */
+            speaker: string | null;
+        };
+        /** @enum {string} */
+        QuoteKind: "QUOTE" | "ANECDOTE" | "ARITHMETIC";
         SeasonPoolDto: {
             nameMode: components["schemas"]["NameMode"];
             assets: components["schemas"]["SeasonPoolAssetDto"][];
@@ -3687,6 +3725,28 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            500: components["responses"]["InternalError"];
+        };
+    };
+    listQuotes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cards in file order / 파일 순서의 카드 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuoteListDto"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
             500: components["responses"]["InternalError"];
         };
     };

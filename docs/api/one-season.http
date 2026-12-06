@@ -344,6 +344,10 @@ Authorization: Bearer {{token}}
 GET {{base}}/api/v1/members/me/rating
 Authorization: Bearer {{token}}
 
+### Quote and anecdote cards (review page only) / 명언·일화 카드(복기 화면에서만)
+GET {{base}}/api/v1/quotes
+Authorization: Bearer {{token}}
+
 ###
 GET {{base}}/api/v1/seasons
 Authorization: Bearer {{token}}

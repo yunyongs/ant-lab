@@ -22,6 +22,8 @@ RUN ./gradlew --no-daemon resolveDependencies
 COPY src/main src/main
 # feed/*.csv is the source of the turn feed templates; processResources copies it onto the classpath.
 COPY feed feed
+# masters/*.csv (quote cards) is copied onto the classpath the same way.
+COPY masters masters
 RUN ./gradlew --no-daemon --offline bootJar
 
 # 의존성(lib)·loader(org)·메타데이터(META-INF)·앱 클래스(classes)를 레이어별로 복사할 수 있게 펼친다.
