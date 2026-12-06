@@ -10,14 +10,21 @@ const WHOLE_WON = /^\d+$/;
 
 // The text record of the chart: every cell is formatted from the server string.
 // A drawdown column of zeros is replaced by one sentence.
+function allWhole(
+  items: readonly TurnSummary[],
+  pick: (item: TurnSummary) => string | null | undefined,
+): boolean {
+  return items.every((item) => {
+    const value = pick(item);
+    return value !== null && value !== undefined && WHOLE_WON.test(value);
+  });
+}
+
 export function ValueTable({ items }: { items: readonly TurnSummary[] }) {
   const showDrawdown = items.some((item) => decimalSign(item.drawdown) !== 0);
-  const showBenchmark = items.every(
-    (item) =>
-      item.benchmarkValue !== null &&
-      item.benchmarkValue !== undefined &&
-      WHOLE_WON.test(item.benchmarkValue),
-  );
+  const showBenchmark = allWhole(items, (item) => item.benchmarkValue);
+  const showInflation = allWhole(items, (item) => item.inflationValue);
+  const showSp500 = allWhole(items, (item) => item.sp500Value);
   return (
     <>
       <table className={styles.table}>
@@ -29,6 +36,16 @@ export function ValueTable({ items }: { items: readonly TurnSummary[] }) {
             {showBenchmark && (
               <th scope="col" className={styles.benchmarkColumn}>
                 시장 기준선
+              </th>
+            )}
+            {showInflation && (
+              <th scope="col" className={styles.benchmarkColumn}>
+                물가 가정선
+              </th>
+            )}
+            {showSp500 && (
+              <th scope="col" className={styles.benchmarkColumn}>
+                S&P 500
               </th>
             )}
             <th scope="col">그 턴 수익률</th>
@@ -46,12 +63,36 @@ export function ValueTable({ items }: { items: readonly TurnSummary[] }) {
                     기준선 {formatWon(item.benchmarkValue ?? '')}
                   </span>
                 )}
+                {showInflation && (
+                  <span className={styles.benchmarkLine}>
+                    물가 가정선 {formatWon(item.inflationValue)}
+                  </span>
+                )}
+                {showSp500 && (
+                  <span className={styles.benchmarkLine}>
+                    S&P 500 {formatWon(item.sp500Value ?? '')}
+                  </span>
+                )}
               </td>
               {showBenchmark && (
                 <td
                   className={`${styles.benchmarkColumn} ${styles.numberCell}`}
                 >
                   {formatWon(item.benchmarkValue ?? '')}
+                </td>
+              )}
+              {showInflation && (
+                <td
+                  className={`${styles.benchmarkColumn} ${styles.numberCell}`}
+                >
+                  {formatWon(item.inflationValue)}
+                </td>
+              )}
+              {showSp500 && (
+                <td
+                  className={`${styles.benchmarkColumn} ${styles.numberCell}`}
+                >
+                  {formatWon(item.sp500Value ?? '')}
                 </td>
               )}
               <td className={styles.numberCell}>

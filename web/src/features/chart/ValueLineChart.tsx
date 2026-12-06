@@ -101,6 +101,31 @@ export default function ValueLineChart({
       });
       benchmarkLine.setData(data.benchmark);
     }
+    // Neutral, thin reference lines; dash patterns differ from the baseline's.
+    if (data.inflation !== null) {
+      chart
+        .addSeries(LineSeries, {
+          color: token('--color-line-inflation'),
+          lineWidth: 1,
+          lineStyle: LineStyle.Dotted,
+          priceLineVisible: false,
+          lastValueVisible: false,
+          crosshairMarkerVisible: false,
+        })
+        .setData(data.inflation);
+    }
+    if (data.sp500 !== null) {
+      chart
+        .addSeries(LineSeries, {
+          color: token('--color-line-sp500'),
+          lineWidth: 1,
+          lineStyle: LineStyle.LargeDashed,
+          priceLineVisible: false,
+          lastValueVisible: false,
+          crosshairMarkerVisible: false,
+        })
+        .setData(data.sp500);
+    }
     const line = chart.addSeries(BaselineSeries, {
       ...lineColours(),
       baseValue: { type: 'price', price: data.base },
