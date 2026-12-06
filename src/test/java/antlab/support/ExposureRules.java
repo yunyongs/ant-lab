@@ -90,6 +90,8 @@ public final class ExposureRules {
             Map.entry(SeasonAnalysisDto.BaselineDto.class, Set.of("key")),
             Map.entry(SeasonAnalysisDto.LegDto.class, Set.of("slot", "sharePercent")),
             Map.entry(SeasonAnalysisDto.AttentionFollowingDto.class, Set.of("windowTurns")),
+            // static text of masters/quotes.csv; no column is read
+            Map.entry(antlab.quote.QuoteDto.class, Set.of("id", "kind", "text", "speaker")),
             // the assumed inflation rate is a rule constant (inf-v1), not a column
             Map.entry(antlab.season.TurnSummaryListDto.class, Set.of("inflationAnnualRate")),
             Map.entry(SeasonReportDto.class, Set.of("inflationAnnualRate")),

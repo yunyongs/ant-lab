@@ -47,6 +47,28 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '500':
           $ref: '#/components/responses/InternalError'
+  /api/v1/quotes:
+    get:
+      tags: [quote]
+      operationId: listQuotes
+      summary: Quote and anecdote cards / 명언·일화 카드
+      description: |-
+        Returns the cards of masters/quotes.csv in file order: sayings with the speaker, one anecdote (not evidence) and one plain calculation. The cards are shown on the season review page only and never enter the turn feed, alerts, rankings or the agent input. A saying is not evidence.
+
+        masters/quotes.csv 의 카드를 파일 순서로 준다. 말한 사람이 있는 명언, 증거가 아닌 일화 하나, 단순 산수 하나다. 카드는 시즌 복기 화면에만 쓰고 턴 피드·알림·랭킹·에이전트 입력에는 들어가지 않는다. 명언은 증거가 아니다.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Cards in file order / 파일 순서의 카드
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuoteListDto'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /api/v1/auth/signup:
     post:
       tags: [auth]
@@ -1715,6 +1737,34 @@ components:
           type: string
           format: decimal
           description: Maximum drawdown, 0 or less (−0.35 = −35%) / 최대 낙폭, 0 이하(−0.35 = −35%)
+    QuoteListDto:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          description: Cards in file order / 파일 순서의 카드
+          items:
+            $ref: '#/components/schemas/QuoteDto'
+    QuoteDto:
+      type: object
+      required: [id, kind, text]
+      properties:
+        id:
+          type: string
+          description: Card id, unique in the file / 카드 번호, 파일 안에서 유일
+        kind:
+          $ref: '#/components/schemas/QuoteKind'
+          description: QUOTE is a saying, ANECDOTE a story that is not evidence, ARITHMETIC a plain calculation / QUOTE 는 명언, ANECDOTE 는 증거가 아닌 일화, ARITHMETIC 은 단순 산수
+        text:
+          type: string
+          description: Korean text of the card / 카드의 한국어 문장
+        speaker:
+          type: [string, 'null']
+          description: Speaker with title; null unless the kind is QUOTE / 직함을 포함한 말한 사람, QUOTE 가 아니면 null
+    QuoteKind:
+      type: string
+      enum: [QUOTE, ANECDOTE, ARITHMETIC]
     SeasonPoolDto:
       type: object
       required: [nameMode, assets]
