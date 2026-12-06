@@ -33,7 +33,7 @@ public record AssetRevealDto(
         Position labelPosition,
         @ExposedFrom({"asset_month_return.local_return", "fx_month.fx_change"})
         @Schema(requiredMode = RequiredMode.REQUIRED, nullable = true, description = "The position measured again on the months of this "
-                + "season; null when the season gave too few months to measure / 이 시즌의 달로 다시 잰 포지션, 달이 부족해 잴 수 없으면 null")
+                + "season; null when the season has too few up or down months to measure / 이 시즌의 달로 다시 잰 포지션, 오른 달이나 빠진 달이 부족해 잴 수 없으면 null")
         Position seasonPosition) {
 
     static AssetRevealDto from(RevealedAssetLabelRow row, Position seasonPosition) {

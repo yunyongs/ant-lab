@@ -49,7 +49,7 @@ describe('review reveal table', () => {
     expect(items.map((li) => li.textContent)).toEqual([
       '국내 시험 업종 미드필더 A은(는) 종목 가(국내 · FIX-AAA)였습니다.이름표: 공격수·돌파형 → 이 시즌 실제: 미드필더',
       '미국 시험 업종 공격수 A은(는) 종목 나(미국 · FIX-BBB)였습니다.이 시즌에도 공격수로 움직였다',
-      '국내 시험 업종 수비수 A은(는) 종목 다(국내 · FIX-CCC)였습니다.이 시즌 실제: 잴 수 없음(달이 부족하다)',
+      '국내 시험 업종 수비수 A은(는) 종목 다(국내 · FIX-CCC)였습니다.이 시즌 실제: 잴 수 없음(오른 달이나 빠진 달이 부족하다)',
     ]);
     expect(
       within(section).getByText(

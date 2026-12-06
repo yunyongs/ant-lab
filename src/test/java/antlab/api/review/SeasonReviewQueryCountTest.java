@@ -16,7 +16,8 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 /** The statement count of a review does not depend on the number of turns or feed rows, and nothing writes or locks. */
 @IntegrationTest
-@Sql(scripts = {"/fixtures/cleanup_season_start.sql", "/fixtures/history_pool.sql", "/fixtures/replay_months.sql"})
+@Sql(scripts = {"/fixtures/cleanup_season_start.sql", "/fixtures/history_pool.sql", "/fixtures/replay_months.sql",
+        "/fixtures/turn_returns.sql"})
 @Sql(scripts = "/fixtures/cleanup_season_start.sql", executionPhase = ExecutionPhase.AFTER_TEST_METHOD)
 class SeasonReviewQueryCountTest {
 
@@ -63,5 +64,30 @@ class SeasonReviewQueryCountTest {
             assertThat(s).doesNotStartWith("insert").doesNotStartWith("update").doesNotStartWith("delete");
             assertThat(s).doesNotContain("for update").doesNotContain("for share").doesNotContain("for no key update");
         }
+    }
+
+    /**
+     * A blind review adds a fixed four statements to a real one (the season labels of the name view, the revealed labels with their
+     * positions, the path factors, the pool assets), whatever the reveal size.
+     */
+    @Test
+    void blindReviewAddsAFixedNumberOfStatementsWhateverTheRevealSize() throws Exception {
+        long real = ReviewApiSupport.finishedSeason(mvc, jdbc, 12);
+        long twoRevealed = ReviewApiSupport.blindSeasonWithFixturePath(mvc, jdbc, 12);
+        long oneRevealed = ReviewApiSupport.blindSeasonWithFixturePath(mvc, jdbc, 12);
+        ReviewApiSupport.finish(jdbc, twoRevealed);
+        ReviewApiSupport.finish(jdbc, oneRevealed);
+        jdbc.update("""
+                UPDATE season_asset_label SET masked = FALSE, label = NULL
+                WHERE season_id = ? AND public_id = (SELECT min(public_id) FROM season_asset_label WHERE season_id = ? AND masked)""",
+                oneRevealed, oneRevealed);
+
+        int realCount = measure(real).size();
+        List<String> two = measure(twoRevealed);
+        List<String> one = measure(oneRevealed);
+
+        assertThat(two).hasSameSizeAs(one);
+        assertThat(two.size()).as("real %d, blind %d", realCount, two.size()).isEqualTo(realCount + 4);
+        assertThat(two.stream().filter(s -> s.toLowerCase(Locale.ROOT).startsWith("select")).count()).isEqualTo(two.size());
     }
 }

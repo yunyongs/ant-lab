@@ -5,7 +5,7 @@ export const REVEAL_FOOTER = '이 시즌에 쓰인 달은 아래 턴 목록에 �
 export const REVEAL_POSITION_FOOTER =
   "이름표의 포지션은 시작일 기준 지난 3년, '이 시즌 실제'는 이 시즌의 달로 다시 잰 것이다.";
 export const SEASON_POSITION_UNMEASURABLE =
-  '이 시즌 실제: 잴 수 없음(달이 부족하다)';
+  '이 시즌 실제: 잴 수 없음(오른 달이나 빠진 달이 부족하다)';
 
 export function revealRow(
   label: string,

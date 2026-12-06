@@ -10,8 +10,8 @@ import java.util.Map;
 
 /**
  * The season-measured position of every pool asset (PLAN §4.10, third position): the pool judged again on the monthly KRW returns of
- * turns 1..T. One rule for the report and the review, so the two readers cannot drift. A null value means the season gave too few
- * months to measure.
+ * turns 1..T. One rule for the report and the review, so the two readers cannot drift. A missing value means the season has too few
+ * up or down market months to measure (PLAN §4.10: 6 months, 3 up, 3 down). A pool without the market proxy is a contradictory source.
  */
 public final class SeasonMeasuredPositions {
 
@@ -28,7 +28,7 @@ public final class SeasonMeasuredPositions {
         List<BigDecimal> krReturns = poolReturns.get(BENCH_KR);
         List<BigDecimal> usReturns = poolReturns.get(BENCH_US);
         if (krReturns == null || usReturns == null) {
-            return Map.of();
+            throw new IllegalStateException("시즌 실측 원천이 모순이다: 시장 대용 종목이 풀에 없다");
         }
         for (int i = 0; i < turns; i++) {
             market.add(PositionMeter.marketReturn(krReturns.get(i), usReturns.get(i)));

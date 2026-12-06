@@ -6,9 +6,11 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Review API test helpers. A season's stored path is replaced by SQL so that turn 1 is the fixture month with the fixture
@@ -46,10 +48,26 @@ public final class ReviewApiSupport {
 
     /** An IN_PROGRESS season of {@code turns} turns whose stored path is the one described in the class comment. */
     static long seasonWithFixturePath(MockMvcTester mvc, JdbcTemplate jdbc, int turns) throws Exception {
-        long season = startSeason(mvc);
-        List<Long> blocks = new ArrayList<>(jdbc.queryForList(
+        return withFixturePath(jdbc, startSeason(mvc), turns, true);
+    }
+
+    /** A BLIND season started through the API, on the replay months only (no fixture event). */
+    static long blindSeasonWithFixturePath(MockMvcTester mvc, JdbcTemplate jdbc, int turns) throws Exception {
+        MockHttpServletResponse r = mvc.post().uri("/api/v1/seasons").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"riskLimit\": \"-0.20\", \"formation\": {\"goalkeeper\": 10, \"defender\": 30,"
+                        + " \"midfielder\": 30, \"forward\": 30}, \"pathLength\": 12, \"nameMode\": \"BLIND\"}")
+                .exchange().getResponse();
+        if (r.getStatus() != 201) {
+            throw new IllegalStateException("블라인드 시즌 시작 실패: " + r.getStatus());
+        }
+        return withFixturePath(jdbc, JsonMapper.shared().readTree(r.getContentAsString()).get("id").asLong(), turns, false);
+    }
+
+    private static long withFixturePath(JdbcTemplate jdbc, long season, int turns, boolean withEvents) {
+        // a blind review reads the returns of the path, and only the replay months carry the exchange-rate change they need
+        List<Long> blocks = withEvents ? new ArrayList<>(jdbc.queryForList(
                 "SELECT id FROM month_block WHERE month_start IN (DATE '2001-02-01', DATE '2001-03-01') ORDER BY month_start",
-                Long.class));
+                Long.class)) : new ArrayList<>();
         blocks.addAll(jdbc.queryForList("SELECT id FROM month_block WHERE month_start >= DATE '2007-01-01' "
                 + "AND rate_dir IS NULL AND prob_p1 IS NULL AND event_summary IS NULL AND events_reviewed = TRUE ORDER BY month_start", Long.class));
         jdbc.update("DELETE FROM season_path WHERE season_id = ?", season);

@@ -1,6 +1,7 @@
 package antlab.scoring;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import antlab.asset.Position;
 import antlab.scoring.SeasonReportSources.AssetKey;
@@ -61,10 +62,56 @@ class SeasonMeasuredPositionsTest {
     }
 
     @Test
-    void aPoolWithoutTheMarketProxyMeasuresNothing() {
+    void aPoolWithoutTheMarketProxyIsAContradictorySource() {
         Map<AssetKey, List<BigDecimal>> pool = pool(12);
         pool.remove(US);
 
-        assertThat(SeasonMeasuredPositions.measure(pool, 12)).isEmpty();
+        assertThatThrownBy(() -> SeasonMeasuredPositions.measure(pool, 12)).isInstanceOf(IllegalStateException.class);
+    }
+
+    private static List<BigDecimal> list(String... values) {
+        List<BigDecimal> out = new ArrayList<>();
+        for (String v : values) {
+            out.add(v == null ? null : new BigDecimal(v));
+        }
+        return out;
+    }
+
+    private static Map<AssetKey, List<BigDecimal>> poolOf(List<BigDecimal> market, List<BigDecimal> asset) {
+        Map<AssetKey, List<BigDecimal>> pool = new LinkedHashMap<>();
+        pool.put(KR, market);
+        pool.put(US, market);
+        pool.put(AMPLIFIER, asset);
+        return pool;
+    }
+
+    @Test
+    void exactlySixMonthsWithThreeUpAndThreeDownIsMeasured() {
+        List<BigDecimal> m = list("0.05", "0.05", "0.05", "-0.05", "-0.05", "-0.05");
+
+        Map<AssetKey, Position> measured = SeasonMeasuredPositions.measure(poolOf(m, m), 6);
+
+        assertThat(measured).containsKeys(AMPLIFIER, KR, US);
+    }
+
+    @Test
+    void twoUpMonthsOrTwoDownMonthsAreNotMeasured() {
+        List<BigDecimal> twoUp = list("0.05", "0.05", "-0.05", "-0.05", "-0.05", "-0.05");
+        List<BigDecimal> twoDown = list("0.05", "0.05", "0.05", "0.05", "-0.05", "-0.05");
+
+        assertThat(SeasonMeasuredPositions.measure(poolOf(twoUp, twoUp), 6)).isEmpty();
+        assertThat(SeasonMeasuredPositions.measure(poolOf(twoDown, twoDown), 6)).isEmpty();
+    }
+
+    @Test
+    void aLongPathWithOnlyFiveReturnsOfTheAssetIsNotMeasuredForThatAsset() {
+        List<BigDecimal> m = list("0.05", "0.05", "0.05", "-0.05", "-0.05", "-0.05", "0.05", "-0.05", "0.05", "-0.05", "0.05",
+                "-0.05");
+        List<BigDecimal> five = list("0.05", "0.05", "0.05", "-0.05", "-0.05", null, null, null, null, null, null, null);
+
+        Map<AssetKey, Position> measured = SeasonMeasuredPositions.measure(poolOf(m, five), 12);
+
+        assertThat(measured).as("the market proxies have 12 months").containsKeys(KR, US);
+        assertThat(measured).doesNotContainKey(AMPLIFIER);
     }
 }
