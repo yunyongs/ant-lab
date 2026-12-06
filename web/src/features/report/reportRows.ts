@@ -1,6 +1,15 @@
 import { signedChange, type SignedText } from '../format/signedChange.ts';
 import { formatWon } from '../format/money.ts';
-import { ratioWithPercent, ratioWithPoints } from '../format/ratio.ts';
+import {
+  ratioToPercent,
+  ratioWithPercent,
+  ratioWithPoints,
+} from '../format/ratio.ts';
+import {
+  RECOVERY_LABEL,
+  RECOVERY_NULL_REASON,
+  recoveryText,
+} from '../win/winMessages.ts';
 import { NOT_APPLICABLE, NULL_REASON } from './reportMessages.ts';
 import type { Report } from './queries.ts';
 
@@ -35,6 +44,10 @@ function orNone(
   return value === null ? `${NOT_APPLICABLE} (${reason})` : format(value);
 }
 
+// A positive percentage text gets an explicit plus sign; zero and negatives keep theirs.
+const plus = (percent: string) =>
+  percent.startsWith('-') || percent === '0.00%' ? percent : `+${percent}`;
+
 export const META_KEYS: (keyof Report)[] = [
   'seasonStatus',
   'isFinal',
@@ -42,6 +55,11 @@ export const META_KEYS: (keyof Report)[] = [
   'pathLength',
   'pendingOrders',
   'pendingChanges',
+  'inflationAnnualRate',
+  'inflationFinalValue',
+  'sp500FinalValue',
+  'winSteps',
+  'deepLossTurnNo',
 ];
 
 export const GROUPS: GroupDef[] = [
@@ -98,6 +116,17 @@ export const GROUPS: GroupDef[] = [
         label: '최대 낙폭',
         keys: ['maxDrawdown'],
         value: (r) => ratioWithPercent(r.maxDrawdown),
+      },
+      {
+        label: RECOVERY_LABEL,
+        keys: ['recoveryNeeded'],
+        value: (r) =>
+          orNone(r.recoveryNeeded, RECOVERY_NULL_REASON, (v) =>
+            recoveryText(
+              plus(ratioToPercent(v)),
+              ratioToPercent(r.maxDrawdown),
+            ),
+          ),
       },
     ],
   },
