@@ -329,3 +329,14 @@ def test_league_id_never_reaches_the_prompt_and_the_input_is_not_changed(persona
     assert view["season"]["leagueId"] == 4242
     assert prompt.canonical_json(view) == prompt.canonical_json(small_view)
     assert "leagueId" not in build_messages(persona, view)[1].content
+
+
+def test_holdings_keys_beyond_the_pinned_set_never_reach_the_prompt(persona, small_view):
+    view = copy.deepcopy(small_view)
+    view["holdings"]["balance"] = {"upParticipation": "1.15000000", "stressReturn": "-0.17000000"}
+    text = prompt.canonical_json(view)
+    assert "balance" not in text
+    assert "1.15000000" not in text
+    assert "balance" in view["holdings"]
+    assert prompt.canonical_json(view) == prompt.canonical_json(small_view)
+    assert "balance" not in build_messages(persona, view)[1].content

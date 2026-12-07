@@ -34,6 +34,13 @@
     "goalkeeperValue": "3000000",
     "goalkeeperWeight": "0.1000",
     "unrealizedPnl": "66000",
+    "balance": {
+      "upParticipation": "1.15000000",
+      "downParticipation": "0.85000000",
+      "stressMarketReturn": "-0.20000000",
+      "stressReturn": "-0.17000000",
+      "unjudgedWeight": "0.00000000"
+    },
     "holdings": [
       {
         "assetId": 1000,

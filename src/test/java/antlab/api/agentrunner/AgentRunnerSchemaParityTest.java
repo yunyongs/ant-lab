@@ -138,7 +138,7 @@ class AgentRunnerSchemaParityTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"SeasonDto", "FormationDto", "TurnResultDto", "HoldingsDto", "HoldingDto", "TurnPricesDto",
+    @ValueSource(strings = {"SeasonDto", "FormationDto", "TurnResultDto", "HoldingsDto", "BalanceDto", "HoldingDto", "TurnPricesDto",
             "TurnPriceDto", "PoolAssetDto", "FeedItemDto", "MacroDto", "MacroAxesDto", "MacroAxisDto", "RegimeProbabilitiesDto",
             "SeasonReportDto", "SeasonScoreDto", "SeasonScoreItemsDto"})
     void the_shared_schemas_equal_the_public_ones(String schema) throws Exception {

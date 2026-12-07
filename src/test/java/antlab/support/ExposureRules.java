@@ -95,6 +95,8 @@ public final class ExposureRules {
             // the assumed inflation rate is a rule constant (inf-v1), not a column
             Map.entry(antlab.season.TurnSummaryListDto.class, Set.of("inflationAnnualRate")),
             Map.entry(SeasonReportDto.class, Set.of("inflationAnnualRate")),
+            // the stress line's assumed market move is a rule constant of the balance indicator, not a column
+            Map.entry(antlab.account.HoldingsDto.BalanceDto.class, Set.of("stressMarketReturn")),
             Map.entry(antlab.season.AbandonResultDto.class, Set.of("advancedTurns")),
             Map.entry(antlab.season.LineupChangeDto.class, Set.of("changed")),
             Map.entry(antlab.agent.memory.ReflectionViewDto.Turn.class, Set.of("label")),

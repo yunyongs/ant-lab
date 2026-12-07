@@ -40,4 +40,11 @@ describe('TradeSummary total unrealised P&L', () => {
     expect(screen.queryByText('평가손익 (보유 합계)')).not.toBeInTheDocument();
     expect(screen.queryByText(PNL_BASIS_NOTE)).not.toBeInTheDocument();
   });
+
+  it('shows the balance card next to the formation figures', () => {
+    render(<TradeSummary holdings={holdingsWithMidfielder} />);
+    expect(
+      screen.getByRole('region', { name: '공수 균형' }),
+    ).toBeInTheDocument();
+  });
 });

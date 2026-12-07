@@ -1,3 +1,4 @@
+import { BalanceCard } from '../balance/BalanceCard.tsx';
 import { Change } from '../format/Change.tsx';
 import { formatWon } from '../format/money.ts';
 import { ratioWithPoints } from '../format/ratio.ts';
@@ -47,6 +48,7 @@ export function TradeSummary({ holdings }: { holdings: Holdings }) {
             <span className={styles.muted}>포메이션 이탈</span>
             <span>{ratioWithPoints(holdings.formationDeviation)}</span>
           </div>
+          <BalanceCard holdings={holdings} />
           <WeightBars
             rows={weightRowsOf(holdings, holdings.currentFormation)}
           />

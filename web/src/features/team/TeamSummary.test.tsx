@@ -23,3 +23,13 @@ describe('TeamSummary bars', () => {
     expect(widths).toEqual(['50%', '30%', '18%', '2%']);
   });
 });
+
+describe('TeamSummary balance', () => {
+  it('shows the balance card inside the team summary', () => {
+    render(<TeamSummary holdings={holdingsFixture()} />);
+    const summary = screen.getByRole('region', { name: '팀 요약' });
+    expect(
+      within(summary).getByRole('region', { name: '공수 균형' }),
+    ).toBeInTheDocument();
+  });
+});

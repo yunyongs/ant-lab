@@ -36,6 +36,16 @@ REQUEST_HEADROOM = 4096
 FORBIDDEN_KEYS = frozenset(
     {"seed", "monthblockid", "yearmonth", "engineversion", "seasonpath", "returnkind"}
 )
+# The holdings keys the turn-decision prompts were written with. A later holdings field (the team balance card)
+# stays out of the prompt until a new template id lists it here.
+HOLDINGS_PROMPT_KEYS = frozenset(
+    {
+        "seasonId", "turnNo", "cashBalance", "holdingsValue", "totalValue", "goalkeeperValue",
+        "defenderValue", "midfielderValue", "forwardValue", "goalkeeperWeight", "defenderWeight",
+        "midfielderWeight", "forwardWeight", "currentFormation", "goalkeeperGap", "defenderGap",
+        "midfielderGap", "forwardGap", "formationDeviation", "unrealizedPnl", "holdings",
+    }
+)  # fmt: skip
 _YEAR_MONTH = re.compile(r"(?<!\d)(19|20)\d{2}[-/]\d{2}")
 _PLACEHOLDER = re.compile(r"\{\{(PERSONA|SCHEMA)\}\}")
 
@@ -71,6 +81,12 @@ def canonical_json(turn_view: Mapping[str, Any]) -> str:
     season = turn_view.get("season")
     if isinstance(season, Mapping) and "leagueId" in season:
         turn_view = {**turn_view, "season": {k: v for k, v in season.items() if k != "leagueId"}}
+    holdings = turn_view.get("holdings")
+    if isinstance(holdings, Mapping) and not holdings.keys() <= HOLDINGS_PROMPT_KEYS:
+        turn_view = {
+            **turn_view,
+            "holdings": {k: v for k, v in holdings.items() if k in HOLDINGS_PROMPT_KEYS},
+        }
     _guard(turn_view)
     return json.dumps(turn_view, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
 

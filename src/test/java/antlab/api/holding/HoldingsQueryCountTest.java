@@ -55,9 +55,9 @@ class HoldingsQueryCountTest {
         System.out.println("[T11] 보유 조회 문장 수 (1종목) = " + a.size() + ", (3종목) = " + b.size());
         a.forEach(q -> System.out.println("[T11] 1종목: " + q.replaceAll("\\s+", " ")));
         assertThat(a).hasSameSizeAs(b);
-        // 절댓값: 현재 회원 1 + 시즌 1 + 계좌 1 + 보유 조인 1 (양쪽이 같이 늘어도 잡힌다)
-        assertThat(a).hasSize(4);
-        assertThat(b).hasSize(4);
+        // 절댓값: 현재 회원 1 + 시즌 1 + 계좌 1 + 보유 조인 1 + 기준일 참여율 1 (양쪽이 같이 늘어도 잡힌다)
+        assertThat(a).hasSize(5);
+        assertThat(b).hasSize(5);
         for (List<String> sqls : List.of(a, b)) {
             sqls.forEach(q -> assertThat(q.toLowerCase(Locale.ROOT)).doesNotStartWith("insert").doesNotStartWith("update")
                     .doesNotStartWith("delete"));
