@@ -190,8 +190,9 @@ def _check_style_master(style_master: str | None, masters_dir: Path) -> None:
         if style_master is not None:
             raise PersonaError("style_master must be null until the masters folder exists")
         return
-    if style_master is not None and not any(
-        path.stem == style_master for path in masters_dir.iterdir()
+    # A master is a methodology file <id>.md; README.md and other data there (quotes.csv) are not masters.
+    if style_master is not None and (
+        style_master.lower() == "readme" or not (masters_dir / f"{style_master}.md").is_file()
     ):
         raise PersonaError("style_master must name an existing master")
 

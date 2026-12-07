@@ -139,6 +139,9 @@ def test_a_style_master_must_exist_in_the_masters_folder(tmp_path):
         parse_persona(data, masters_dir=tmp_path / "missing")
     with pytest.raises(PersonaError):
         parse_persona(data, masters_dir=tmp_path)
+    (tmp_path / "sage.csv").write_text("x", encoding="utf-8")
+    with pytest.raises(PersonaError):
+        parse_persona(data, masters_dir=tmp_path)
     (tmp_path / "sage.md").write_text("x", encoding="utf-8")
     assert parse_persona(data, masters_dir=tmp_path).style_master == "sage"
 
@@ -178,7 +181,7 @@ def test_shipped_personas_load_and_match_the_policy(key, repo_root):
     text = (PERSONAS_DIR / f"{key}.md").read_text(encoding="utf-8")
     assert not re.search(r"(?<!\d)(19|20)\d\d(?!\d)", text)
     assert [name for name in DENY_LIST if name in text.lower()] == []
-    assert not (repo_root / "masters").exists()
+    assert [p.name for p in (repo_root / "masters").glob("*.md") if p.name != "README.md"] == []
 
 
 def test_the_expected_personas_ship():
