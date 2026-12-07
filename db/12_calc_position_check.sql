@@ -172,8 +172,8 @@ FROM (VALUES
         (SELECT (count(*) > 0)::text FROM asset_position WHERE system_position IS NOT NULL)),
     ('시장 대용 종목 069500(KR)·SPY(US) 가 asset 에 있다', '2',
         (SELECT count(*)::text FROM asset WHERE (market, ticker) IN (('KR', '069500'), ('US', 'SPY')))),
-    ('합성 시험이 쓰는 번호 구간(9000000000 이상)이 비어 있다', '0',
-        ((SELECT count(*) FROM month_block WHERE id >= 9000000000) + (SELECT count(*) FROM asset WHERE id >= 9100000000)
+    ('합성 시험이 쓰는 번호 구간(종목 900000 이상, 그 밖의 표 9000000000 이상)이 비어 있다', '0',
+        ((SELECT count(*) FROM month_block WHERE id >= 9000000000) + (SELECT count(*) FROM asset WHERE id >= 900000)
        + (SELECT count(*) FROM asset_position WHERE id >= 9200000000) + (SELECT count(*) FROM asset_month_return WHERE id >= 9300000000)
        + (SELECT count(*) FROM fx_month WHERE id >= 9400000000))::text),
     ('합성 시험이 쓰는 달 구간(2097–2099)에 실제 월 블록이 없다', '0',
@@ -363,7 +363,7 @@ BEGIN
     UNION ALL
     SELECT 9300000100 + t, v_us, 9000000000 + t, u FROM zz_fx_m;
     INSERT INTO asset (id, market, ticker, name, asset_type, currency, asset_group_id, listed_on, return_basis) OVERRIDING SYSTEM VALUE
-    SELECT 9100000000 + row_number() OVER (ORDER BY code), market, 'ZZ_' || code, '합성 ' || code, 'STOCK',
+    SELECT 900000 + row_number() OVER (ORDER BY code), market, 'ZZ_' || code, '합성 ' || code, 'STOCK',
            CASE market WHEN 'US' THEN 'USD' ELSE 'KRW' END, v_group, DATE '2000-01-01', 'PRICE'
     FROM zz_fx_asset;
     INSERT INTO asset_position (id, asset_id, base_date, base_price, base_fx_rate) OVERRIDING SYSTEM VALUE

@@ -9,9 +9,11 @@ import java.util.List;
 /**
  * The member's manager rating. The rating row is stored from the first counted season and shown from the third; before
  * that {@code rating} is null and {@code seasonsUntilPublic} says how many counted seasons are missing. Seasons left out
- * of the rating are only counted, never listed. It carries no month, seed or score input.
+ * of the rating are only counted, never listed. It carries no month, seed or score input. Blind seasons are scored and shown
+ * with their season score but are in none of these counts (INT-01: the counts name the two reasons a player can fix or must know).
  */
-@Schema(description = "Manager rating / 매니저 레이팅")
+@Schema(description = "Manager rating. Blind seasons (ratingExclusion BLIND) are scored but are in none of the counts / "
+        + "매니저 레이팅. 블라인드 시즌(ratingExclusion BLIND)은 점수는 있지만 어느 수에도 들지 않는다")
 public record RatingDto(
         @ExposedFrom("rating_history.pillar")
         @Schema(requiredMode = RequiredMode.REQUIRED, description = "Rating pillar; only MANAGER exists now / "

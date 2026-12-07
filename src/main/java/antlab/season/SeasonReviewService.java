@@ -1,11 +1,24 @@
 package antlab.season;
 
 import antlab.common.error.DomainException;
+import antlab.asset.Asset;
+import antlab.asset.AssetRepository;
+import antlab.asset.Position;
 import antlab.common.error.ErrorCode;
 import antlab.league.LeagueEntryRepository;
 import antlab.member.CurrentMember;
+import antlab.scoring.SeasonMeasuredPositions;
+import antlab.scoring.SeasonReportSources.AssetKey;
+import antlab.season.label.RevealedAssetLabelRow;
+import antlab.season.label.SeasonAssetLabelRepository;
+import antlab.season.label.SeasonAssetNames;
+import antlab.season.label.SeasonNameView;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.math.BigDecimal;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -30,16 +43,23 @@ public class SeasonReviewService {
     private final FormationChangeRepository changes;
     private final TurnFeedRepository feeds;
     private final LeagueEntryRepository leagueEntries;
+    private final SeasonAssetNames assetNames;
+    private final SeasonAssetLabelRepository labels;
+    private final AssetRepository assets;
 
     public SeasonReviewService(CurrentMember currentMember, SeasonRepository seasons, SeasonPathRepository paths,
             FormationChangeRepository changes, TurnFeedRepository feeds,
-            LeagueEntryRepository leagueEntries) {
+            LeagueEntryRepository leagueEntries, SeasonAssetNames assetNames,
+            SeasonAssetLabelRepository labels, AssetRepository assets) {
         this.currentMember = currentMember;
         this.seasons = seasons;
         this.paths = paths;
         this.changes = changes;
         this.feeds = feeds;
         this.leagueEntries = leagueEntries;
+        this.assetNames = assetNames;
+        this.labels = labels;
+        this.assets = assets;
     }
 
     @Transactional(readOnly = true)
@@ -63,9 +83,10 @@ public class SeasonReviewService {
         for (RevealedEventRow e : paths.findRevealedEvents(id)) {
             eventsByTurn.computeIfAbsent(e.turnNo(), t -> new ArrayList<>()).add(ReviewEventDto.from(e));
         }
+        SeasonNameView names = assetNames.forSeason(season);
         Map<Integer, List<ReviewFeedItemDto>> feedByTurn = new TreeMap<>();
         for (RevealedFeedRow f : feeds.findRevealedFeed(id)) {
-            feedByTurn.computeIfAbsent(f.turnNo(), t -> new ArrayList<>()).add(ReviewFeedItemDto.from(f));
+            feedByTurn.computeIfAbsent(f.turnNo(), t -> new ArrayList<>()).add(ReviewFeedItemDto.from(f, names));
         }
         List<ReviewTurnDto> turns = months.stream()
                 .map(m -> new ReviewTurnDto(m.turnNo(), YEAR_MONTH.format(m.monthStart()), m.eventSummary(),
@@ -76,7 +97,43 @@ public class SeasonReviewService {
                 .map(FormationChangeDto::from).toList();
         return new SeasonReviewDto(season.getStatus(), season.getPathLength(), season.getAbandonedTurnNo(),
                 Long.toString(season.getSeed()), season.getEngineVersion(), season.getDataSnapshotDate().toString(),
-                turns, formationChanges);
+                turns, formationChanges, reveal(season));
+    }
+
+    /** The reveal of a finished blind season (the season is FINISHED here: the 409 above comes first); null for a real-name season. */
+    private List<AssetRevealDto> reveal(Season season) {
+        if (season.getNameMode() != NameMode.BLIND) {
+            return null;
+        }
+        List<RevealedAssetLabelRow> rows = labels.findRevealedAssetLabels(season.getId());
+        Map<AssetKey, Position> measured = seasonMeasured(season);
+        return rows.stream().sorted(Comparator.comparing(RevealedAssetLabelRow::label))
+                .map(r -> AssetRevealDto.from(r, measured.get(new AssetKey(r.market().name(), r.ticker())))).toList();
+    }
+
+    /**
+     * The season-measured position of the whole pool, by the same rule and the same two reads as the report. The review turn is the
+     * report turn: the season's current turn.
+     */
+    private Map<AssetKey, Position> seasonMeasured(Season season) {
+        int t = season.getCurrentTurnNo();
+        if (t < 1) {
+            return Map.of();
+        }
+        Map<Long, List<BigDecimal>> returnsByAsset = SeasonPathReturns.byAsset(paths.findTurnFactors(season.getId(), t), t);
+        Map<Long, AssetKey> keys = new HashMap<>();
+        for (Asset a : assets.findAllById(returnsByAsset.keySet())) {
+            keys.put(a.getId(), new AssetKey(a.getMarket().name(), a.getTicker()));
+        }
+        Map<AssetKey, List<BigDecimal>> poolReturns = new LinkedHashMap<>();
+        returnsByAsset.forEach((assetId, list) -> {
+            AssetKey key = keys.get(assetId);
+            if (key == null) {
+                throw new IllegalStateException("복기 원천이 모순이다: 종목을 찾을 수 없다");
+            }
+            poolReturns.put(key, list);
+        });
+        return SeasonMeasuredPositions.measure(poolReturns, t);
     }
 
     /** Turn numbers must run 1..pathLength without a gap; anything else is a contradictory source (common 500). */

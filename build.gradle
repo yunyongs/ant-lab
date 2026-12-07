@@ -61,6 +61,7 @@ tasks.named('test') {
     inputs.dir('db').withPropertyName('sqlScripts').withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir('events').withPropertyName('eventFiles').withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir('feed').withPropertyName('feedFiles').withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir('masters').withPropertyName('mastersFiles').withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file('docs/api/openapi.yaml').withPropertyName('openApiContract').withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file('docs/api/engine.yaml').withPropertyName('engineContract').withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file('docs/api/agent-runner.yaml').withPropertyName('agentRunnerContract').withPathSensitivity(PathSensitivity.RELATIVE)
@@ -91,6 +92,11 @@ tasks.named('processResources') {
     from('feed') {
         include '*.csv'
         into 'feed'
+    }
+    // The quote cards (masters/quotes.csv) are read from the classpath at start.
+    from('masters') {
+        include '*.csv'
+        into 'masters'
     }
 }
 

@@ -1,5 +1,6 @@
 package antlab.asset;
 
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.repository.Repository;
 
@@ -7,4 +8,7 @@ import org.springframework.data.repository.Repository;
 public interface AssetGroupRepository extends Repository<AssetGroup, Long> {
 
     Optional<AssetGroup> findById(Long id);
+
+    /** Several groups in one statement (the label rule needs the group names of a whole pool). */
+    List<AssetGroup> findAllById(Iterable<Long> ids);
 }

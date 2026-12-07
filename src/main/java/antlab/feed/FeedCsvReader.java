@@ -8,13 +8,13 @@ import java.util.List;
  * the expected names exactly (case, order, no BOM), every record must have the header's column count (a trailing blank line fails), an
  * unquoted empty cell is NULL ({@code null}) and a quoted empty cell is an empty string. LF and CRLF both end a record.
  */
-final class FeedCsvReader {
+public final class FeedCsvReader {
 
     private FeedCsvReader() {
     }
 
     /** Data rows without the header row. */
-    static List<List<String>> read(String text, List<String> expectedHeader) {
+    public static List<List<String>> read(String text, List<String> expectedHeader) {
         if (text.startsWith("\uFEFF")) {
             throw new IllegalStateException("CSV: byte order mark");
         }

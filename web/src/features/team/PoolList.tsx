@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router';
 import { advanceKey } from '../turn/queries.ts';
 import { OrderSheet } from './OrderSheet.tsx';
 import { PoolRow } from './PoolRow.tsx';
+import { BLIND_POOL_HEADER } from './poolMessages.ts';
 import controlStyles from './PoolControls.module.css';
 import { PoolControls } from './PoolControls.tsx';
 import {
@@ -44,6 +45,7 @@ export function PoolList({
   const filters = withKnownGroup(parseFilters(params), groups);
   const searchRef = useRef<HTMLInputElement | null>(null);
   const shown = applyPoolView(assets, filters);
+  const blind = assets.some((asset) => asset.masked);
   const viewParams = Object.values(PARAM);
 
   // Only the six view parameters are touched; replace keeps history short.
@@ -72,6 +74,7 @@ export function PoolList({
   return (
     <section aria-label="종목 풀" className={styles.section}>
       <h3 className={styles.sectionTitle}>종목 풀</h3>
+      {blind && <p className={styles.muted}>{BLIND_POOL_HEADER}</p>}
       <PoolControls
         filters={filters}
         groups={groups}
@@ -79,6 +82,7 @@ export function PoolList({
         onReset={reset}
         showReset={shown.length > 0}
         searchRef={searchRef}
+        blind={blind}
       />
       <p className={controlStyles.count} role="status">
         {isFiltered(filters)

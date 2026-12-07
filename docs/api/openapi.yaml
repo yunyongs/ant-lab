@@ -23,10 +23,11 @@ paths:
       operationId: getPool
       summary: Asset pool on the reference date / 기준일 종목 풀
       description: |-
-        Returns the whole pool of the server-configured reference date, ordered by market and asset code. Each asset carries its system-judged position and the judgment basis (participation rates, volatility, maximum drawdown; KRW, monthly, 8 decimal places).
+        Returns the whole pool of the server-configured reference date, ordered by market and asset code. Each asset carries its system-judged position and the judgment basis (participation rates, volatility, maximum drawdown; KRW, monthly, 8 decimal places). Season-less, real names. A season screen uses /api/v1/seasons/{seasonId}/pool.
 
         서버 설정의 기준일 풀 전체를 시장·종목코드 순서로 준다. 시스템 판정 포지션과
         판정 근거(참여율·변동성·최대 낙폭, 원화·월 단위·소수 8자리)를 함께 준다.
+        시즌 없는 실명 목록이다. 시즌 화면은 /api/v1/seasons/{seasonId}/pool 을 쓴다.
       responses:
         '200':
           description: Pool on the reference date / 기준일 풀
@@ -44,6 +45,28 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/quotes:
+    get:
+      tags: [quote]
+      operationId: listQuotes
+      summary: Quote and anecdote cards / 명언·일화 카드
+      description: |-
+        Returns the cards of masters/quotes.csv in file order: sayings with the speaker, one anecdote (not evidence) and one plain calculation. The cards are shown on the season review page only and never enter the turn feed, alerts, rankings or the agent input. A saying is not evidence.
+
+        masters/quotes.csv 의 카드를 파일 순서로 준다. 말한 사람이 있는 명언, 증거가 아닌 일화 하나, 단순 산수 하나다. 카드는 시즌 복기 화면에만 쓰고 턴 피드·알림·랭킹·에이전트 입력에는 들어가지 않는다. 명언은 증거가 아니다.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Cards in file order / 파일 순서의 카드
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuoteListDto'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
         '500':
           $ref: '#/components/responses/InternalError'
   /api/v1/auth/signup:
@@ -248,8 +271,11 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: A path of the requested length cannot be built — PATH_TOO_LONG / 요청한 길이의 경로를 만들 수 없다 — PATH_TOO_LONG
-          x-error-codes: [PATH_TOO_LONG]
+          description: |-
+            The season cannot be started as asked — PATH_TOO_LONG (a path of the requested length cannot be built), NAME_MODE_NOT_ALLOWED (a BLIND season for an agent member, for a league entry (leagueId), or while the operator has turned the flag antlab.season.blind.enabled off)
+
+            요청대로 시작할 수 없다 — PATH_TOO_LONG(요청한 길이의 경로를 만들 수 없다), NAME_MODE_NOT_ALLOWED(에이전트 회원이거나 리그 참가(leagueId)인 BLIND 시즌, 또는 운영자가 antlab.season.blind.enabled 를 꺼 둔 때)
+          x-error-codes: [PATH_TOO_LONG, NAME_MODE_NOT_ALLOWED]
           content:
             application/problem+json:
               schema:
@@ -431,6 +457,59 @@ paths:
         '409':
           description: That turn has not been played yet — TURN_NOT_REACHED / 아직 진행하지 않은 턴이다 — TURN_NOT_REACHED
           x-error-codes: [TURN_NOT_REACHED]
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/seasons/{seasonId}/pool:
+    get:
+      tags: [pool]
+      operationId: getSeasonPool
+      summary: Asset pool of a season / 시즌의 종목 풀
+      description: |-
+        Returns the pool of the season's reference date under the season's names, ordered like the season-less pool in a REAL season and by market, group name, position and label in a BLIND season. A season screen uses this route and never the season-less pool. In a BLIND season a masked stock has a label as its name, no ticker and a season-scoped id, and its indicators are rounded to 2 decimal places (still sent with 8).
+
+        시즌 기준일의 풀을 그 시즌의 이름으로 준다. 실명 시즌은 시즌 없는 풀과 같은 순서, 블라인드 시즌은 시장·그룹 이름·포지션·이름표 순서다. 시즌 화면은 이 경로를 쓰고 시즌 없는 풀은 쓰지 않는다. 블라인드 시즌에서 가린 주식은 이름 자리에 이름표가 있고 코드가 없으며 시즌 범위 번호를 쓰고, 지표는 소수 2자리로 반올림해(8자리로 보낸다) 준다.
+      parameters:
+        - name: seasonId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Pool of the season / 시즌의 풀
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeasonPoolDto'
+        '400':
+          description: The season number is not a number — INVALID_ARGUMENT / 시즌 번호가 숫자가 아니다 — INVALID_ARGUMENT
+          x-error-codes: [INVALID_ARGUMENT]
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          description: The season does not exist — NOT_FOUND / 시즌이 없다 — NOT_FOUND
+          x-error-codes: [NOT_FOUND]
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: |-
+            The pool is not ready — POOL_NOT_LOADED (no rows), POOL_NOT_JUDGED (some assets have no judgment)
+
+            풀이 준비되지 않았다 — POOL_NOT_LOADED(행 없음), POOL_NOT_JUDGED(판정 빈 종목 있음)
+          x-error-codes: [POOL_NOT_LOADED, POOL_NOT_JUDGED]
           content:
             application/problem+json:
               schema:
@@ -1352,9 +1431,9 @@ paths:
       operationId: getMyRating
       summary: My manager rating / 내 매니저 레이팅
       description: |-
-        Returns the manager rating of the signed-in member: the weighted mean of the last five counted season scores (weights 5, 4, 3, 2, 1 from the newest), seasons ordered by when they finished. The rating is null until three seasons are counted (seasonsUntilPublic says how many are missing). Seasons left out of the rating are only counted: notStartedCount (a human abandoned before turn 3) and noScoreCount (no path distribution). Finished seasons are scored first; if the engine cannot answer, the answer is still 200 and pendingSeasons counts the seasons scored on a later request. history lists the counted seasons newest first, at most 20.
+        Returns the manager rating of the signed-in member: the weighted mean of the last five counted season scores (weights 5, 4, 3, 2, 1 from the newest), seasons ordered by when they finished. The rating is null until three seasons are counted (seasonsUntilPublic says how many are missing). Seasons left out of the rating are only counted: notStartedCount (a human abandoned before turn 3) and noScoreCount (no path distribution). Blind seasons (ratingExclusion BLIND) are left out too and are in none of these counts; their own score shows ratingExclusion BLIND. Finished seasons are scored first; if the engine cannot answer, the answer is still 200 and pendingSeasons counts the seasons scored on a later request. history lists the counted seasons newest first, at most 20.
 
-        로그인한 회원의 매니저 레이팅을 준다: 집계된 최근 다섯 시즌 점수의 가중 평균(최근부터 5·4·3·2·1)이며 시즌 순서는 끝난 순서다. 세 시즌이 집계되기 전에는 레이팅이 null 이다(seasonsUntilPublic 은 모자란 시즌 수). 레이팅에서 빠진 시즌은 횟수만 센다: notStartedCount(사람이 3턴 전에 포기), noScoreCount(경로 분포 없음). 끝난 시즌은 먼저 채점하며, 엔진이 답하지 못해도 200 으로 답하고 pendingSeasons 가 나중 요청에서 채점할 시즌 수를 센다. history 는 집계된 시즌을 최근 것부터 최대 20개 준다.
+        로그인한 회원의 매니저 레이팅을 준다: 집계된 최근 다섯 시즌 점수의 가중 평균(최근부터 5·4·3·2·1)이며 시즌 순서는 끝난 순서다. 세 시즌이 집계되기 전에는 레이팅이 null 이다(seasonsUntilPublic 은 모자란 시즌 수). 레이팅에서 빠진 시즌은 횟수만 센다: notStartedCount(사람이 3턴 전에 포기), noScoreCount(경로 분포 없음). 블라인드 시즌(ratingExclusion BLIND)도 빠지지만 어느 수에도 들지 않으며, 그 시즌의 점수에 ratingExclusion BLIND 가 보인다. 끝난 시즌은 먼저 채점하며, 엔진이 답하지 못해도 200 으로 답하고 pendingSeasons 가 나중 요청에서 채점할 시즌 수를 센다. history 는 집계된 시즌을 최근 것부터 최대 20개 준다.
       security:
         - bearerAuth: []
       responses:
@@ -1439,9 +1518,9 @@ paths:
       operationId: getManagerLeaderboard
       summary: Manager leaderboard / 감독 리더보드
       description: |-
-        Returns the manager leaderboard to any signed-in member. Members are ranked by the career score L only: the trimmed mean of the season scores S of their newest 10 counted seasons minus half their sample standard deviation, rounded to 2 places once; ties share the better rank. A member is listed once they have 3 (human) or 5 (agent) counted seasons; below that they are only counted in unranked, and the viewer sees their own progress in me. The formula is provisional until its status is FINAL, and its version and weights are in the answer. A finished seat of a league that is still open is hidden from S and L (counted as awaitingLeagueClose) until the league closes. The detection result of an agent's model is a report only, and the mean valuation multiple is shown but never ranks; neither filters or reorders rows. kind filters the rows (ALL, HUMAN, AGENT); unranked and me ignore it. No member, season or owner identifier is in the answer. No paging.
+        Returns the manager leaderboard to any signed-in member. Members are ranked by the career score L only: the trimmed mean of the season scores S of their newest 10 counted seasons minus half their sample standard deviation, rounded to 2 places once; ties share the better rank. A member is listed once they have 3 (human) or 5 (agent) counted seasons; below that they are only counted in unranked, and the viewer sees their own progress in me. The formula is provisional until its status is FINAL, and its version and weights are in the answer. A finished seat of a league that is still open is hidden from S and L (counted as awaitingLeagueClose) until the league closes. A blind season is counted as blind and never ranked. The detection result of an agent's model is a report only, and the mean valuation multiple is shown but never ranks; neither filters or reorders rows. kind filters the rows (ALL, HUMAN, AGENT); unranked and me ignore it. No member, season or owner identifier is in the answer. No paging.
 
-        로그인한 모든 회원에게 감독 리더보드를 준다. 순위는 경력 점수 L 하나로만 매긴다: 최근 집계 시즌 10개의 시즌 점수 S 를 절사 평균한 값에서 표본 표준편차의 절반을 빼고 소수 2자리에서 한 번만 반올림한 값이며, 동률은 좋은 순위를 함께 받는다. 집계 시즌이 3개(사람) 또는 5개(에이전트)가 되어야 표에 오르고, 그 전에는 unranked 에 수로만 들어가며 보는 사람은 me 에서 자신의 진행을 본다. 공식은 상태가 FINAL 이 될 때까지 잠정이며 판과 가중치를 답에 싣는다. 아직 열린 리그의 끝난 자리는 리그가 닫힐 때까지 S 와 L 에서 숨기고 awaitingLeagueClose 로 센다. 에이전트 모델의 탐지 결과는 보고 전용이고 평균 평가 배수는 보이기만 할 뿐 순위에 쓰지 않으며, 둘 다 행을 거르거나 순서를 바꾸지 않는다. kind 는 행을 거른다(ALL, HUMAN, AGENT). unranked 와 me 는 kind 와 무관하다. 회원·시즌·소유자 식별자는 답에 없다. 쪽 나누기 없음.
+        로그인한 모든 회원에게 감독 리더보드를 준다. 순위는 경력 점수 L 하나로만 매긴다: 최근 집계 시즌 10개의 시즌 점수 S 를 절사 평균한 값에서 표본 표준편차의 절반을 빼고 소수 2자리에서 한 번만 반올림한 값이며, 동률은 좋은 순위를 함께 받는다. 집계 시즌이 3개(사람) 또는 5개(에이전트)가 되어야 표에 오르고, 그 전에는 unranked 에 수로만 들어가며 보는 사람은 me 에서 자신의 진행을 본다. 공식은 상태가 FINAL 이 될 때까지 잠정이며 판과 가중치를 답에 싣는다. 아직 열린 리그의 끝난 자리는 리그가 닫힐 때까지 S 와 L 에서 숨기고 awaitingLeagueClose 로 센다. 블라인드 시즌은 blind 로 세고 순위에 넣지 않는다. 에이전트 모델의 탐지 결과는 보고 전용이고 평균 평가 배수는 보이기만 할 뿐 순위에 쓰지 않으며, 둘 다 행을 거르거나 순서를 바꾸지 않는다. kind 는 행을 거른다(ALL, HUMAN, AGENT). unranked 와 me 는 kind 와 무관하다. 회원·시즌·소유자 식별자는 답에 없다. 쪽 나누기 없음.
       parameters:
         - name: kind
           in: query
@@ -1658,6 +1737,97 @@ components:
           type: string
           format: decimal
           description: Maximum drawdown, 0 or less (−0.35 = −35%) / 최대 낙폭, 0 이하(−0.35 = −35%)
+    QuoteListDto:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          description: Cards in file order / 파일 순서의 카드
+          items:
+            $ref: '#/components/schemas/QuoteDto'
+    QuoteDto:
+      type: object
+      required: [id, kind, text, speaker]
+      properties:
+        id:
+          type: string
+          description: Card id, unique in the file / 카드 번호, 파일 안에서 유일
+        kind:
+          $ref: '#/components/schemas/QuoteKind'
+          description: QUOTE is a saying, ANECDOTE a story that is not evidence, ARITHMETIC a plain calculation / QUOTE 는 명언, ANECDOTE 는 증거가 아닌 일화, ARITHMETIC 은 단순 산수
+        text:
+          type: string
+          description: Korean text of the card / 카드의 한국어 문장
+        speaker:
+          type: [string, 'null']
+          description: Speaker with title; null unless the kind is QUOTE / 직함을 포함한 말한 사람, QUOTE 가 아니면 null
+    QuoteKind:
+      type: string
+      enum: [QUOTE, ANECDOTE, ARITHMETIC]
+    SeasonPoolDto:
+      type: object
+      required: [nameMode, assets]
+      properties:
+        nameMode:
+          $ref: '#/components/schemas/NameMode'
+        assets:
+          type: array
+          items:
+            $ref: '#/components/schemas/SeasonPoolAssetDto'
+    SeasonPoolAssetDto:
+      type: object
+      required: [assetId, market, ticker, name, assetType, returnBasis, proxyIndexName,
+                 groupId, groupName, groupKind, systemPosition,
+                 upParticipation, downParticipation, volatility, maxDrawdown, masked]
+      properties:
+        assetId:
+          type: integer
+          format: int64
+          description: 'Season-scoped asset id: in a REAL season the pool asset id, in a BLIND season a per-season id (1,000,000 or more) that only this list resolves. Not shown to the player / 시즌 범위 종목 번호: 실명 시즌은 풀 종목 번호, 블라인드 시즌은 시즌마다 다른 번호(1,000,000 이상)이며 이 목록만 풀어 준다. 표시하지 않는다'
+        market:
+          $ref: '#/components/schemas/Market'
+        ticker:
+          type: [string, 'null']
+          description: Null for a masked asset / 가린 종목이면 null
+        name:
+          type: string
+          description: The label for a masked asset, otherwise the asset name / 가린 종목은 이름표, 아니면 종목 이름
+        assetType:
+          $ref: '#/components/schemas/AssetType'
+        returnBasis:
+          $ref: '#/components/schemas/ReturnBasis'
+        proxyIndexName:
+          type: [string, 'null']
+          description: Generic name of the index that fills the months without an actual return, for any asset that has proxy months (ETF or stock) / 실제 수익률이 없는 달을 채우는 대체 지수의 일반 이름(대체 달이 있는 ETF·개별 주식)
+        groupId:
+          type: integer
+          format: int64
+        groupName:
+          type: string
+        groupKind:
+          $ref: '#/components/schemas/AssetGroupKind'
+        systemPosition:
+          $ref: '#/components/schemas/Position'
+        upParticipation:
+          type: string
+          format: decimal
+          description: Up-market participation rate (months the market rose 1% or more, in KRW); two decimal places for a masked asset / 상승장 참여율(시장이 1% 이상 오른 달, 원화). 가린 종목은 소수 2자리
+        downParticipation:
+          type: string
+          format: decimal
+          description: Down-market participation rate (months the market fell 1% or more, in KRW); two decimal places for a masked asset / 하락장 참여율(시장이 1% 이상 빠진 달, 원화). 가린 종목은 소수 2자리
+        volatility:
+          type: string
+          format: decimal
+          description: Sample standard deviation of monthly returns (not annualized); two decimal places for a masked asset / 월 수익률 표본 표준편차(연율화 안 함). 가린 종목은 소수 2자리
+        maxDrawdown:
+          type: string
+          format: decimal
+          description: Maximum drawdown, 0 or less (−0.35 = −35%); two decimal places for a masked asset / 최대 낙폭, 0 이하(−0.35 = −35%). 가린 종목은 소수 2자리
+        masked:
+          type: boolean
+          description: True when the name and ticker are hidden until the review / 복기까지 이름과 코드를 가렸으면 true
     StartSeasonRequest:
       type: object
       description: |-
@@ -1681,6 +1851,10 @@ components:
           type: integer
           format: int64
           description: Enter this league (only its owner and the owner's agents may). The league fixes the path; pathLength must then be omitted or equal the league's / 이 리그에 참가한다(리그 소유자와 소유자의 에이전트만). 경로는 리그가 정하므로 pathLength 는 생략하거나 리그와 같아야 한다
+        nameMode:
+          $ref: '#/components/schemas/NameMode'
+          default: REAL
+          description: Name mode of the season, fixed at start. BLIND hides the names and codes of individual stocks until the review. Not allowed for an agent or together with leagueId / 시즌의 이름 방식, 시작 때 고정. BLIND는 개별 주식의 이름과 코드를 복기까지 가린다. 에이전트나 leagueId와 함께는 쓸 수 없다
     SignupRequest:
       type: object
       description: |-
@@ -1843,7 +2017,7 @@ components:
         시드·엔진 버전·기준일·스냅샷 날짜·회원 번호·버전·시각은 싣지 않는다
       required: [id, status, currentTurnNo, pathLength, riskLimit, startFormation, currentFormation,
                  initialCash, cashBalance, latestTotalValue, totalReturn, feeRateKr, feeRateUs, fxSpreadRate,
-                 abandonedTurnNo, notStarted, leagueId]
+                 abandonedTurnNo, notStarted, leagueId, nameMode]
       properties:
         id:
           type: integer
@@ -1906,6 +2080,9 @@ components:
           type: [integer, 'null']
           format: int64
           description: The league this season entered. null for a season outside any league / 이 시즌이 참가한 리그. 리그 밖의 시즌이면 null
+        nameMode:
+          $ref: '#/components/schemas/NameMode'
+          description: 'Name mode, fixed at start: REAL or BLIND (individual stocks shown under labels until the review) / 이름 방식, 시작 때 고정: REAL 또는 BLIND(개별 주식을 복기까지 이름표로 보인다)'
     SeasonListDto:
       type: object
       description: All seasons of the current member (newest season number first). No paging / 현재 회원의 시즌 전부(시즌 번호 내림차순). 쪽 나누기 없음
@@ -2020,7 +2197,7 @@ components:
         assetId:
           type: integer
           format: int64
-          description: Asset identifier (the same as assetId in the pool response) / 종목 식별자(풀 응답의 assetId 와 같다)
+          description: 'Season-scoped asset id: in a REAL season the pool asset id, in a BLIND season a per-season id (1,000,000 or more) that only /api/v1/seasons/{seasonId}/pool resolves / 시즌 범위 종목 번호: 실명 시즌은 풀 종목 번호, 블라인드 시즌은 시즌마다 다른 번호(1,000,000 이상)이며 /api/v1/seasons/{seasonId}/pool만 풀어 준다'
         declaredPosition:
           $ref: '#/components/schemas/Position'
           description: Declared position during this turn / 이 턴 동안의 선언 포지션
@@ -2087,16 +2264,20 @@ components:
     TurnSummaryListDto:
       type: object
       description: Value line of a season, turns 0 up to the current turn, ascending. Never a future turn / 시즌의 가치 곡선, 0턴부터 현재 턴까지 오름차순. 미래 턴은 없다
-      required: [items]
+      required: [items, inflationAnnualRate]
       properties:
         items:
           type: array
           items:
             $ref: '#/components/schemas/TurnSummaryDto'
+        inflationAnnualRate:
+          type: string
+          format: decimal
+          description: 'Assumed annual inflation rate behind inflationValue, 8 decimal places (0.02500000 = 2.5 %) / inflationValue 의 가정 연 물가 상승률, 소수 8자리(0.02500000 = 2.5%)'
     TurnSummaryDto:
       type: object
-      description: One turn of the value line, turn number, total valuation, cumulative drawdown, period return and market benchmark value. No date or month block / 가치 곡선의 한 턴, 턴 번호, 총 평가액, 누적 낙폭, 기간 수익률, 시장 기준선 평가액. 날짜·월 블록 없음
-      required: [turnNo, totalValue, drawdown, periodReturn, benchmarkValue]
+      description: One turn of the value line, turn number, total valuation, cumulative drawdown, period return, market benchmark value, inflation line and S&P 500 line. No date or month block / 가치 곡선의 한 턴, 턴 번호, 총 평가액, 누적 낙폭, 기간 수익률, 시장 기준선 평가액, 물가 가정선, S&P 500 선. 날짜·월 블록 없음
+      required: [turnNo, totalValue, drawdown, periodReturn, benchmarkValue, inflationValue, sp500Value]
       properties:
         turnNo:
           type: integer
@@ -2118,6 +2299,14 @@ components:
           type: [string, 'null']
           format: decimal
           description: Market benchmark valuation at this turn (the market index proxies bought at turn 0 and held, same initial capital and fees), whole KRW; initial capital at turn 0. Equals benchmark.value of the turn contribution. Null on every item when the benchmark cannot be computed for the season / 이 턴의 시장 기준선 평가액(시장 지수 대용 종목을 0턴에 사서 보유, 같은 초기 자금과 수수료), 원 단위 정수. 0턴은 초기 자금. 턴 기여의 benchmark.value 와 같다. 시즌의 기준선을 계산할 수 없으면 모든 항목에서 null
+        inflationValue:
+          type: string
+          format: decimal
+          description: 'Inflation reference line at this turn: initial capital grown by a flat assumed rate (rule inf-v1, not a CPI series), whole KRW; initial capital at turn 0. A function of the turn number only / 이 턴의 물가 가정선: 초기 자금을 고정 가정 비율로 키운 값(규칙 inf-v1, 실제 물가 지수 아님), 원 단위 정수. 0턴은 초기 자금. 턴 번호만의 함수'
+        sp500Value:
+          type: [string, 'null']
+          format: decimal
+          description: 'S&P 500 display line at this turn (the US index proxy bought at turn 0 with the whole initial capital and held, in won, same fees), whole KRW; initial capital at turn 0. A display line, not a score term. Null on every item when it cannot be computed / 이 턴의 S&P 500 표시선(미국 지수 대용 종목을 0턴에 초기 자금 전부로 사서 보유, 원화, 같은 수수료), 원 단위 정수. 0턴은 초기 자금. 표시선일 뿐 점수 항목이 아니다. 계산할 수 없으면 모든 항목에서 null'
     TurnPricesDto:
       type: object
       description: Prices of the whole pool for one turn (ascending asset number) / 한 턴의 풀 전체 가격(종목 번호 오름차순)
@@ -2137,7 +2326,7 @@ components:
         assetId:
           type: integer
           format: int64
-          description: Asset identifier (the same as assetId in the pool response) / 종목 식별자(풀 응답의 assetId 와 같다)
+          description: 'Season-scoped asset id: in a REAL season the pool asset id, in a BLIND season a per-season id (1,000,000 or more) that only /api/v1/seasons/{seasonId}/pool resolves / 시즌 범위 종목 번호: 실명 시즌은 풀 종목 번호, 블라인드 시즌은 시즌마다 다른 번호(1,000,000 이상)이며 /api/v1/seasons/{seasonId}/pool만 풀어 준다'
         price:
           type: string
           format: decimal
@@ -2297,7 +2486,7 @@ components:
           type: integer
           format: int64
           exclusiveMinimum: 0
-          description: Asset identifier (the same as assetId in the pool response) / 종목 식별자(풀 응답의 assetId 와 같다)
+          description: 'Season-scoped asset id: in a REAL season the pool asset id, in a BLIND season a per-season id (1,000,000 or more) that only /api/v1/seasons/{seasonId}/pool resolves / 시즌 범위 종목 번호: 실명 시즌은 풀 종목 번호, 블라인드 시즌은 시즌마다 다른 번호(1,000,000 이상)이며 /api/v1/seasons/{seasonId}/pool만 풀어 준다'
         quantity:
           type: integer
           format: int32
@@ -2360,7 +2549,7 @@ components:
         assetId:
           type: integer
           format: int64
-          description: Asset identifier (the same as assetId in the pool response) / 종목 식별자(풀 응답의 assetId 와 같다)
+          description: 'Season-scoped asset id: in a REAL season the pool asset id, in a BLIND season a per-season id (1,000,000 or more) that only /api/v1/seasons/{seasonId}/pool resolves / 시즌 범위 종목 번호: 실명 시즌은 풀 종목 번호, 블라인드 시즌은 시즌마다 다른 번호(1,000,000 이상)이며 /api/v1/seasons/{seasonId}/pool만 풀어 준다'
         quantity:
           type: integer
           format: int32
@@ -2519,7 +2708,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Asset identifier (the same as assetId in the pool response). The asset must be held / 종목 식별자(풀 응답의 assetId 와 같다). 보유 중이어야 한다
+          description: 'Season-scoped asset id: in a REAL season the pool asset id, in a BLIND season a per-season id (1,000,000 or more) that only /api/v1/seasons/{seasonId}/pool resolves / 시즌 범위 종목 번호: 실명 시즌은 풀 종목 번호, 블라인드 시즌은 시즌마다 다른 번호(1,000,000 이상)이며 /api/v1/seasons/{seasonId}/pool만 풀어 준다'
         declaredPosition:
           $ref: '#/components/schemas/Position'
           description: The new declared position. If it equals the current one nothing is written / 새 선언 포지션. 현재와 같으면 아무것도 쓰지 않는다
@@ -2534,7 +2723,7 @@ components:
         assetId:
           type: integer
           format: int64
-          description: Asset identifier / 종목 식별자
+          description: 'Season-scoped asset id: in a REAL season the pool asset id, in a BLIND season a per-season id (1,000,000 or more) that only /api/v1/seasons/{seasonId}/pool resolves / 시즌 범위 종목 번호: 실명 시즌은 풀 종목 번호, 블라인드 시즌은 시즌마다 다른 번호(1,000,000 이상)이며 /api/v1/seasons/{seasonId}/pool만 풀어 준다'
         declaredPosition:
           $ref: '#/components/schemas/Position'
           description: Declared position of the open span now / 지금 열린 구간의 선언 포지션
@@ -2804,10 +2993,10 @@ components:
         assetId:
           type: [integer, 'null']
           format: int64
-          description: Asset the sentence is about, null when it names none / 문장이 다루는 종목, 없으면 null
+          description: 'Season-scoped asset id: in a REAL season the pool asset id, in a BLIND season a per-season id (1,000,000 or more) that only /api/v1/seasons/{seasonId}/pool resolves / 시즌 범위 종목 번호: 실명 시즌은 풀 종목 번호, 블라인드 시즌은 시즌마다 다른 번호(1,000,000 이상)이며 /api/v1/seasons/{seasonId}/pool만 풀어 준다'
         body:
           type: string
-          description: The sentence as shown / 보인 문장
+          description: The sentence as shown. In a BLIND season an asset is named by its label / 보인 문장. 블라인드 시즌에서는 종목을 이름표로 부른다
     RankingBoardDto:
       type: object
       description: 'Ranking board of one played turn: seven lists of at most 5 rows each, computed from that turn''s data only / 한 턴의 순위판: 그 턴의 자료만으로 계산한, 줄 5개 이하의 목록 일곱 개'
@@ -2863,7 +3052,7 @@ components:
         assetId:
           type: integer
           format: int64
-          description: Asset identifier (the same as assetId in the pool response) / 종목 식별자(풀 응답의 assetId 와 같다)
+          description: 'Season-scoped asset id: in a REAL season the pool asset id, in a BLIND season a per-season id (1,000,000 or more) that only /api/v1/seasons/{seasonId}/pool resolves / 시즌 범위 종목 번호: 실명 시즌은 풀 종목 번호, 블라인드 시즌은 시즌마다 다른 번호(1,000,000 이상)이며 /api/v1/seasons/{seasonId}/pool만 풀어 준다'
         changeRate:
           type: string
           format: decimal
@@ -2880,7 +3069,7 @@ components:
         assetId:
           type: integer
           format: int64
-          description: Asset identifier (the same as assetId in the pool response) / 종목 식별자(풀 응답의 assetId 와 같다)
+          description: 'Season-scoped asset id: in a REAL season the pool asset id, in a BLIND season a per-season id (1,000,000 or more) that only /api/v1/seasons/{seasonId}/pool resolves / 시즌 범위 종목 번호: 실명 시즌은 풀 종목 번호, 블라인드 시즌은 시즌마다 다른 번호(1,000,000 이상)이며 /api/v1/seasons/{seasonId}/pool만 풀어 준다'
         grade:
           type: integer
           format: int32
@@ -2899,7 +3088,7 @@ components:
         assetId:
           type: integer
           format: int64
-          description: Asset identifier (the same as assetId in the pool response) / 종목 식별자(풀 응답의 assetId 와 같다)
+          description: 'Season-scoped asset id: in a REAL season the pool asset id, in a BLIND season a per-season id (1,000,000 or more) that only /api/v1/seasons/{seasonId}/pool resolves / 시즌 범위 종목 번호: 실명 시즌은 풀 종목 번호, 블라인드 시즌은 시즌마다 다른 번호(1,000,000 이상)이며 /api/v1/seasons/{seasonId}/pool만 풀어 준다'
         streak:
           type: integer
           format: int32
@@ -2929,7 +3118,7 @@ components:
     SeasonReportDto:
       type: object
       description: Season report / 시즌 성적표
-      required: [seasonStatus, isFinal, reportTurns, pathLength, pendingOrders, pendingChanges, initialCash, finalValue, totalReturn, monthlyVolatility, maxDrawdown, baselineFinalValue, baselineReturn, excessReturn, riskLimit, riskBreachTurns, riskBreachDepth, maxSingleWeight, tradeNotional, turnoverAnnual, formationDeviation, measuredFormationDeviation, roleFit, rolePlayersJudged, rolePlayersUnjudged, nudgeShare, nudgeSameTurnShare, totalFee, teamFee, formationChangeFee, platformNudgeFee, formationChanges, formationChangeOrders, changesWithoutOrders, reconMismatchRows, reconTurnBundles, reconManualBundles, reconOutOfRangeRows]
+      required: [seasonStatus, isFinal, reportTurns, pathLength, pendingOrders, pendingChanges, initialCash, finalValue, totalReturn, monthlyVolatility, maxDrawdown, baselineFinalValue, baselineReturn, excessReturn, riskLimit, riskBreachTurns, riskBreachDepth, maxSingleWeight, tradeNotional, turnoverAnnual, formationDeviation, measuredFormationDeviation, roleFit, rolePlayersJudged, rolePlayersUnjudged, nudgeShare, nudgeSameTurnShare, totalFee, teamFee, formationChangeFee, platformNudgeFee, formationChanges, formationChangeOrders, changesWithoutOrders, reconMismatchRows, reconTurnBundles, reconManualBundles, reconOutOfRangeRows, inflationAnnualRate, inflationFinalValue, sp500FinalValue, winSteps, deepLossTurnNo, recoveryNeeded]
       properties:
         seasonStatus:
           $ref: '#/components/schemas/SeasonStatus'
@@ -3117,6 +3306,43 @@ components:
           type: integer
           format: int32
           description: Number of reconciliation rows for turns beyond the path length / 경로 길이를 넘는 턴의 대사 행 수
+        inflationAnnualRate:
+          type: string
+          format: decimal
+          description: 'Assumed annual inflation rate of the inflation line (rule inf-v1), 8 decimal places / 물가 가정선의 가정 연 물가 상승률(규칙 inf-v1), 소수 8자리'
+        inflationFinalValue:
+          type: string
+          format: decimal
+          description: 'Value of the inflation line at the reported turn, whole KRW / 보고 턴에서 물가 가정선의 값, 원 단위 정수'
+        sp500FinalValue:
+          type: [string, 'null']
+          format: decimal
+          description: 'Value of the S&P 500 display line at the reported turn, whole KRW. A display line, not a step and not a score term. null when it cannot be computed / 보고 턴에서 S&P 500 표시선의 값, 원 단위 정수. 표시선이며 단계도 점수 항목도 아니다. 계산할 수 없으면 null'
+        winSteps:
+          $ref: '#/components/schemas/WinStepsDto'
+          description: 'The three steps of winning, shown apart from the score / 점수와 따로 보여 주는 승리의 세 단계'
+        deepLossTurnNo:
+          type: [integer, 'null']
+          format: int32
+          description: 'First turn whose drawdown reached −50 % or worse; null when it never did / 낙폭이 −50% 이하가 된 첫 턴. 한 번도 아니면 null'
+        recoveryNeeded:
+          type: [string, 'null']
+          format: decimal
+          description: 'Return needed to get back from the maximum drawdown to the previous peak = L ÷ (1 − L) with L = −maxDrawdown, 8 decimal places; 0 when there was no drawdown; null when the drawdown was −100 % / 최대 낙폭에서 이전 고점까지 돌아오는 데 필요한 수익률 = L ÷ (1 − L), L = −최대 낙폭, 소수 8자리. 낙폭이 없으면 0, −100%이면 null'
+    WinStepsDto:
+      type: object
+      description: 'The three steps of winning / 승리의 세 단계'
+      required: [survived, beatInflation, matchedMarket]
+      properties:
+        survived:
+          type: boolean
+          description: 'Stayed alive: no turn went past the declared maximum drawdown and the season was not abandoned / 생존: 선언한 최대 낙폭을 넘은 턴이 없고 시즌을 포기하지 않았다'
+        beatInflation:
+          type: boolean
+          description: 'Ended above the inflation line (strictly) / 물가 가정선보다 위에서 끝났다(같으면 아님)'
+        matchedMarket:
+          type: boolean
+          description: 'Ended at or above the market baseline / 시장 기준선 이상에서 끝났다'
     SeasonAnalysisDto:
       type: object
       description: 'Season analysis: baselines, three-way split, trading discipline, noise reaction, platform revenue by order source / 시즌 분석: 기준선·3분해·매매 규율·소음 반응·출발점별 플랫폼 수익'
@@ -3487,7 +3713,7 @@ components:
         Season review for a finished season. Month block number, event number, event key, reference date, member number and times are not included
 
         끝난 시즌의 복기. 월 블록 번호·사건 번호·사건 키·기준일·회원 번호·시각은 싣지 않는다
-      required: [seasonStatus, pathLength, abandonedTurnNo, seed, engineVersion, dataSnapshotDate, turns, formationChanges]
+      required: [seasonStatus, pathLength, abandonedTurnNo, seed, engineVersion, dataSnapshotDate, turns, formationChanges, assetReveal]
       properties:
         seasonStatus:
           $ref: '#/components/schemas/SeasonStatus'
@@ -3521,6 +3747,39 @@ components:
           description: Formation-change history (in change order). An empty list if there is none / 전술 변경 기록(변경 순서). 없으면 빈 목록
           items:
             $ref: '#/components/schemas/FormationChangeDto'
+        assetReveal:
+          type: [array, 'null']
+          description: What each masked asset of a finished BLIND season really was, ordered by label; null for a REAL season / 끝난 BLIND 시즌에서 가렸던 종목이 실제로 무엇이었는지(이름표 순). REAL 시즌이면 null
+          items:
+            $ref: '#/components/schemas/AssetRevealDto'
+    AssetRevealDto:
+      type: object
+      description: 'A masked asset of a finished blind season: its label and what it really was / 끝난 블라인드 시즌에서 가렸던 종목: 이름표와 실제 모습'
+      required: [assetId, label, market, ticker, name, labelPosition, seasonPosition]
+      properties:
+        assetId:
+          type: integer
+          format: int64
+          description: The season-scoped asset id the season showed / 시즌이 보인 시즌 범위 종목 번호
+        label:
+          type: string
+          description: The label the asset wore / 종목이 달았던 이름표
+        market:
+          $ref: '#/components/schemas/Market'
+        ticker:
+          type: string
+          description: The real ticker / 실제 종목 코드
+        name:
+          type: string
+          description: The real name / 실제 종목 이름
+        labelPosition:
+          $ref: '#/components/schemas/Position'
+          description: 'The position the label was built from: the base-date judgement over the three years before the start / 이름표가 만들어진 포지션: 시작일 기준 지난 3년의 판정'
+        seasonPosition:
+          oneOf:
+            - $ref: '#/components/schemas/Position'
+            - type: 'null'
+          description: The position measured again on the months of this season; null when the season has too few up or down months to measure / 이 시즌의 달로 다시 잰 포지션, 오른 달이나 빠진 달이 부족해 잴 수 없으면 null
     ReviewTurnDto:
       type: object
       required: [turnNo, yearMonth, eventSummary, events, feed]
@@ -3563,14 +3822,14 @@ components:
         assetId:
           type: [integer, 'null']
           format: int64
-          description: Asset the item named. null if it named none / 항목이 가리킨 종목. 없으면 null
+          description: 'Season-scoped asset id: in a REAL season the pool asset id, in a BLIND season a per-season id (1,000,000 or more) that only /api/v1/seasons/{seasonId}/pool resolves / 시즌 범위 종목 번호: 실명 시즌은 풀 종목 번호, 블라인드 시즌은 시즌마다 다른 번호(1,000,000 이상)이며 /api/v1/seasons/{seasonId}/pool만 풀어 준다'
         groupId:
           type: [integer, 'null']
           format: int64
           description: Asset group the item named. null if it named none / 항목이 가리킨 그룹. 없으면 null
         body:
           type: string
-          description: The sentence as it was shown / 보인 그대로의 문장
+          description: The sentence as it was shown. In a BLIND season an asset is named by its label / 보인 그대로의 문장. 블라인드 시즌에서는 종목을 이름표로 부른다
         event:
           oneOf:
             - $ref: '#/components/schemas/ReviewEventDto'
@@ -3708,7 +3967,7 @@ components:
         assetId:
           type: integer
           format: int64
-          description: Asset identifier (the same as assetId in the pool response) / 종목 식별자(풀 응답의 assetId 와 같다)
+          description: 'Season-scoped asset id: in a REAL season the pool asset id, in a BLIND season a per-season id (1,000,000 or more) that only /api/v1/seasons/{seasonId}/pool resolves / 시즌 범위 종목 번호: 실명 시즌은 풀 종목 번호, 블라인드 시즌은 시즌마다 다른 번호(1,000,000 이상)이며 /api/v1/seasons/{seasonId}/pool만 풀어 준다'
         quantity:
           type: integer
           format: int32
@@ -3761,6 +4020,9 @@ components:
     FeedKind:
       type: string
       enum: [RISE, FALL, ECHO, SPREAD, FADE, EVENT, NUDGE]
+    NameMode:
+      type: string
+      enum: [REAL, BLIND]
     Market:
       type: string
       enum: [KR, US]
@@ -3817,7 +4079,7 @@ components:
              LINEUP_MISMATCH, ASSET_NOT_IN_POOL, SOURCE_NOT_VISIBLE, INSUFFICIENT_CASH, INSUFFICIENT_HOLDING, POSITION_CONFLICT, POSITION_REQUIRED,
              INVALID_FORMATION, EVENT_TIME_CONFLICT, RECONCILIATION_FAILED, SEASON_HALTED, FORBIDDEN, EMAIL_TAKEN,
              UNAUTHENTICATED, INVALID_CREDENTIALS, LEAGUE_CLOSED, LEAGUE_SEAT_TAKEN, LEAGUE_FULL, LEAGUE_STALE, LEAGUE_OPEN,
-             DETECTION_CONFLICT]
+             DETECTION_CONFLICT, NAME_MODE_NOT_ALLOWED]
 
     SeasonScoreDto:
       type: object
@@ -3875,9 +4137,9 @@ components:
             - $ref: '#/components/schemas/RatingExclusion'
             - type: 'null'
           description: |-
-            Why the season is left out of the rating: NOT_STARTED (abandoned before turn 3 by a human) or NO_SCORE (no path distribution); null when it counts
+            Why the season is left out of the rating: NOT_STARTED (abandoned before turn 3 by a human), BLIND (blind seasons stay out of the rating until validated) or NO_SCORE (no path distribution); null when it counts
 
-            레이팅에서 빠진 이유: NOT_STARTED(사람이 3턴 전에 포기), NO_SCORE(경로 분포 없음). 집계되면 null
+            레이팅에서 빠진 이유: NOT_STARTED(사람이 3턴 전에 포기), BLIND(블라인드 시즌, 검증 전까지), NO_SCORE(경로 분포 없음). 집계되면 null
     SeasonScoreItemsDto:
       type: object
       description: Process item scores / 과정 항목 점수
@@ -3912,7 +4174,7 @@ components:
           format: decimal
     RatingDto:
       type: object
-      description: Manager rating / 매니저 레이팅
+      description: Manager rating. Blind seasons (ratingExclusion BLIND) are scored but are in none of the counts / 매니저 레이팅. 블라인드 시즌(ratingExclusion BLIND)은 점수는 있지만 어느 수에도 들지 않는다
       required: [pillar, rating, countedSeasons, seasonsUntilPublic, notStartedCount, noScoreCount, pendingSeasons, history]
       properties:
         pillar:
@@ -3973,7 +4235,7 @@ components:
           description: The rating after this season; null where seqNo is below 3 / 이 시즌 뒤의 레이팅. seqNo 가 3 미만이면 null
     RatingExclusion:
       type: string
-      enum: [NOT_STARTED, NO_SCORE]
+      enum: [NOT_STARTED, NO_SCORE, BLIND]
     RatingPillar:
       type: string
       enum: [MANAGER]
@@ -4314,8 +4576,8 @@ components:
             - type: 'null'
     ManagerSeasonCountsDto:
       type: object
-      description: 'Every season of the member in exactly one bucket, tested in this order: voided, unfinished, awaitingLeagueClose, pending, notStarted, mismatch, noReference, counted / 회원의 모든 시즌이 이 순서로 정확히 한 칸에 든다'
-      required: [counted, voided, unfinished, awaitingLeagueClose, pending, notStarted, mismatch, noReference]
+      description: 'Every season of the member in exactly one bucket, tested in this order: voided, unfinished, awaitingLeagueClose, pending, notStarted, mismatch, noReference, blind, counted / 회원의 모든 시즌이 이 순서로 정확히 한 칸에 든다'
+      required: [counted, voided, unfinished, awaitingLeagueClose, pending, notStarted, mismatch, noReference, blind]
       properties:
         counted:
           type: integer
@@ -4349,6 +4611,10 @@ components:
           type: integer
           format: int32
           description: Seasons without a reference (NO_REFERENCE) / 기준 집합이 없는 시즌(NO_REFERENCE)
+        blind:
+          type: integer
+          format: int32
+          description: 'Blind seasons: counted here and never ranked, until blind seasons are validated / 블라인드 시즌: 여기서 세고 순위에는 넣지 않는다(검증 전까지)'
     ManagerLeaderboardAgentDto:
       type: object
       description: What an agent row shows of the agent; never its owner / 에이전트 행이 보이는 에이전트 정보. 소유자는 보이지 않는다
@@ -4545,7 +4811,7 @@ components:
       enum: [ALL, HUMAN, AGENT]
     LeaderboardExclusion:
       type: string
-      enum: [NOT_STARTED, REFERENCE_MISMATCH, NO_REFERENCE, PENDING, AWAITING_LEAGUE_CLOSE]
+      enum: [NOT_STARTED, REFERENCE_MISMATCH, NO_REFERENCE, BLIND, PENDING, AWAITING_LEAGUE_CLOSE]
     ManagerScoreFormulaStatus:
       type: string
       enum: [PROVISIONAL, FINAL]

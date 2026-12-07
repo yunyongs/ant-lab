@@ -6,6 +6,7 @@ import { formatWon } from '../format/money.ts';
 import { ratioWithPercent } from '../format/ratio.ts';
 import { signedChange } from '../format/signedChange.ts';
 import {
+  blindText,
   leagueText,
   openButtonLabel,
   statusLabel,
@@ -97,6 +98,7 @@ function ExcessFact({ season }: { season: Season }) {
 // way back in.
 export function SeasonCardFeatured({ season }: { season: Season }) {
   const league = leagueText(season);
+  const blind = blindText(season);
   return (
     <li>
       <article
@@ -108,6 +110,7 @@ export function SeasonCardFeatured({ season }: { season: Season }) {
           <span className={styles.status}>
             {`${statusLabel(season)} · ${turnText(season)}`}
             {league !== null && ` · ${league}`}
+            {blind !== null && ` · ${blind}`}
           </span>
         </div>
         <div className={styles.value}>

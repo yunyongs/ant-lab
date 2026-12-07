@@ -161,7 +161,7 @@ describe('RankingSection', () => {
     let poolGets = 0;
     let poolOk = false;
     server.use(
-      http.get('*/api/v1/pool', () => {
+      http.get('*/api/v1/seasons/:seasonId/pool', () => {
         poolGets += 1;
         return poolOk
           ? HttpResponse.json(poolFixture)

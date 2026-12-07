@@ -4,7 +4,10 @@ import antlab.common.error.DomainException;
 import antlab.common.error.ErrorCode;
 import antlab.member.CurrentMember;
 import antlab.common.money.MoneyMath;
+import antlab.scoring.InflationLine;
 import antlab.scoring.MarketBenchmarkLine;
+import antlab.scoring.ReportRules;
+import antlab.season.label.SeasonAssetNames;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,10 +29,11 @@ public class TurnQueryService {
     private final TurnFeedRepository feeds;
     private final SeasonPathRepository seasonPaths;
     private final MarketBenchmarkLine benchmarkLine;
+    private final SeasonAssetNames assetNames;
 
     public TurnQueryService(CurrentMember currentMember, SeasonRepository seasons, TurnRepository turns,
             FormationChangeRepository formationChanges, TurnFeedRepository feeds,
-            SeasonPathRepository seasonPaths, MarketBenchmarkLine benchmarkLine) {
+            SeasonPathRepository seasonPaths, MarketBenchmarkLine benchmarkLine, SeasonAssetNames assetNames) {
         this.currentMember = currentMember;
         this.seasons = seasons;
         this.turns = turns;
@@ -37,6 +41,7 @@ public class TurnQueryService {
         this.feeds = feeds;
         this.seasonPaths = seasonPaths;
         this.benchmarkLine = benchmarkLine;
+        this.assetNames = assetNames;
     }
 
     /** 아직 진행하지 않은 턴(현재 턴 초과)은 409. 번호가 1 미만이면 호출 전에 400 이다. */
@@ -63,7 +68,7 @@ public class TurnQueryService {
         TurnMacroRow macro = seasonPaths.findTurnMacro(season.getId(), turnNo)
                 .orElseThrow(() -> new IllegalStateException("턴의 경로 행이 없다"));
         return TurnResultAssembler.assemble(season, turn, previousTotal, target,
-                feeds.findBySeasonIdAndTurnNoOrderBySeq(season.getId(), turnNo), macro);
+                feeds.findBySeasonIdAndTurnNoOrderBySeq(season.getId(), turnNo), macro, assetNames.forSeason(season));
     }
 
     /**
@@ -79,11 +84,15 @@ public class TurnQueryService {
                 .orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND, "시즌을 찾을 수 없다"));
         int current = season.getCurrentTurnNo();
         BigDecimal zero = MoneyMath.exactRate(BigDecimal.ZERO);
-        List<BigDecimal> benchmarkValues = benchmarkLine.wonValues(season.getId(), current, season.getInitialCash(),
-                season.getFeeRateKr(), season.getFeeRateUs(), season.getFxSpreadRate()).orElse(null);
+        MarketBenchmarkLine.Lines lines = benchmarkLine.lines(season.getId(), current, season.getInitialCash(),
+                season.getFeeRateKr(), season.getFeeRateUs(), season.getFxSpreadRate());
+        List<BigDecimal> benchmarkValues = lines.market();
+        List<BigDecimal> sp500Values = lines.sp500();
+        List<BigDecimal> inflationValues = InflationLine.values(season.getInitialCash(), current);
         List<TurnSummaryDto> items = new ArrayList<>();
         items.add(new TurnSummaryDto(0, MoneyMath.exactWon(season.getInitialCash()), zero, zero,
-                benchmarkValues == null ? null : benchmarkValues.get(0)));
+                benchmarkValues == null ? null : benchmarkValues.get(0), inflationValues.get(0),
+                sp500Values == null ? null : sp500Values.get(0)));
         BigDecimal previous = season.getInitialCash();
         if (current >= 1) {
             for (Turn turn : turns.findBySeasonIdAndTurnNoBetween(season.getId(), 1, current)) {
@@ -91,13 +100,15 @@ public class TurnQueryService {
                 items.add(new TurnSummaryDto(turn.getTurnNo(), MoneyMath.exactWon(total),
                         MoneyMath.exactRate(turn.getDrawdown()),
                         MoneyMath.ratio(total.subtract(previous), previous),
-                        benchmarkValues == null ? null : benchmarkValues.get(turn.getTurnNo())));
+                        benchmarkValues == null ? null : benchmarkValues.get(turn.getTurnNo()),
+                        inflationValues.get(turn.getTurnNo()),
+                        sp500Values == null ? null : sp500Values.get(turn.getTurnNo())));
                 previous = total;
             }
         }
         if (items.size() != current + 1) {
             throw new IllegalStateException("턴 스냅샷이 모자란다");
         }
-        return new TurnSummaryListDto(List.copyOf(items));
+        return new TurnSummaryListDto(List.copyOf(items), MoneyMath.exactRate(ReportRules.INFLATION_ANNUAL_RATE));
     }
 }

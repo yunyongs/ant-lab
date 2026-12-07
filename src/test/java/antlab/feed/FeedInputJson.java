@@ -24,13 +24,18 @@ final class FeedInputJson {
         int turn = root.path("turn_no").intValue();
         long seed = Long.parseLong(root.path("seed").asString());
         List<AssetFacts> assets = new ArrayList<>();
+        java.util.Map<String, Long> idByName = new java.util.HashMap<>();
+        for (JsonNode a : root.path("assets")) {
+            idByName.put(a.path("asset_name").asString(), a.path("asset_id").longValue());
+        }
         for (JsonNode a : root.path("assets")) {
             assets.add(new AssetFacts(turn, a.path("asset_id").longValue(), a.path("market").asString(), a.path("ticker").asString(),
                     a.path("asset_name").asString(), a.path("group_id").longValue(), a.path("group_code").asString(),
                     a.path("group_name").asString(), decimal(a, "ret"), decimal(a, "prev_ret"), a.path("streak").intValue(),
                     decimal(a, "attention_index"), integer(a, "attention_rank"), a.path("attention_n").intValue(),
                     decimal(a, "prev_attention"), integer(a, "prev_attention_rank"), direction(a, "prev_story_direction"),
-                    a.path("prev_echo_repeat").intValue(), text(a, "focus_name")));
+                    a.path("prev_echo_repeat").intValue(), text(a, "focus_name"),
+                    text(a, "focus_name") == null ? null : idByName.get(text(a, "focus_name"))));
         }
         List<EventFacts> events = new ArrayList<>();
         for (JsonNode e : root.path("events")) {

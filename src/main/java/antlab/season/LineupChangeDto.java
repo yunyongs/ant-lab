@@ -2,6 +2,7 @@ package antlab.season;
 
 import antlab.asset.Position;
 import antlab.common.exposure.ExposedFrom;
+import antlab.season.label.SeasonScopedId;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Schema.RequiredMode;
 
@@ -12,7 +13,7 @@ import io.swagger.v3.oas.annotations.media.Schema.RequiredMode;
         + "포지션 단독 변경 결과: 호출 뒤의 열린 구간. 구간 번호·시즌 번호·기록 시각은 싣지 않는다")
 public record LineupChangeDto(
         @ExposedFrom("lineup.asset_id")
-        @Schema(requiredMode = RequiredMode.REQUIRED, description = "Asset identifier / 종목 식별자")
+        @Schema(requiredMode = RequiredMode.REQUIRED, description = SeasonScopedId.DESCRIPTION)
         Long assetId,
         @ExposedFrom("lineup.declared_position")
         @Schema(requiredMode = RequiredMode.REQUIRED, description = "Declared position of the open span now / "
@@ -28,7 +29,7 @@ public record LineupChangeDto(
 
     public static LineupChangeDto from(LineupChangeResult result) {
         Lineup open = result.lineup();
-        return new LineupChangeDto(open.getAssetId(), open.getDeclaredPosition(), open.getStartTurn(),
+        return new LineupChangeDto(result.shownAssetId(), open.getDeclaredPosition(), open.getStartTurn(),
                 result.changed());
     }
 }

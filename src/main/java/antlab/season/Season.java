@@ -104,6 +104,15 @@ public class Season extends AuditedEntity {
             @AttributeOverride(name = "forward", column = @Column(name = "current_forward", nullable = false))})
     private Formation currentFormation;
 
+    /** Fixed at start; no setter and no method changes it (ck_season_name_mode). */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "name_mode", length = 5, nullable = false)
+    private NameMode nameMode;
+
+    /** Label rule of a blind season, for example lbl-v1; set exactly when the mode is BLIND (ck_season_label_rule). */
+    @Column(name = "label_rule_version", length = 20, nullable = true)
+    private String labelRuleVersion;
+
     /** Start of the current pause; set exactly while the status is PAUSED (ck_season_paused_at). */
     @Column(name = "paused_at", nullable = true)
     private Instant pausedAt;
@@ -124,6 +133,18 @@ public class Season extends AuditedEntity {
     public Season(Long memberId, int pathLength, long seed, String engineVersion, LocalDate dataSnapshotDate,
             LocalDate baseDate, BigDecimal initialCash, BigDecimal feeRateKr, BigDecimal feeRateUs,
             BigDecimal fxSpreadRate, BigDecimal riskLimit, Formation startFormation) {
+        this(memberId, pathLength, seed, engineVersion, dataSnapshotDate, baseDate, initialCash, feeRateKr, feeRateUs,
+                fxSpreadRate, riskLimit, startFormation, NameMode.REAL, null);
+    }
+
+    /** A blind season is created only by the season start (same package); the one public constructor makes a real-name season. */
+    Season(Long memberId, int pathLength, long seed, String engineVersion, LocalDate dataSnapshotDate,
+            LocalDate baseDate, BigDecimal initialCash, BigDecimal feeRateKr, BigDecimal feeRateUs,
+            BigDecimal fxSpreadRate, BigDecimal riskLimit, Formation startFormation, NameMode nameMode,
+            String labelRuleVersion) {
+        if ((nameMode == NameMode.BLIND) != (labelRuleVersion != null)) {
+            throw new IllegalArgumentException("a blind season has a label rule version and a real-name season has none");
+        }
         if (pathLength <= 0) {
             throw new IllegalArgumentException("경로 길이는 1 이상이어야 한다: " + pathLength);
         }
@@ -142,6 +163,8 @@ public class Season extends AuditedEntity {
         this.riskLimit = riskLimit;
         this.startFormation = startFormation;
         this.currentFormation = startFormation;
+        this.nameMode = nameMode;
+        this.labelRuleVersion = labelRuleVersion;
     }
 
     /** 전술 변경: 현재 포메이션을 바꾼다. 진행 중에만, 이전과 달라야 한다(ck_formation_change_changed). */
@@ -184,6 +207,11 @@ public class Season extends AuditedEntity {
      */
     public SeasonStatus effectiveStatus(Instant now) {
         return pauseExpired(now) ? SeasonStatus.ABANDONING : status;
+    }
+
+    /** Whether the season was abandoned (an abandon turn is stored). */
+    public boolean isAbandoned() {
+        return abandonedTurnNo != null;
     }
 
     /** The abandon turn a read shows: the paused turn for an overdue pause, as the conversion would store it. */

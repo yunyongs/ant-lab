@@ -204,7 +204,8 @@ function matchesQuery(asset: PoolAsset, query: string): boolean {
   const needle = fold(query);
   if (needle === '') return true;
   return (
-    fold(asset.name).includes(needle) || fold(asset.ticker).includes(needle)
+    fold(asset.name).includes(needle) ||
+    (asset.ticker !== null && fold(asset.ticker).includes(needle))
   );
 }
 

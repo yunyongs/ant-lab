@@ -2,7 +2,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { messageFor } from '../../api/errorMessages.ts';
 import { ProblemError } from '../../api/problem.ts';
 import { POSITIONS, positionLabel, type Position } from '../seasons/labels.ts';
-import type { Holding } from '../team/queries.ts';
+import { Participation } from '../position/Participation.tsx';
+import { PositionNote } from '../position/PositionNote.tsx';
+import type { Holding, PoolAsset } from '../team/queries.ts';
 import teamStyles from '../team/Team.module.css';
 import { UNKNOWN_OUTCOME_TEXT } from '../turn/turnMessages.ts';
 import { useChangeLineup, type LineupChange } from './queries.ts';
@@ -27,6 +29,7 @@ export function PositionSheet({
   holding,
   name,
   systemPosition,
+  poolAsset,
   seasonId,
   turnNo,
   onClose,
@@ -35,6 +38,7 @@ export function PositionSheet({
   holding: Holding | undefined;
   name: string;
   systemPosition: Position | undefined;
+  poolAsset?: PoolAsset | undefined;
   seasonId: number;
   turnNo: number;
   onClose: () => void;
@@ -120,6 +124,14 @@ export function PositionSheet({
                 {`시스템 판정: ${positionLabel[systemPosition]}`}
               </p>
             )}
+            {poolAsset !== undefined && (
+              <Participation
+                up={poolAsset.upParticipation}
+                down={poolAsset.downParticipation}
+                masked={poolAsset.masked}
+              />
+            )}
+            <PositionNote variant="full" />
             {alertText !== null && (
               <div
                 ref={alertBox}

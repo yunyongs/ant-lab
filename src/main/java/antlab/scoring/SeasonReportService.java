@@ -92,7 +92,7 @@ public class SeasonReportService {
         Formation start = season.getStartFormation();
         SeasonFacts facts = new SeasonFacts(season.getStatus(), season.getPathLength(), t, season.getInitialCash(),
                 season.getRiskLimit(), season.getFeeRateKr(), season.getFeeRateUs(), season.getFxSpreadRate(),
-                start.goalkeeper(), start.defender(), start.midfielder(), start.forward());
+                start.goalkeeper(), start.defender(), start.midfielder(), start.forward(), season.isAbandoned());
         List<TurnFact> turnFacts = turns.findBySeasonIdAndTurnNoBetween(id, 1, t).stream()
                 .map(r -> new TurnFact(r.getTurnNo(), r.getTotalValue(), r.getDrawdown(), r.getGoalkeeperValue(),
                         r.getDefenderValue(), r.getMidfielderValue(), r.getForwardValue()))

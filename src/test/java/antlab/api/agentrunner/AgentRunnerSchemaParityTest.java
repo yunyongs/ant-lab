@@ -153,6 +153,13 @@ class AgentRunnerSchemaParityTest {
     }
 
     @Test
+    void the_rating_exclusion_enum_is_the_java_one_in_both_contracts() throws Exception {
+        Set<String> java = enumNames(antlab.scoring.RatingExclusion.class);
+        assertThat(names(schemas(RUNNER).path("RatingExclusion").path("enum"))).isEqualTo(java);
+        assertThat(names(schemas(PUBLIC).path("RatingExclusion").path("enum"))).isEqualTo(java);
+    }
+
+    @Test
     void the_axis_direction_enum_is_the_java_one_in_both_contracts() throws Exception {
         Set<String> java = new TreeSet<>();
         Arrays.stream(antlab.history.AxisDirection.values()).map(Enum::name).forEach(java::add);

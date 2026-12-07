@@ -5,8 +5,12 @@ import antlab.account.CashAccountRepository;
 import antlab.account.CashLedger;
 import antlab.account.CashLedgerRepository;
 import antlab.account.LedgerType;
+import antlab.asset.Asset;
+import antlab.asset.AssetGroup;
+import antlab.asset.AssetGroupRepository;
 import antlab.asset.AssetPosition;
 import antlab.asset.AssetPositionRepository;
+import antlab.asset.AssetRepository;
 import antlab.asset.PoolProperties;
 import antlab.asset.PoolReadiness;
 import antlab.common.error.DomainException;
@@ -16,9 +20,17 @@ import antlab.engine.GeneratedPath;
 import antlab.engine.PathRequest;
 import antlab.engine.PathSource;
 import antlab.member.CurrentMember;
+import antlab.member.MemberKind;
+import antlab.member.MemberRepository;
+import antlab.season.label.LabelRuleV1;
+import antlab.season.label.SeasonAssetLabel;
+import antlab.season.label.SeasonAssetLabelRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,6 +48,7 @@ public class SeasonStartService {
      * A paused season still counts (it can resume); a void season is over and does not.
      */
     static final int MAX_ACTIVE_SEASONS = 3;
+    public static final String NAME_MODE_NOT_ALLOWED_MESSAGE = "블라인드 시즌은 리그와 에이전트에서 아직 쓸 수 없습니다.";
     private static final List<SeasonStatus> NOT_ACTIVE = List.of(SeasonStatus.FINISHED, SeasonStatus.VOID);
 
     /** The seed and path length a league fixes for every entry. The seed is the league's secret and is never returned. */
@@ -58,11 +71,16 @@ public class SeasonStartService {
     private final SeedGenerator seedGenerator;
     private final SeasonProperties properties;
     private final PoolProperties poolProperties;
+    private final MemberRepository members;
+    private final AssetRepository assets;
+    private final AssetGroupRepository groups;
+    private final SeasonAssetLabelRepository labels;
 
     public SeasonStartService(CurrentMember currentMember, SeasonRepository seasons, CashAccountRepository accounts,
             CashLedgerRepository ledgers, SeasonPathRepository paths, TurnPriceRepository turnPrices,
             AssetPositionRepository positions, PathSource pathSource, SeedGenerator seedGenerator,
-            SeasonProperties properties, PoolProperties poolProperties) {
+            SeasonProperties properties, PoolProperties poolProperties, MemberRepository members,
+            AssetRepository assets, AssetGroupRepository groups, SeasonAssetLabelRepository labels) {
         this.currentMember = currentMember;
         this.seasons = seasons;
         this.accounts = accounts;
@@ -74,6 +92,10 @@ public class SeasonStartService {
         this.seedGenerator = seedGenerator;
         this.properties = properties;
         this.poolProperties = poolProperties;
+        this.members = members;
+        this.assets = assets;
+        this.groups = groups;
+        this.labels = labels;
     }
 
     /** A season outside any league. A league entry goes through {@code SeasonEntryService}, which fixes the seed. */
@@ -89,6 +111,14 @@ public class SeasonStartService {
     @Transactional
     public SeasonDto start(StartSeasonRequest request, FixedPath fixed) {
         long memberId = currentMember.ensureId();
+        NameMode nameMode = request.nameModeOrDefault();
+        if (nameMode == NameMode.BLIND && !properties.blind().enabled()) {
+            throw new DomainException(ErrorCode.NAME_MODE_NOT_ALLOWED, "블라인드 시즌은 지금 열려 있지 않습니다.");
+        }
+        if (nameMode == NameMode.BLIND && (request.leagueId() != null || fixed != null
+                || members.existsByIdAndKind(memberId, MemberKind.AGENT))) {
+            throw new DomainException(ErrorCode.NAME_MODE_NOT_ALLOWED, NAME_MODE_NOT_ALLOWED_MESSAGE);
+        }
         if (seasons.countByMemberIdAndStatusNotIn(memberId, NOT_ACTIVE) >= MAX_ACTIVE_SEASONS) {
             throw new DomainException(ErrorCode.SEASON_LIMIT, "진행 중인 시즌은 최대 3개다. 끝난 뒤 새로 시작한다");
         }
@@ -106,7 +136,8 @@ public class SeasonStartService {
         Season season = seasons.save(new Season(memberId, length, seed, path.engineVersion(),
                 properties.dataSnapshotDate(), baseDate, initialCash, properties.feeRateKr(),
                 properties.feeRateUs(), properties.fxSpreadRate(), MoneyMath.exactRate(request.riskLimit()),
-                request.formation().toFormation()));
+                request.formation().toFormation(), nameMode,
+                nameMode == NameMode.BLIND ? LabelRuleV1.VERSION : null));
 
         List<Long> blockIds = path.monthBlockIds();
         for (int k = 1; k <= blockIds.size(); k++) {
@@ -124,6 +155,26 @@ public class SeasonStartService {
             turnPrices.save(new TurnPrice(season, 0, p.getAssetId(),
                     MoneyMath.initialPrice(p.getBasePrice(), p.getBaseFxRate())));
         }
+        if (nameMode == NameMode.BLIND) {
+            writeLabels(season, pool);
+        }
         return SeasonDto.forNewSeason(season, account.getBalance(), request.leagueId());
+    }
+
+    /** One label row per pool asset, in the start transaction: a failure here rolls the whole start back. */
+    private void writeLabels(Season season, List<AssetPosition> pool) {
+        Map<Long, Asset> poolAssets = assets.findAllById(pool.stream().map(AssetPosition::getAssetId).toList()).stream()
+                .collect(Collectors.toMap(Asset::getId, Function.identity()));
+        Map<Long, String> groupNames = groups.findAllById(
+                poolAssets.values().stream().map(Asset::getAssetGroupId).distinct().toList()).stream()
+                .collect(Collectors.toMap(AssetGroup::getId, AssetGroup::getName));
+        List<LabelRuleV1.Input> inputs = pool.stream().map(p -> {
+            Asset a = poolAssets.get(p.getAssetId());
+            return new LabelRuleV1.Input(a.getId(), a.getMarket(), a.getTicker(), a.getAssetType(),
+                    groupNames.get(a.getAssetGroupId()), p.getSystemPosition());
+        }).toList();
+        for (LabelRuleV1.Result r : LabelRuleV1.assign(season.getSeed(), inputs)) {
+            labels.save(new SeasonAssetLabel(season.getId(), r.assetId(), r.publicId(), r.label()));
+        }
     }
 }

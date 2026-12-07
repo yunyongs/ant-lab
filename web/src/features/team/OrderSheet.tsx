@@ -10,6 +10,8 @@ import { messageFor } from '../../api/errorMessages.ts';
 import { Change } from '../format/Change.tsx';
 import { ProblemError } from '../../api/problem.ts';
 import { formatWon } from '../format/money.ts';
+import { Participation } from '../position/Participation.tsx';
+import { PositionNote } from '../position/PositionNote.tsx';
 import { UNKNOWN_OUTCOME_TEXT } from '../turn/turnMessages.ts';
 import type { OrderSource } from '../feed/orderSource.ts';
 import {
@@ -144,9 +146,13 @@ export function OrderSheet({
 }: {
   side: 'BUY' | 'SELL';
   // A held asset opens a sell sheet by name only; a new buy comes from the pool.
-  asset: Pick<PoolAsset, 'assetId' | 'name'> & {
-    systemPosition?: PoolAsset['systemPosition'];
-  };
+  asset: Pick<PoolAsset, 'assetId' | 'name'> &
+    Partial<
+      Pick<
+        PoolAsset,
+        'systemPosition' | 'upParticipation' | 'downParticipation' | 'masked'
+      >
+    >;
   holding: Holding | undefined;
   price: string | undefined;
   pricesFailed: boolean;
@@ -374,6 +380,15 @@ export function OrderSheet({
                 {`시스템 판정: ${positionLabel[asset.systemPosition]}`}
               </p>
             )}
+            {asset.upParticipation !== undefined &&
+              asset.downParticipation !== undefined && (
+                <Participation
+                  up={asset.upParticipation}
+                  down={asset.downParticipation}
+                  masked={asset.masked ?? false}
+                />
+              )}
+            <PositionNote variant="short" />
             <p className={sheetStyles.subline}>
               <span>이번 턴 가격</span>{' '}
               <span>{price === undefined ? '–' : formatWon(price)}</span>

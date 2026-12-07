@@ -105,7 +105,7 @@ class LeaderboardServiceTest extends LeaderboardTestBase {
         league(h, pending);
 
         ManagerLeaderboardDto.Row r = row(board(LeaderboardKind.ALL), "lb-buckets");
-        assertThat(r.counts()).isEqualTo(new ManagerLeaderboardDto.Counts(3, 1, 4, 2, 1, 1, 1, 1));
+        assertThat(r.counts()).isEqualTo(new ManagerLeaderboardDto.Counts(3, 1, 4, 2, 1, 1, 1, 1, 0));
         ManagerLeaderboardDto.Counts c = r.counts();
         int sum = c.counted() + c.voided() + c.unfinished() + c.awaitingLeagueClose() + c.pending() + c.notStarted()
                 + c.mismatch() + c.noReference();

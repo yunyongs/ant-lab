@@ -63,6 +63,7 @@ function row(
       notStarted: 0,
       mismatch: 0,
       noReference: 0,
+      blind: 0,
     },
     agent: null,
     ...overrides,
@@ -133,6 +134,7 @@ describe('LeaderboardPage', () => {
           notStarted: 5,
           mismatch: 6,
           noReference: 7,
+          blind: 8,
         },
       }),
     ];
@@ -143,7 +145,7 @@ describe('LeaderboardPage', () => {
     ).getByRole('listitem');
     expect(
       within(card).getByText(
-        '무효 1 · 진행 중 2 · 리그 종료 대기 3 · 계산 대기 4 · 미시작 5 · 기준 불일치 6 · 기준 없음 7',
+        '무효 1 · 진행 중 2 · 리그 종료 대기 3 · 계산 대기 4 · 미시작 5 · 기준 불일치 6 · 기준 없음 7 · 블라인드(집계 제외) 8',
       ),
     ).toBeInTheDocument();
   });

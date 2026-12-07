@@ -107,7 +107,7 @@ public final class FeedGenerator {
             }
             if (a.attention() != null && a.prevAttention() != null && a.attention().compareTo(a.prevAttention()) < 0
                     && a.prevAttentionRank() != null && a.prevAttentionRank() <= FeedRules.FADE_TOP && a.focusName() != null
-                    && !a.focusName().equals(a.name())) {
+                    && !isFocus(a)) {
                 Map<String, Object> vars = new LinkedHashMap<>();
                 vars.put("asset_name", a.name());
                 vars.put("focus_name", a.focusName());
@@ -247,5 +247,10 @@ public final class FeedGenerator {
         String body = renderer.render(template.text(), vars);
         return new Built(FeedHash.pick(input.seed(), input.turnNo(), USAGE_ORDER, key), c, round, template, FeedVarsJson.canonical(vars),
                 body);
+    }
+
+    /** Whether the asset is the focus asset: by id when the input knows it, otherwise by the shown name. */
+    private static boolean isFocus(AssetFacts a) {
+        return a.focusAssetId() != null ? a.focusAssetId() == a.assetId() : a.focusName().equals(a.name());
     }
 }

@@ -86,6 +86,8 @@ public enum ErrorCode {
     LEAGUE_STALE,
     /** The review of a league season is held until the league is closed. */
     LEAGUE_OPEN,
+    /** A blind season cannot be started by an agent member, as a league entry, or while the operator has turned the flag antlab.season.blind.enabled off (INT-01). */
+    NAME_MODE_NOT_ALLOWED,
     /** The memory version a season start names does not exist for this agent (agent runner, AG-05). */
     MEMORY_VERSION_UNKNOWN,
     /** The season already has a reflection outcome (agent runner, AG-05). */

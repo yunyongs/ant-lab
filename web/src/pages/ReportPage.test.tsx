@@ -37,6 +37,7 @@ const ROWS: [string, string, string][] = [
   ['결과', '초과 수익률', '+6.91%'],
   ['결과', '월 변동성', '3.21%'],
   ['결과', '최대 낙폭', '-8.76%'],
+  ['결과', '회복에 필요한 수익률', '+9.60% (최대 낙폭 -8.76%에서 본전까지)'],
   ['위험 준수', '위험 선언', '-20.00%'],
   ['위험 준수', '선언을 넘은 턴', '2턴'],
   ['위험 준수', '가장 깊이 넘은 정도', '1.23%p'],
@@ -82,6 +83,18 @@ describe('ReportPage', () => {
       within(group('결과')).getByText(/기준선: 국내·미국 시장 지수 대용 ETF/),
     ).toBeInTheDocument();
     expectNoDatePattern(container);
+  });
+
+  it('passes the abandoned turn and the deep-loss turn to the win blocks', async () => {
+    serveReport({
+      season: { abandonedTurnNo: 5 },
+      report: reportFixture({ deepLossTurnNo: 9 }),
+    });
+    renderRoute('/seasons/7/report');
+    expect(
+      await screen.findByText('생존 — 시즌을 포기했다'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('note')).toHaveTextContent('9턴에 고점 대비');
   });
 
   it('marks a not-final report as provisional', async () => {

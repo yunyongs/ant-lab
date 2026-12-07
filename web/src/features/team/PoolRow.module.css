@@ -31,6 +31,12 @@
   white-space: nowrap;
 }
 
+.nameWrap {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
 .position {
   flex: none;
   color: var(--color-text-muted);
@@ -163,4 +169,8 @@
 
 .stats .fullName {
   grid-column: 1 / -1;
+}
+
+.participation {
+  padding: 0 var(--space-4) var(--space-1);
 }

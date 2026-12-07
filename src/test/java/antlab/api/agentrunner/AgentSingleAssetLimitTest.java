@@ -125,7 +125,7 @@ class AgentSingleAssetLimitTest {
     void a_limit_outside_zero_to_one_is_refused_at_start() {
         for (BigDecimal bad : List.of(BigDecimal.ZERO, new BigDecimal("-0.1"), new BigDecimal("1.01"))) {
             assertThatThrownBy(() -> new OrderService(null, null, null, null, null, null, null, null, null, null, null,
-                    null, null, null, bad)).isInstanceOf(IllegalArgumentException.class);
+                    null, null, null, null, bad)).isInstanceOf(IllegalArgumentException.class);
         }
     }
 }

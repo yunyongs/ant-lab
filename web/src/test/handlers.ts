@@ -10,6 +10,7 @@ import { ratingFixture } from './fixtures/rating.ts';
 import { scoreFixture } from './fixtures/score.ts';
 import { projectionFixture } from './fixtures/projection.ts';
 import { poolFixture } from './fixtures/pool.ts';
+import { quoteListFixture } from './fixtures/quotes.ts';
 import { emptyBoard } from './fixtures/ranking.ts';
 import { seasonList } from './fixtures/seasons.ts';
 import { turnSummariesFixture } from './fixtures/turnSummaries.ts';
@@ -22,6 +23,10 @@ export const handlers = [
     HttpResponse.json(orderQuoteFixture()),
   ),
   http.get('*/api/v1/pool', () => HttpResponse.json(poolFixture)),
+  http.get('*/api/v1/quotes', () => HttpResponse.json(quoteListFixture)),
+  http.get('*/api/v1/seasons/:seasonId/pool', () =>
+    HttpResponse.json(poolFixture),
+  ),
   http.get('*/api/v1/seasons', () => HttpResponse.json({ items: seasonList })),
   http.get('*/api/v1/seasons/:seasonId/prices', ({ request }) => {
     const text = new URL(request.url).searchParams.get('turnNo') ?? '0';

@@ -1,8 +1,9 @@
+import { PositionNote } from '../position/PositionNote.tsx';
 import { useId, useState } from 'react';
 import { Change } from '../format/Change.tsx';
 import { formatWon } from '../format/money.ts';
 import { QueryError } from '../seasons/QueryError.tsx';
-import { usePool } from '../team/queries.ts';
+import { useSeasonPool } from '../team/queries.ts';
 import {
   contributionLists,
   moverWidth,
@@ -29,7 +30,7 @@ export function ContributionPanel({
 }) {
   const inRange = turnNo >= 1 && turnNo <= currentTurnNo;
   const contribution = useTurnContribution(seasonId, turnNo, inRange);
-  const pool = usePool();
+  const pool = useSeasonPool(seasonId);
   if (!inRange) return null;
   const error = contribution.isError
     ? contribution.error
@@ -151,6 +152,7 @@ function ContributionBody({
           <PositionRow label="미드필더" row={data.positions.midfielder} />
           <PositionRow label="공격수" row={data.positions.forward} />
         </ul>
+        <PositionNote variant="short" />
         <p className={styles.hint}>
           포지션 기여는 가격 변화만 셉니다. 매매로 현금과 포지션 사이를 옮긴
           돈은 들어가지 않습니다.

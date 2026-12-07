@@ -243,7 +243,7 @@ class SeasonReportMeasuredDeviationTest {
         ScoreAssembler.Observation observation = new ScoreAssembler.Observation(flat, flat, BigDecimal.ONE, BigDecimal.ZERO,
                 BigDecimal.ONE, BigDecimal.ONE);
         ScoreBasis basis = new ScoreBasis(1L, 1L, 1L, java.time.LocalDate.of(2026, 1, 2), 8, false, src, null, null, null,
-                BigDecimal.ONE);
+                BigDecimal.ONE, false);
         return ScoreAssembler.inputs(report, observation, basis, null, null);
     }
 
@@ -297,7 +297,7 @@ class SeasonReportMeasuredDeviationTest {
         ScoreAssembler.Observation observation = new ScoreAssembler.Observation(List.of(), List.of(), BigDecimal.ONE,
                 BigDecimal.ZERO, BigDecimal.ONE, BigDecimal.ONE);
         ScoreBasis basis = new ScoreBasis(1L, 1L, 1L, java.time.LocalDate.of(2026, 1, 2), 8, false, src, null, null, null,
-                BigDecimal.ONE);
+                BigDecimal.ONE, false);
         tools.jackson.databind.JsonNode node = tools.jackson.databind.json.JsonMapper.shared()
                 .readTree(ScoreInputsJson.of(report, observation, basis, null, null, null));
         assertThat(node.at("/report/measuredFormationDeviation").asString())

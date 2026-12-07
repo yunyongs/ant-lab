@@ -9,10 +9,14 @@ import antlab.league.LeagueEntryRepository;
 import antlab.member.CurrentMember;
 import antlab.member.MemberKind;
 import antlab.member.MemberRepository;
+import antlab.season.label.SeasonAssetNames;
+import antlab.season.label.SeasonNameView;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,10 +32,11 @@ public class SeasonQueryService {
     private final MemberRepository members;
     private final LeagueEntryRepository leagueEntries;
     private final Clock clock;
+    private final SeasonAssetNames assetNames;
 
     public SeasonQueryService(CurrentMember currentMember, SeasonRepository seasons, CashAccountRepository accounts,
             TurnPriceRepository turnPrices, TurnRepository turns, MemberRepository members,
-            LeagueEntryRepository leagueEntries, Clock clock) {
+            LeagueEntryRepository leagueEntries, Clock clock, SeasonAssetNames assetNames) {
         this.currentMember = currentMember;
         this.seasons = seasons;
         this.accounts = accounts;
@@ -40,6 +45,7 @@ public class SeasonQueryService {
         this.members = members;
         this.leagueEntries = leagueEntries;
         this.clock = clock;
+        this.assetNames = assetNames;
     }
 
     @Transactional(readOnly = true)
@@ -78,11 +84,16 @@ public class SeasonQueryService {
         if (turn > season.getCurrentTurnNo()) {
             throw new DomainException(ErrorCode.TURN_NOT_REACHED, "아직 진행하지 않은 턴이다");
         }
-        return new TurnPricesDto(turn, turnPrices.findBySeasonIdAndTurnNoOrderByAssetIdAsc(season.getId(), turn)
-                .stream().map(TurnPriceDto::from).toList());
+        SeasonNameView names = assetNames.forSeason(season);
+        Stream<TurnPriceDto> prices = turnPrices.findBySeasonIdAndTurnNoOrderByAssetIdAsc(season.getId(), turn)
+                .stream().map(p -> TurnPriceDto.from(p, names));
+        // A blind season is listed by season-scoped id: the order of the real ids would be a clue of its own.
+        return new TurnPricesDto(turn, (names.mode() == NameMode.REAL ? prices
+                : prices.sorted(Comparator.comparing(TurnPriceDto::assetId))).toList());
     }
 
-    private Season find(Long seasonId) {
+    /** The season of the current member; another member's season is the same 404 as a missing one. */
+    Season find(Long seasonId) {
         Long memberId = currentMember.existingId()
                 .orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND, "시즌을 찾을 수 없다"));
         return seasons.findByIdAndMemberId(seasonId, memberId)

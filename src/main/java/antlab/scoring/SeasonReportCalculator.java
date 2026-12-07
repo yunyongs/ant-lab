@@ -76,6 +76,21 @@ public final class SeasonReportCalculator {
         BigDecimal baselineReturn = MoneyMath.ratio(baselineFinal.subtract(initialCash), initialCash);
         BigDecimal excessReturn = MoneyMath.ratio(finalValue.subtract(baselineFinal), initialCash);
 
+        // Display lines and the three win steps; nothing here feeds a score term.
+        BigDecimal inflationFinal = InflationLine.valueAt(initialCash, t);
+        BigDecimal sp500Final = sp500Final(src);
+        SeasonReportDto.WinStepsDto winSteps = new SeasonReportDto.WinStepsDto(
+                riskBreachTurns == 0 && !season.abandoned(),
+                finalValue.compareTo(inflationFinal) > 0,
+                finalValue.compareTo(baselineFinal) >= 0);
+        Integer deepLossTurnNo = null;
+        for (TurnFact turn : turns) {
+            if (turn.drawdown().compareTo(ReportRules.DEEP_LOSS) <= 0) {
+                deepLossTurnNo = turn.turnNo();
+                break;
+            }
+        }
+
         // 턴별 보유 최대 가치 → 최대 단일 비중과 포메이션 준수의 분모
         Map<Integer, BigDecimal> maxHolding = new HashMap<>();
         for (HoldingFact holding : src.holdings()) {
@@ -98,7 +113,7 @@ public final class SeasonReportCalculator {
         }
         BigDecimal formationDeviation = MoneyMath.fractionMean(deviationNumerators, deviationDenominators);
 
-        Map<AssetKey, Position> measured = seasonMeasured(src);
+        Map<AssetKey, Position> measured = SeasonMeasuredPositions.measure(src.poolReturns(), t);
         BigDecimal measuredFormationDeviation = measuredDeviation(src, measured);
 
         // 매매·비용
@@ -149,7 +164,29 @@ public final class SeasonReportCalculator {
                 MoneyMath.exactWon(orders.totalFee()), MoneyMath.exactWon(orders.teamFee()),
                 MoneyMath.exactWon(formationChangeFee), MoneyMath.exactWon(orders.platformNudgeFee()),
                 formationChanges, (int) formationChangeOrders, changesWithoutOrders,
-                recon.mismatchRows(), recon.turnBundles(), recon.manualBundles(), recon.outOfRangeRows());
+                recon.mismatchRows(), recon.turnBundles(), recon.manualBundles(), recon.outOfRangeRows(),
+                MoneyMath.exactRate(ReportRules.INFLATION_ANNUAL_RATE), MoneyMath.exactWon(inflationFinal),
+                sp500Final, winSteps, deepLossTurnNo, recoveryNeeded(maxDrawdown));
+    }
+
+    /** The S&P 500 display line at the report turn; {@code validate} has already required both proxy series. */
+    private static BigDecimal sp500Final(SeasonReportSources src) {
+        SeasonFacts season = src.season();
+        return MoneyMath.exactWon(Sp500Line.valueAt(season.initialCash(), season.feeRateKr(), season.feeRateUs(),
+                season.fxSpreadRate(), src.benchmarkPrices(), season.currentTurnNo()));
+    }
+
+    /** L / (1 - L) for the loss L = -maxDrawdown, divided once; null when the loss is total. */
+    private static BigDecimal recoveryNeeded(BigDecimal maxDrawdown) {
+        BigDecimal loss = maxDrawdown.negate();
+        if (loss.signum() == 0) {
+            return MoneyMath.exactRate(BigDecimal.ZERO);
+        }
+        BigDecimal rest = BigDecimal.ONE.subtract(loss);
+        if (rest.signum() <= 0) {
+            return null;
+        }
+        return MoneyMath.exactRate(MoneyMath.divide8(loss, rest));
     }
 
     // ------------------------------------------------------------------ 포메이션 준수
@@ -184,24 +221,6 @@ public final class SeasonReportCalculator {
     // ------------------------------------------------------------------ 역할 수행
 
     private record Role(BigDecimal fit, int judged, int unjudged) {
-    }
-
-    /** 기준일 풀 전체를 경로 1..T 의 원화 수익률로 잰 시즌 실측 포지션. 표본 부족이면 값이 null 이다(SQL {@code sr_season_positions}). */
-    private static Map<AssetKey, Position> seasonMeasured(SeasonReportSources src) {
-        int t = src.season().currentTurnNo();
-        // 시즌 실측: 기준일 풀 전체를 경로 1..T 의 원화 수익률로 잰다(상대 순위에 풀이 필요하다)
-        List<BigDecimal> market = new ArrayList<>();
-        List<BigDecimal> krReturns = src.poolReturns().get(BENCH_KR);
-        List<BigDecimal> usReturns = src.poolReturns().get(BENCH_US);
-        for (int i = 0; i < t; i++) {
-            market.add(PositionMeter.marketReturn(krReturns.get(i), usReturns.get(i)));
-        }
-        Map<AssetKey, PositionMeter.Metrics> metrics = new LinkedHashMap<>();
-        for (Map.Entry<AssetKey, List<BigDecimal>> pool : src.poolReturns().entrySet()) {
-            metrics.put(pool.getKey(), PositionMeter.measure(pool.getValue(), market, ReportRules.SEASON_MIN_MONTHS,
-                    ReportRules.SEASON_MIN_UP, ReportRules.SEASON_MIN_DOWN));
-        }
-        return PositionMeter.classifyPool(metrics, PositionMeter.maxDrawdown(market));
     }
 
     /**

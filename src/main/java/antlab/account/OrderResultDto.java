@@ -3,6 +3,7 @@ package antlab.account;
 import antlab.asset.Position;
 import antlab.common.exposure.ExposedFrom;
 import antlab.common.money.MoneyMath;
+import antlab.season.label.SeasonScopedId;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Schema.RequiredMode;
 import java.math.BigDecimal;
@@ -26,8 +27,7 @@ public record OrderResultDto(
         @Schema(requiredMode = RequiredMode.REQUIRED)
         OrderSide side,
         @ExposedFrom("turn_price.asset_id")
-        @Schema(requiredMode = RequiredMode.REQUIRED, description = "Asset identifier (the same as assetId in "
-                + "the pool response) / 종목 식별자(풀 응답의 assetId 와 같다)")
+        @Schema(requiredMode = RequiredMode.REQUIRED, description = SeasonScopedId.DESCRIPTION)
         Long assetId,
         @ExposedFrom("execution.quantity")
         @Schema(requiredMode = RequiredMode.REQUIRED, description = "Filled quantity / 체결 수량")
@@ -70,6 +70,12 @@ public record OrderResultDto(
                 description = "Identifier of the last formation change of that turn. null if there was no change "
                         + "/ 그 턴의 마지막 전술 변경 식별자. 변경이 없으면 null")
         Long formationChangeId) {
+
+    /** The same result with the asset id the season shows (a blind season's own id instead of the real one). */
+    OrderResultDto withAssetId(Long shownAssetId) {
+        return new OrderResultDto(orderId, turnNo, side, shownAssetId, quantity, fillPrice, notional, fee, cashBalance,
+                holdingQuantity, avgPrice, realizedPnl, declaredPosition, formationChangeId);
+    }
 
     static OrderResultDto of(Order order, Execution execution, BigDecimal notional, BigDecimal cashBalance,
             Holding holding, Position declaredPosition) {

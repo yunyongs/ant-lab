@@ -32,9 +32,19 @@ public record StartSeasonRequest(
                 description = "Enter this league (only its owner and the owner's agents may). The league fixes the "
                         + "path; pathLength must then be omitted or equal the league's / 이 리그에 참가한다(리그 소유자와 "
                         + "소유자의 에이전트만). 경로는 리그가 정하므로 pathLength 는 생략하거나 리그와 같아야 한다")
-        Long leagueId) {
+        Long leagueId,
+        @Schema(requiredMode = RequiredMode.NOT_REQUIRED, defaultValue = "REAL",
+                description = "Name mode of the season, fixed at start. BLIND hides the names and codes of individual "
+                        + "stocks until the review. Not allowed for an agent or together with leagueId / 시즌의 이름 방식, "
+                        + "시작 때 고정. BLIND는 개별 주식의 이름과 코드를 복기까지 가린다. 에이전트나 leagueId와 함께는 쓸 수 없다")
+        NameMode nameMode) {
 
     static final int DEFAULT_PATH_LENGTH = 12;
+
+    /** REAL when omitted. */
+    public NameMode nameModeOrDefault() {
+        return nameMode == null ? NameMode.REAL : nameMode;
+    }
 
     int pathLengthOrDefault() {
         return pathLength == null ? DEFAULT_PATH_LENGTH : pathLength;

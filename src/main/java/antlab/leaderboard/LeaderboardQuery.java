@@ -63,7 +63,8 @@ public class LeaderboardQuery {
                        count(*) FILTER (WHERE bucket = 'PENDING') AS pending,
                        count(*) FILTER (WHERE bucket = 'NOT_STARTED') AS not_started,
                        count(*) FILTER (WHERE bucket = 'REFERENCE_MISMATCH') AS mismatch,
-                       count(*) FILTER (WHERE bucket = 'NO_REFERENCE') AS no_reference
+                       count(*) FILTER (WHERE bucket = 'NO_REFERENCE') AS no_reference,
+                       count(*) FILTER (WHERE bucket = 'BLIND') AS blind
                 FROM bucketed
                 GROUP BY member_id
             )
@@ -72,7 +73,7 @@ public class LeaderboardQuery {
     private static final String BOARD = CTE + """
             SELECT m.id AS member_id, m.kind, m.name, ap.owner_member_id, ap.model_id,
                    ta.counted, ta.voided, ta.unfinished, ta.awaiting_league_close, ta.pending, ta.not_started, ta.mismatch,
-                   ta.no_reference,
+                   ta.no_reference, ta.blind,
                    k.rn, k.part_return, k.part_risk_adjusted, k.part_risk, k.part_process, k.process_score_version,
                    k.final_multiple, k.persona_version, k.memory_version, pv.display_name AS persona_name
             FROM tally ta
@@ -173,6 +174,6 @@ public class LeaderboardQuery {
     private static ManagerLeaderboardDto.Counts counts(ResultSet rs) throws SQLException {
         return new ManagerLeaderboardDto.Counts(rs.getInt("counted"), rs.getInt("voided"), rs.getInt("unfinished"),
                 rs.getInt("awaiting_league_close"), rs.getInt("pending"), rs.getInt("not_started"), rs.getInt("mismatch"),
-                rs.getInt("no_reference"));
+                rs.getInt("no_reference"), rs.getInt("blind"));
     }
 }

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { messageFor, UNREACHABLE_TEXT } from '../../api/errorMessages.ts';
 import { ProblemError } from '../../api/problem.ts';
 import { SEASON_START_DISCLOSURE } from '../feed/feedMessages.ts';
+import { PositionNote } from '../position/PositionNote.tsx';
 import { ratioToPercentTrimmed } from '../format/ratio.ts';
 import {
   checkFormation,
@@ -10,6 +11,8 @@ import {
   type ShareKey,
   type ShareTexts,
 } from './formationCheck.ts';
+import { NameModeChoice } from './NameModeChoice.tsx';
+import type { NameMode } from './nameModeTexts.ts';
 import type { StartSeasonRequest } from './queries.ts';
 import { PATH_LENGTHS, RISK_LIMITS } from './startOptions.ts';
 import styles from './Seasons.module.css';
@@ -79,6 +82,7 @@ export function SeasonForm({
     forward: '25',
   });
   const [length, setLength] = useState<number>(12);
+  const [nameMode, setNameMode] = useState<NameMode>('REAL');
 
   // Derived on every render, not stored.
   const check = checkFormation(shares);
@@ -92,6 +96,7 @@ export function SeasonForm({
       riskLimit: risk,
       formation: check.formation,
       pathLength: length,
+      nameMode,
     });
   }
 
@@ -105,6 +110,8 @@ export function SeasonForm({
           <p>{failure.alert}</p>
         </div>
       )}
+
+      <NameModeChoice value={nameMode} onChange={setNameMode} />
 
       <fieldset className={styles.fieldset}>
         <legend className={styles.legend}>위험 선언 (감수할 최대 낙폭)</legend>
@@ -166,6 +173,7 @@ export function SeasonForm({
           <p className={styles.fieldError}>{failure.groups.formation}</p>
         )}
         <p className={styles.hint}>골키퍼는 1 이상이어야 합니다.</p>
+        <PositionNote variant="full" />
       </fieldset>
 
       <fieldset className={styles.fieldset}>

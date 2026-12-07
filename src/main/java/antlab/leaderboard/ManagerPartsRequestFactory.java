@@ -23,11 +23,14 @@ final class ManagerPartsRequestFactory {
 
     /**
      * The exclusion a season gets without an engine call, or null when the engine must be asked: a human season that
-     * did not start ({@code season_score.rating_exclusion}), and a path length the engine has no reference for.
+     * did not start or a blind season ({@code season_score.rating_exclusion}), and a path length the engine has no reference for.
      */
     static ManagerPartsExclusion knownExclusion(RatingExclusion scoreExclusion, int pathLength) {
         if (scoreExclusion == RatingExclusion.NOT_STARTED) {
             return ManagerPartsExclusion.NOT_STARTED;
+        }
+        if (scoreExclusion == RatingExclusion.BLIND) {
+            return ManagerPartsExclusion.BLIND;
         }
         if (!EngineManagerPartsRequest.PATH_LENGTHS.contains(pathLength)) {
             return ManagerPartsExclusion.NO_REFERENCE;

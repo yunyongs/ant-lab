@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.validation.annotation.Validated;
 
 /**
@@ -24,5 +25,10 @@ public record SeasonProperties(
         BigDecimal feeRateUs,
         @NotNull @DecimalMin("0") @DecimalMax(value = "1", inclusive = false) @Digits(integer = 1, fraction = 8)
         BigDecimal fxSpreadRate,
-        @NotNull LocalDate dataSnapshotDate) {
+        @NotNull LocalDate dataSnapshotDate,
+        @DefaultValue Blind blind) {
+
+    /** {@code antlab.season.blind.enabled}: on by default; an operator switch for blind starts (env ANTLAB_SEASON_BLIND_ENABLED). */
+    public record Blind(@DefaultValue("true") boolean enabled) {
+    }
 }

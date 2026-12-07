@@ -5,12 +5,16 @@ import antlab.common.error.ErrorCode;
 import antlab.common.money.MoneyMath;
 import antlab.member.CurrentMember;
 import antlab.season.FormationDto;
+import antlab.season.NameMode;
 import antlab.season.PositionRatios;
 import antlab.season.PositionValuation;
 import antlab.season.Season;
 import antlab.season.SeasonRepository;
+import antlab.season.label.SeasonAssetNames;
+import antlab.season.label.SeasonNameView;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -29,13 +33,15 @@ public class HoldingsQueryService {
     private final SeasonRepository seasons;
     private final CashAccountRepository accounts;
     private final HoldingRepository holdings;
+    private final SeasonAssetNames assetNames;
 
     public HoldingsQueryService(CurrentMember currentMember, SeasonRepository seasons, CashAccountRepository accounts,
-            HoldingRepository holdings) {
+            HoldingRepository holdings, SeasonAssetNames assetNames) {
         this.currentMember = currentMember;
         this.seasons = seasons;
         this.accounts = accounts;
         this.holdings = holdings;
+        this.assetNames = assetNames;
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -60,13 +66,14 @@ public class HoldingsQueryService {
         PositionRatios ratios = PositionRatios.of(values.goalkeeper(), values.defender(), values.midfielder(),
                 values.forward(), values.total(), season.getCurrentFormation());
 
+        SeasonNameView names = assetNames.forSeason(season);
         List<HoldingDto> items = new ArrayList<>();
         BigDecimal totalCost = BigDecimal.ZERO;
         for (HoldingViewRow row : rows) {
             BigDecimal value = MoneyMath.valuation(row.price(), row.quantity());
             BigDecimal cost = MoneyMath.holdingCost(row.quantity(), row.avgPrice());
             totalCost = totalCost.add(cost);
-            items.add(new HoldingDto(row.assetId(), row.quantity(), MoneyMath.exactAvgPrice(row.avgPrice()),
+            items.add(new HoldingDto(names.toPublic(row.assetId()), row.quantity(), MoneyMath.exactAvgPrice(row.avgPrice()),
                     row.declaredPosition(), MoneyMath.exactWon(row.price()), MoneyMath.exactWon(value),
                     MoneyMath.ratio(value, values.total()), MoneyMath.unrealizedPnl(value, cost),
                     MoneyMath.unrealizedReturn(value, cost)));
@@ -79,6 +86,7 @@ public class HoldingsQueryService {
                 FormationDto.from(season.getCurrentFormation()),
                 ratios.goalkeeperGap(), ratios.defenderGap(), ratios.midfielderGap(), ratios.forwardGap(),
                 ratios.formationDeviation(), MoneyMath.unrealizedPnl(values.holdingsValue(), totalCost),
-                List.copyOf(items));
+                List.copyOf(names.mode() == NameMode.REAL ? items
+                        : items.stream().sorted(Comparator.comparing(HoldingDto::assetId)).toList()));
     }
 }

@@ -46,6 +46,8 @@ describe('valueChartData', () => {
         { time: 1, value: 101000000 },
         { time: 2, value: 102000000 },
       ],
+      inflation: null,
+      sp500: null,
       base: 100000000,
       guide: 83856000,
     });
@@ -114,6 +116,46 @@ describe('valueChartData', () => {
 
   it('keeps the line without a guide when the limit is malformed', () => {
     expect(valueChartData(rows('100', '110'), 'x')?.guide).toBeNull();
+  });
+});
+
+describe('inflation and S&P 500 lines', () => {
+  const base: ValuePointText[] = [
+    { turnNo: 0, totalValue: '100', inflationValue: '100', sp500Value: '100' },
+    { turnNo: 1, totalValue: '110', inflationValue: '101', sp500Value: '105' },
+  ];
+
+  it('draws each line from its own values', () => {
+    const data = valueChartData(base, 'x');
+    expect(data?.inflation).toEqual([
+      { time: 0, value: 100 },
+      { time: 1, value: 101 },
+    ]);
+    expect(data?.sp500).toEqual([
+      { time: 0, value: 100 },
+      { time: 1, value: 105 },
+    ]);
+  });
+
+  it('hides each line independently when any value is missing or not whole won', () => {
+    const noSp500 = valueChartData(
+      [
+        base[0] as ValuePointText,
+        { ...(base[1] as ValuePointText), sp500Value: null },
+      ],
+      'x',
+    );
+    expect(noSp500?.sp500).toBeNull();
+    expect(noSp500?.inflation).not.toBeNull();
+    const badInflation = valueChartData(
+      [
+        base[0] as ValuePointText,
+        { ...(base[1] as ValuePointText), inflationValue: '1.5' },
+      ],
+      'x',
+    );
+    expect(badInflation?.inflation).toBeNull();
+    expect(badInflation?.sp500).not.toBeNull();
   });
 });
 

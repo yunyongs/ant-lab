@@ -9,14 +9,14 @@ import { ProblemError, UnreachableError } from '../../api/problem.ts';
 import type { components } from '../../api/schema';
 import { invalidateSeasonState } from '../seasons/queries.ts';
 
-export type PoolAsset = components['schemas']['PoolAssetDto'];
+export type PoolAsset = components['schemas']['SeasonPoolAssetDto'];
 export type Holdings = components['schemas']['HoldingsDto'];
 export type Holding = components['schemas']['HoldingDto'];
 export type OrderRequest = components['schemas']['PlaceOrderRequest'];
 export type OrderResult = components['schemas']['OrderResultDto'];
 export type OrderQuote = components['schemas']['OrderQuoteDto'];
 
-export const poolKey = ['pool'] as const;
+export const seasonPoolKey = (id: number) => ['seasonPool', id] as const;
 export const pricesKey = (id: number, turnNo: number) =>
   ['prices', id, turnNo] as const;
 export const holdingsKey = (id: number) => ['holdings', id] as const;
@@ -26,13 +26,18 @@ export const orderQuoteKey = (
   cashSeen: string,
 ) => ['orderQuote', id, body, cashSeen] as const;
 
-// The pool is fixed for the reference date, so it is fetched once.
-export function usePool() {
+// The season pool is fixed for the season, so it is fetched once. Season
+// screens never read the season-less pool: in a blind season only this list
+// resolves the season-scoped ids.
+export function useSeasonPool(seasonId: number) {
   return useQuery({
-    queryKey: poolKey,
+    queryKey: seasonPoolKey(seasonId),
     staleTime: Infinity,
     queryFn: async ({ signal }): Promise<PoolAsset[]> => {
-      const { data } = await apiClient.GET('/api/v1/pool', { signal });
+      const { data } = await apiClient.GET('/api/v1/seasons/{seasonId}/pool', {
+        params: { path: { seasonId } },
+        signal,
+      });
       if (!Array.isArray(data?.assets)) throw new UnreachableError();
       return data.assets;
     },

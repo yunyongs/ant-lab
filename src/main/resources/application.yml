@@ -59,6 +59,9 @@ antlab:
     fee-rate-us: 0.0025
     fx-spread-rate: 0.0040
     data-snapshot-date: 2026-11-07
+    # Blind seasons are open. An operator can turn blind starts off (422 NAME_MODE_NOT_ALLOWED) with ANTLAB_SEASON_BLIND_ENABLED=false.
+    blind:
+      enabled: ${ANTLAB_SEASON_BLIND_ENABLED:true}
   # Reconciliation stop (MVP-15): the season halts when this many advance attempts of one pending turn fail reconciliation.
   reconciliation:
     halt-after-failures: 3

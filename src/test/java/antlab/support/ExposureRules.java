@@ -6,6 +6,7 @@ import antlab.agent.decision.DecisionResultDto;
 import antlab.common.exposure.ExposedFrom;
 import antlab.leaderboard.ManagerLeaderboardDto;
 import antlab.scoring.SeasonAnalysisDto;
+import antlab.scoring.SeasonReportDto;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.RecordComponent;
 import java.lang.reflect.Type;
@@ -36,9 +37,10 @@ public final class ExposureRules {
      * member.id is signup order with no history-date clue; returned only to the member who just signed up.
      * lineup.asset_id is the same value as the already allowed asset.id (MVP-14).
      * league_entry.league_id and league.id are the creation order of a league, with no history-date clue (AG-04 C2, PR D).
+     * season_asset_label.public_id is a random per-season id of a blind season, with no order and no history-date clue (INT-01).
      */
     public static final Set<String> IDENTIFIER_ALLOWED = Set.of("asset.id", "asset.asset_group_id", "season.id",
-            "turn_price.asset_id", "turn_feed.asset_id", "orders.id", "orders.formation_change_id", "member.id", "lineup.asset_id", "league_entry.league_id", "league.id");
+            "turn_price.asset_id", "turn_feed.asset_id", "orders.id", "orders.formation_change_id", "member.id", "lineup.asset_id", "league_entry.league_id", "league.id", "season_asset_label.public_id");
 
     /**
      * Identifiers only a review handler may expose. In season, a feed item with neither asset nor group is an event card,
@@ -88,6 +90,11 @@ public final class ExposureRules {
             Map.entry(SeasonAnalysisDto.BaselineDto.class, Set.of("key")),
             Map.entry(SeasonAnalysisDto.LegDto.class, Set.of("slot", "sharePercent")),
             Map.entry(SeasonAnalysisDto.AttentionFollowingDto.class, Set.of("windowTurns")),
+            // static text of masters/quotes.csv; no column is read
+            Map.entry(antlab.quote.QuoteDto.class, Set.of("id", "kind", "text", "speaker")),
+            // the assumed inflation rate is a rule constant (inf-v1), not a column
+            Map.entry(antlab.season.TurnSummaryListDto.class, Set.of("inflationAnnualRate")),
+            Map.entry(SeasonReportDto.class, Set.of("inflationAnnualRate")),
             Map.entry(antlab.season.AbandonResultDto.class, Set.of("advancedTurns")),
             Map.entry(antlab.season.LineupChangeDto.class, Set.of("changed")),
             Map.entry(antlab.agent.memory.ReflectionViewDto.Turn.class, Set.of("label")),
@@ -107,7 +114,7 @@ public final class ExposureRules {
             Map.entry(ManagerLeaderboardDto.Row.class, Set.of("rank", "me", "ownedByMe", "seasonsUsed")),
             // every bucket is a count of the member's seasons; no column value is shown
             Map.entry(ManagerLeaderboardDto.Counts.class, Set.of("counted", "voided", "unfinished", "awaitingLeagueClose",
-                    "pending", "notStarted", "mismatch", "noReference")),
+                    "pending", "notStarted", "mismatch", "noReference", "blind")),
             // no outlook record exists before AG-07: always null
             Map.entry(ManagerLeaderboardDto.Agent.class, Set.of("outlook")),
             // whether any detection row exists for the model

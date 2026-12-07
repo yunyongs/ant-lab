@@ -1,6 +1,7 @@
 package antlab.season;
 
 import antlab.asset.Position;
+import antlab.season.label.SeasonScopedId;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Schema.RequiredMode;
 import jakarta.validation.constraints.Min;
@@ -22,8 +23,7 @@ public record ChangeLineupRequest(
                         + "변경이 보는 턴. 시즌의 현재 턴과 다르면 409 TURN_MISMATCH. 0턴(팀 구성 중)의 포지션은 매수 주문으로 정하므로 409")
         @NotNull @Min(0)
         Integer expectedTurnNo,
-        @Schema(requiredMode = RequiredMode.REQUIRED, description = "Asset identifier (the same as assetId in the "
-                + "pool response). The asset must be held / 종목 식별자(풀 응답의 assetId 와 같다). 보유 중이어야 한다")
+        @Schema(requiredMode = RequiredMode.REQUIRED, description = SeasonScopedId.DESCRIPTION)
         @NotNull @Min(1)
         Long assetId,
         @Schema(requiredMode = RequiredMode.REQUIRED, description = "The new declared position. If it equals the "

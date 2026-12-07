@@ -2,8 +2,10 @@ import { useId } from 'react';
 import { Change } from '../format/Change.tsx';
 import { formatWon } from '../format/money.ts';
 import { ratioToCssPercent, ratioToPercent } from '../format/ratio.ts';
+import { Participation } from '../position/Participation.tsx';
+import { PositionNote } from '../position/PositionNote.tsx';
 import { positionLabel } from '../seasons/labels.ts';
-import type { Holding } from '../team/queries.ts';
+import type { Holding, PoolAsset } from '../team/queries.ts';
 import styles from './Trade.module.css';
 
 export const UNKNOWN_ASSET_NAME = '이름을 찾지 못한 종목';
@@ -13,6 +15,7 @@ export const UNKNOWN_ASSET_NAME = '이름을 찾지 못한 종목';
 export function HoldingCard({
   holding,
   name,
+  poolAsset,
   open,
   onToggle,
   disabled,
@@ -22,6 +25,8 @@ export function HoldingCard({
 }: {
   holding: Holding;
   name: string;
+  // The pool row of this holding, for its participation numbers.
+  poolAsset?: PoolAsset | undefined;
   open: boolean;
   onToggle: () => void;
   disabled: boolean;
@@ -85,6 +90,14 @@ export function HoldingCard({
               <dd>{formatWon(holding.price)}</dd>
             </div>
           </dl>
+          {poolAsset !== undefined && (
+            <Participation
+              up={poolAsset.upParticipation}
+              down={poolAsset.downParticipation}
+              masked={poolAsset.masked}
+            />
+          )}
+          <PositionNote variant="short" />
           <div className={styles.actions}>
             <button
               type="button"

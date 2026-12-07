@@ -1,6 +1,7 @@
 package antlab.season;
 
 import antlab.common.money.MoneyMath;
+import antlab.season.label.SeasonNameView;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -18,12 +19,12 @@ public final class TurnResultAssembler {
     }
 
     /** One stored list in display order split in two: the nudge alerts, and everything else as the feed. */
-    private static List<FeedItemDto> items(List<TurnFeed> rows, boolean alerts) {
-        return rows.stream().filter(row -> row.isAlert() == alerts).map(FeedItemDto::from).toList();
+    private static List<FeedItemDto> items(List<TurnFeed> rows, boolean alerts, SeasonNameView names) {
+        return rows.stream().filter(row -> row.isAlert() == alerts).map(row -> FeedItemDto.from(row, names)).toList();
     }
 
     public static TurnResultDto assemble(Season season, Turn turn, BigDecimal previousTotal, Formation target,
-            List<TurnFeed> rows, TurnMacroRow macro) {
+            List<TurnFeed> rows, TurnMacroRow macro, SeasonNameView names) {
         BigDecimal total = turn.getTotalValue();
         BigDecimal change = total.subtract(previousTotal);
         BigDecimal riskLimit = season.getRiskLimit();
@@ -40,7 +41,7 @@ public final class TurnResultAssembler {
                 ratios.goalkeeperWeight(), ratios.defenderWeight(), ratios.midfielderWeight(), ratios.forwardWeight(),
                 FormationDto.from(target),
                 ratios.goalkeeperGap(), ratios.defenderGap(), ratios.midfielderGap(), ratios.forwardGap(),
-                ratios.formationDeviation(), items(rows, false), items(rows, true),
+                ratios.formationDeviation(), items(rows, false, names), items(rows, true, names),
                 MacroDto.from(macro));
     }
 }

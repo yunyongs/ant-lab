@@ -1,6 +1,7 @@
 package antlab.account;
 
 import antlab.asset.Position;
+import antlab.season.label.SeasonScopedId;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Schema.RequiredMode;
 import jakarta.validation.Valid;
@@ -27,8 +28,7 @@ public record PlaceOrderRequest(
                 + "SELL(시장가)")
         @NotNull
         OrderSide side,
-        @Schema(requiredMode = RequiredMode.REQUIRED, description = "Asset identifier (the same as assetId in "
-                + "the pool response) / 종목 식별자(풀 응답의 assetId 와 같다)")
+        @Schema(requiredMode = RequiredMode.REQUIRED, description = SeasonScopedId.DESCRIPTION)
         @NotNull @Positive
         Long assetId,
         @Schema(requiredMode = RequiredMode.REQUIRED, description = "Whole shares (1 or more) / 정수 주(1 이상)")
@@ -48,4 +48,9 @@ public record PlaceOrderRequest(
                 + "아니면 422 SOURCE_NOT_VISIBLE")
         @Valid
         OrderSourceRequest source) {
+
+    /** The same order on another asset id (the real id of the season-scoped one the client sent). */
+    PlaceOrderRequest withAssetId(long id) {
+        return new PlaceOrderRequest(expectedTurnNo, side, id, quantity, declaredPosition, source);
+    }
 }

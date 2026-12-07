@@ -136,6 +136,24 @@ def test_the_reflection_prompt_has_persona_schema_and_the_review_only(persona):
     assert "Base rule" not in system.content + user.content
 
 
+def test_the_reflection_prompt_report_has_exactly_the_original_key_set(persona):
+    assert len(messages.REPORT_PROMPT_KEYS) == 38
+    full = view()
+    full["report"] = dict.fromkeys(messages.REPORT_PROMPT_KEYS, "x")
+    extended = view()
+    extended["report"] = {
+        **full["report"],
+        "inflationFinalValue": "1",
+        "winSteps": {},
+        "someFutureField": 1,
+    }
+    sent = json.loads(messages.reflection_messages(persona, extended)[1].content)["report"]
+    assert set(sent) == set(messages.REPORT_PROMPT_KEYS)
+    assert messages.reflection_messages(persona, extended) == messages.reflection_messages(
+        persona, full
+    )
+
+
 def test_the_playbook_prompt_holds_the_base_rules_and_the_new_reflection(persona):
     system, user = messages.playbook_messages(persona, ["Old."], GOOD)
     assert '"title": "operating-note/1"' in system.content

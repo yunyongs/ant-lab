@@ -22,6 +22,17 @@ NOTE_PROMPT_ID = "on1-p1"
 REFLECTION_TEMPLATE = PROMPTS_DIR / "reflection-1.md"
 NOTE_TEMPLATE = PROMPTS_DIR / "operating-note-1.md"
 MAX_VIOLATIONS = 20
+# The 38 report keys the reflection prompt rf1-p1 was written with. Any later report field stays out of the prompt
+# until a new prompt id lists it here.
+REPORT_PROMPT_KEYS = (
+    "seasonStatus", "isFinal", "reportTurns", "pathLength", "pendingOrders", "pendingChanges", "initialCash",
+    "finalValue", "totalReturn", "monthlyVolatility", "maxDrawdown", "baselineFinalValue", "baselineReturn",
+    "excessReturn", "riskLimit", "riskBreachTurns", "riskBreachDepth", "maxSingleWeight", "tradeNotional",
+    "turnoverAnnual", "formationDeviation", "measuredFormationDeviation", "roleFit", "rolePlayersJudged",
+    "rolePlayersUnjudged", "nudgeShare", "nudgeSameTurnShare", "totalFee", "teamFee", "formationChangeFee",
+    "platformNudgeFee", "formationChanges", "formationChangeOrders", "changesWithoutOrders", "reconMismatchRows",
+    "reconTurnBundles", "reconManualBundles", "reconOutOfRangeRows",
+)  # fmt: skip
 _POINTER = re.compile(r"(?:/[A-Za-z0-9_]{1,40}){0,8}(?:#s[1-9][0-9]{0,3})?|/")
 _RULE = re.compile(r"[A-Za-z_]{1,40}")
 
@@ -42,6 +53,7 @@ def reflection_messages(persona: Persona, view: Mapping[str, Any]) -> tuple[Mess
     """The review of the season as the user message. The base note is left out: the reflection
     must not depend on it, so a changed base never makes the reflection stale."""
     review = {k: view[k] for k in ("pathLength", "report", "score", "turns")}
+    review["report"] = {k: v for k, v in review["report"].items() if k in REPORT_PROMPT_KEYS}
     messages = (
         Message("system", fill_template(REFLECTION_TEMPLATE, persona, REFLECTION_SCHEMA_PATH)),
         Message("user", canonical_json(review)),

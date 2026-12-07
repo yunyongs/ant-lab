@@ -19,11 +19,21 @@ import java.util.Objects;
  * @param prevAttentionRank 1 + number of pool assets whose previous attention is greater; null if prevAttention is null
  * @param prevStoryDirection direction of the last RISE/FALL/ECHO row of this asset in the previous turn's feed, null if none
  * @param prevEchoRepeat   1 + the largest ECHO repeat count of this asset in the previous turn's feed (1 if none)
- * @param focusName        name of the pool asset with the highest current attention (ties: market, ticker), null if none
+ * @param focusName        the shown name of the pool asset with the highest current attention (ties: market, ticker), null if none
+ * @param focusAssetId     id of that asset; the focus check compares ids, not names, null if none
  */
 public record AssetFacts(int asOfTurn, long assetId, String market, String ticker, String name, long groupId, String groupCode,
         String groupName, BigDecimal ret, BigDecimal prevRet, int streak, BigDecimal attention, Integer attentionRank, int attentionN,
-        BigDecimal prevAttention, Integer prevAttentionRank, MoveDirection prevStoryDirection, int prevEchoRepeat, String focusName) {
+        BigDecimal prevAttention, Integer prevAttentionRank, MoveDirection prevStoryDirection, int prevEchoRepeat, String focusName, Long focusAssetId) {
+
+    /** For callers that know the focus asset by its name only (fixtures); the focus check then falls back to the names. */
+    public AssetFacts(int asOfTurn, long assetId, String market, String ticker, String name, long groupId, String groupCode,
+            String groupName, BigDecimal ret, BigDecimal prevRet, int streak, BigDecimal attention, Integer attentionRank,
+            int attentionN, BigDecimal prevAttention, Integer prevAttentionRank, MoveDirection prevStoryDirection,
+            int prevEchoRepeat, String focusName) {
+        this(asOfTurn, assetId, market, ticker, name, groupId, groupCode, groupName, ret, prevRet, streak, attention,
+                attentionRank, attentionN, prevAttention, prevAttentionRank, prevStoryDirection, prevEchoRepeat, focusName, null);
+    }
 
     public AssetFacts {
         Objects.requireNonNull(market, "market");

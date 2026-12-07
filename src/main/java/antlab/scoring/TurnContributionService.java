@@ -7,6 +7,7 @@ import antlab.season.Season;
 import antlab.season.SeasonRepository;
 import antlab.season.Turn;
 import antlab.season.TurnRepository;
+import antlab.season.label.SeasonAssetNames;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,14 +27,16 @@ public class TurnContributionService {
     private final TurnRepository turns;
     private final TurnContributionQuery query;
     private final SeasonReportQuery reportQuery;
+    private final SeasonAssetNames assetNames;
 
     public TurnContributionService(CurrentMember currentMember, SeasonRepository seasons, TurnRepository turns,
-            TurnContributionQuery query, SeasonReportQuery reportQuery) {
+            TurnContributionQuery query, SeasonReportQuery reportQuery, SeasonAssetNames assetNames) {
         this.currentMember = currentMember;
         this.seasons = seasons;
         this.turns = turns;
         this.query = query;
         this.reportQuery = reportQuery;
+        this.assetNames = assetNames;
     }
 
     /** A turn above the current one is 409; a number below 1 is refused with 400 before the call. */
@@ -58,7 +61,7 @@ public class TurnContributionService {
         TurnContributionCalculator.SeasonTerms terms = new TurnContributionCalculator.SeasonTerms(id,
                 season.getInitialCash(), season.getFeeRateKr(), season.getFeeRateUs(), season.getFxSpreadRate());
         return TurnContributionCalculator.calculate(terms, turnNo, previous, current, query.lines(id, turnNo),
-                query.tradingCost(id, turnNo), reportQuery.benchmarkPrices(id, turnNo));
+                query.tradingCost(id, turnNo), reportQuery.benchmarkPrices(id, turnNo), assetNames.forSeason(season));
     }
 
     private static TurnContributionCalculator.Values values(Turn turn) {
