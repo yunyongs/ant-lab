@@ -156,8 +156,10 @@ class HoldingsBalanceApiTest {
         JsonNode b = h.get("balance");
         assertThat(b.get("unjudgedWeight").asString())
                 .isEqualTo(forward.divide(total, 8, RoundingMode.HALF_UP).toPlainString());
+        // the unjudged holding leaves the divisor too; cash stays in it
         assertThat(b.get("upParticipation").asString())
-                .isEqualTo(weighted(etf, new BigDecimal("1.00000000"), total).setScale(8).toPlainString());
+                .isEqualTo(weighted(etf, new BigDecimal("1.00000000"), total.subtract(forward)).setScale(8)
+                        .toPlainString());
     }
 
     @Test

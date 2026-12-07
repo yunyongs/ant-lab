@@ -2,22 +2,19 @@ package antlab.account;
 
 import antlab.common.money.MoneyMath;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.List;
 
 /**
- * The offence-defence balance of a team (PLAN §1.3): the holding-weighted up and down participation and the
- * stress line it implies. A display of the team's past behaviour, not a forecast and not a score term. Cash
- * has weight and participation 0, so it pulls both averages toward 0 (an all-cash team reads 0 and 0). A holding
- * without a judgement is left out of the sums and its weight is reported; when holdings exist and none is judged,
- * the three values are null. Every result is rounded once, to two decimals, from exact sums.
+ * The offence-defence balance of a team (PLAN §1.3): the weighted up and down participation and the stress line it
+ * implies. A display of the team's past behaviour, not a forecast and not a score term. Cash stays in the denominator with
+ * participation 0, so it pulls both averages toward 0 (an all-cash team reads 0 and 0). A holding without a judgement is
+ * left out of the numerator and of the denominator, and its weight in the total is reported. When holdings exist and none
+ * is judged, or the total is 0, the three values are null. Sums are exact; each result is rounded once, to two decimals.
  */
 public final class TeamBalance {
 
     /** The market move the stress line assumes. */
     static final BigDecimal STRESS_MARKET_RETURN = new BigDecimal("-0.2");
-
-    private static final int SCALE = 2;
 
     private TeamBalance() {
     }
@@ -30,7 +27,7 @@ public final class TeamBalance {
         }
     }
 
-    /** {@code total} is cash plus every holding value, so a weight is {@code value / total}. */
+    /** {@code total} is cash plus every holding value. */
     public static HoldingsDto.BalanceDto of(List<Line> lines, BigDecimal total) {
         BigDecimal upSum = BigDecimal.ZERO;
         BigDecimal downSum = BigDecimal.ZERO;
@@ -47,12 +44,13 @@ public final class TeamBalance {
         }
         BigDecimal unjudgedWeight = total.signum() == 0 ? BigDecimal.ZERO : MoneyMath.ratio(unjudgedValue, total);
         BigDecimal stressMarket = MoneyMath.exactRate(STRESS_MARKET_RETURN);
-        if (total.signum() == 0 || (!anyJudged && !lines.isEmpty())) {
+        BigDecimal base = total.subtract(unjudgedValue);
+        if (base.signum() <= 0 || (!anyJudged && !lines.isEmpty())) {
             return new HoldingsDto.BalanceDto(null, null, stressMarket, null, MoneyMath.exactRate(unjudgedWeight));
         }
-        BigDecimal up = upSum.divide(total, SCALE, RoundingMode.HALF_UP);
-        BigDecimal down = downSum.divide(total, SCALE, RoundingMode.HALF_UP);
-        BigDecimal stress = STRESS_MARKET_RETURN.multiply(downSum).divide(total, SCALE, RoundingMode.HALF_UP);
+        BigDecimal up = MoneyMath.divide2(upSum, base);
+        BigDecimal down = MoneyMath.divide2(downSum, base);
+        BigDecimal stress = MoneyMath.divide2(STRESS_MARKET_RETURN.multiply(downSum), base);
         return new HoldingsDto.BalanceDto(MoneyMath.exactRate(up), MoneyMath.exactRate(down), stressMarket,
                 MoneyMath.exactRate(stress), MoneyMath.exactRate(unjudgedWeight));
     }

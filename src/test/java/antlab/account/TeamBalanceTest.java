@@ -39,11 +39,13 @@ class TeamBalanceTest {
     }
 
     @Test
-    void a_holding_without_a_judgement_is_left_out_and_its_weight_is_reported() {
+    void a_holding_without_a_judgement_leaves_both_the_sum_and_the_divisor_and_its_weight_is_reported() {
+        // cash 400, judged 400, unjudged 200: the divisor is 1000 − 200 = 800, cash stays in it with participation 0
         HoldingsDto.BalanceDto b = TeamBalance.of(
-                List.of(line("300", "1.00", "1.00"), line("200", null, null)), d("1000"));
-        assertThat(b.upParticipation()).isEqualTo(d("0.30000000"));
-        assertThat(b.downParticipation()).isEqualTo(d("0.30000000"));
+                List.of(line("400", "1.00", "0.50"), line("200", null, null)), d("1000"));
+        assertThat(b.upParticipation()).isEqualTo(d("0.50000000"));
+        assertThat(b.downParticipation()).isEqualTo(d("0.25000000"));
+        assertThat(b.stressReturn()).isEqualTo(d("-0.05000000"));
         assertThat(b.unjudgedWeight()).isEqualTo(d("0.20000000"));
     }
 
@@ -63,6 +65,30 @@ class TeamBalanceTest {
         assertThat(b.stressReturn()).isNull();
         assertThat(b.stressMarketReturn()).isEqualTo(d("-0.20000000"));
         assertThat(b.unjudgedWeight()).isEqualTo(d("0.25000000"));
+    }
+
+    @Test
+    void holdings_that_are_all_unjudged_with_no_cash_leave_a_zero_divisor_and_give_nulls() {
+        HoldingsDto.BalanceDto b = TeamBalance.of(List.of(line("1000", null, null)), d("1000"));
+        assertThat(b.upParticipation()).isNull();
+        assertThat(b.downParticipation()).isNull();
+        assertThat(b.stressReturn()).isNull();
+        assertThat(b.unjudgedWeight()).isEqualTo(d("1.00000000"));
+    }
+
+    @Test
+    void a_zero_total_gives_nulls() {
+        HoldingsDto.BalanceDto b = TeamBalance.of(List.of(), d("0"));
+        assertThat(b.upParticipation()).isNull();
+        assertThat(b.unjudgedWeight()).isEqualTo(d("0.00000000"));
+    }
+
+    @Test
+    void the_weight_is_not_rounded_to_eight_decimals_before_it_is_multiplied() {
+        // exact 1 × 1000000 ÷ 200000001 = 0.0049999999… → 0.00; a weight rounded first (0.00000001) would give 0.01
+        HoldingsDto.BalanceDto b = TeamBalance.of(List.of(line("1", "1000000", "1000000")), d("200000001"));
+        assertThat(b.upParticipation()).isEqualTo(d("0.00000000"));
+        assertThat(b.downParticipation()).isEqualTo(d("0.00000000"));
     }
 
     @Test
