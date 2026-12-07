@@ -33,6 +33,13 @@ export function holdingsFixture(
     forwardGap: '-0.10000000',
     formationDeviation: '1.20000000',
     unrealizedPnl: '0',
+    balance: {
+      upParticipation: '0.00000000',
+      downParticipation: '0.00000000',
+      stressMarketReturn: '-0.20000000',
+      stressReturn: '0.00000000',
+      unjudgedWeight: '0.00000000',
+    },
     holdings: [],
     ...overrides,
   };
@@ -66,6 +73,13 @@ export const holdingsAfterBuy: HoldingsDto = holdingsFixture({
   defenderGap: '-0.29686500',
   midfielderGap: '-0.17425845',
   unrealizedPnl: '137955',
+  balance: {
+    upParticipation: '0.31000000',
+    downParticipation: '0.22000000',
+    stressMarketReturn: '-0.20000000',
+    stressReturn: '-0.04000000',
+    unjudgedWeight: '0.00000000',
+  },
   holdings: [
     heldDefender,
     {

@@ -112,7 +112,54 @@ public record HoldingsDto(
                 + "앞으로의 매도 수수료·세금은 빼지 않음), 한 번 반올림, 원 단위 정수. 현금은 포함하지 않는다. 표시용. "
                 + "종목별 값의 합과 몇 원 다를 수 있다")
         BigDecimal unrealizedPnl,
+        @ExposedFrom({"holding.quantity", "turn_price.price", "cash_account.balance",
+                "asset_position.up_participation", "asset_position.down_participation"})
+        @Schema(requiredMode = RequiredMode.REQUIRED, description = "Offence-defence balance of the team: its past "
+                + "behaviour, not a forecast / 팀의 공수 균형: 과거 움직임이며 예측이 아니다")
+        BalanceDto balance,
         @Schema(requiredMode = RequiredMode.REQUIRED, description = "Holdings with quantity 1 or more (ascending "
                 + "asset number) / 수량 1 이상인 보유(종목 번호 오름차순)")
         List<HoldingDto> holdings) {
+
+    /**
+     * The team's weighted participation in rising and falling markets (PLAN §1.3). Neutral: there is no target zone.
+     * The inputs go through the season's name view, so a masked asset contributes its two-decimal value.
+     */
+    @Schema(description = "Weighted up and down participation of the team and the stress line they imply. Two "
+            + "decimal places of precision in every mode, sent as scale-8 strings. A past-behaviour reading, not a "
+            + "forecast / 팀의 가중 상승·하락 참여율과 그에 따른 스트레스 값. 모든 모드에서 정밀도는 소수 2자리이며 "
+            + "소수 8자리 문자열로 보낸다. 과거 움직임의 읽기이며 예측이 아니다")
+    public record BalanceDto(
+            @ExposedFrom({"holding.quantity", "turn_price.price", "cash_account.balance",
+                    "asset_position.up_participation"})
+            @Schema(requiredMode = RequiredMode.REQUIRED, types = {"string", "null"},
+                    description = "Σ weight × up participation over the judged holdings; cash has weight and "
+                            + "participation 0. Null when holdings exist but none has a "
+                            + "judgement / 판정 있는 보유의 Σ 비중 × 상승 참여율. "
+                            + "현금은 비중이 있고 참여율은 0. 보유가 있는데 판정 있는 보유가 없으면 null")
+            BigDecimal upParticipation,
+            @ExposedFrom({"holding.quantity", "turn_price.price", "cash_account.balance",
+                    "asset_position.down_participation"})
+            @Schema(requiredMode = RequiredMode.REQUIRED, types = {"string", "null"},
+                    description = "Σ weight × down participation over the judged holdings. Null when holdings exist "
+                            + "but none has a judgement / 판정 있는 보유의 Σ 비중 × 하락 참여율. 보유가 있는데 판정 있는 보유가 없으면 null")
+            BigDecimal downParticipation,
+            @ExposedFrom({})
+            @Schema(requiredMode = RequiredMode.REQUIRED, description = "The market move the stress line assumes, "
+                    + "−0.20000000 / 스트레스 값이 가정하는 시장 움직임, −0.20000000")
+            BigDecimal stressMarketReturn,
+            @ExposedFrom({"holding.quantity", "turn_price.price", "cash_account.balance",
+                    "asset_position.down_participation"})
+            @Schema(requiredMode = RequiredMode.REQUIRED, types = {"string", "null"},
+                    description = "stressMarketReturn × the exact weighted down participation, rounded once to two "
+                            + "decimals. Null with the two participation values / stressMarketReturn × 정확한 가중 하락 "
+                            + "참여율, 한 번 소수 2자리 반올림. 참여율 둘이 null이면 null")
+            BigDecimal stressReturn,
+            @ExposedFrom({"holding.quantity", "turn_price.price", "cash_account.balance",
+                    "asset_position.up_participation", "asset_position.down_participation"})
+            @Schema(requiredMode = RequiredMode.REQUIRED, description = "Share of the total valuation held in "
+                    + "holdings without a judgement; they are left out of the sums above, 8 decimal places / 판정 없는 "
+                    + "보유가 총 평가액에서 차지하는 비중. 위 계산에서 뺀다. 소수 8자리")
+            BigDecimal unjudgedWeight) {
+    }
 }

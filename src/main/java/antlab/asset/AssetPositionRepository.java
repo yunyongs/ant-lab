@@ -31,4 +31,13 @@ public interface AssetPositionRepository extends Repository<AssetPosition, Long>
     /** 기준일 풀의 판정 행 전부(시즌 시작이 기준가·환율로 0턴 가격을 만든다). 순서는 종목 번호 오름차순. */
     @Query("select p from AssetPosition p where p.baseDate = :baseDate order by p.assetId")
     List<AssetPosition> findByBaseDate(@Param("baseDate") LocalDate baseDate);
+
+    /** The participation numbers of the given assets on the base date, in one statement (no order). */
+    @Query("""
+            select new antlab.asset.AssetParticipation(p.assetId, p.upParticipation, p.downParticipation)
+            from AssetPosition p
+            where p.baseDate = :baseDate and p.assetId in :assetIds
+            """)
+    List<AssetParticipation> findParticipation(@Param("baseDate") LocalDate baseDate,
+            @Param("assetIds") java.util.Collection<Long> assetIds);
 }

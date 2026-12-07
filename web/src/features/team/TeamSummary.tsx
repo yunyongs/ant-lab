@@ -1,3 +1,4 @@
+import { BalanceCard } from '../balance/BalanceCard.tsx';
 import { formatWon } from '../format/money.ts';
 import { ratioToCssPercent, ratioToPercent } from '../format/ratio.ts';
 import type { Holdings } from './queries.ts';
@@ -49,6 +50,7 @@ export function TeamSummary({ holdings }: { holdings: Holdings }) {
           </li>
         ))}
       </ul>
+      <BalanceCard holdings={holdings} />
       <p className={styles.hint}>
         골키퍼에는 현금이 포함됩니다.
         {hint !== null && ` ${hint}`}
